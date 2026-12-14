@@ -728,6 +728,16 @@ html[data-ui-theme] .stage {
 #callWait{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;font-weight:600}
 #callWait .dot{width:8px;height:8px;border-radius:50%;background:#2fd06b;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.2}}
 #msgPop{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));z-index:9998;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;max-width:320px;display:grid;gap:6px;box-shadow:0 12px 40px rgba(0,0,0,.45);cursor:pointer}
+#usePill{position:fixed;z-index:70;left:max(14px,env(safe-area-inset-left));bottom:calc(98px + env(safe-area-inset-bottom));max-width:min(360px,calc(100vw - 28px));font-size:13px;color:#fff}
+#usePill.lobby{position:static;margin:10px 0 4px;max-width:420px}
+#usePill .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(10,10,12,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;color:inherit;font-weight:600;white-space:nowrap}
+#usePill .chip i{width:9px;height:9px;border-radius:50%;background:#2fd06b;flex:none}#usePill .chip i.mid{background:#f5b83d}#usePill .chip i.low{background:#ff4d5e}
+#usePill .box{margin-top:8px;background:rgba(14,14,18,.94);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;display:grid;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.useRow{display:grid;gap:5px}.useRow .t{display:flex;justify-content:space-between;gap:10px;font-weight:700}.useRow .t span{font-weight:500;opacity:.75;white-space:nowrap}
+.useBar{height:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden}.useBar b{display:block;height:100%;border-radius:5px;background:#2fd06b}.useBar b.mid{background:#f5b83d}.useBar b.low{background:#ff4d5e}
+.useRow small{opacity:.8;line-height:1.35}.useRow.cur .t::after{content:"";}
+#useOwner{display:grid;gap:14px;color:var(--ink)}#useOwner .useBar{background:var(--line)}
+#useOwner .uedit{display:flex;gap:10px;flex-wrap:wrap;align-items:end}#useOwner .uedit label{display:grid;gap:4px;font-size:13px;color:var(--mute)}#useOwner .uedit input{width:120px}
 </style>
 </head>
 <body>
@@ -957,6 +967,7 @@ html[data-ui-theme] .stage {
 <div class="modal" id="mProfile" hidden><div class="card" id="profileBody"></div></div>
 <div class="modal" id="mCreate" hidden><div class="card" id="createBody"></div></div>
 <div class="modal" id="mHomeSet" hidden><div class="card"><h2>Settings</h2><div id="homeSetAcct" class="note"></div><button class="btn" id="homeAcctBtn">My account: photo, email, password</button><button class="btn" id="homeMsgBtn">Message the owner<b class="dotN" id="msgN" hidden>1</b></button><div class="about" data-about></div><button class="btn" id="homeSetClose">Close</button></div></div>
+<div id="usePill" hidden></div>
 <div class="modal" id="mDM" hidden><div class="card dmCard" id="dmBody"></div></div>
 <div class="modal" id="mOwner" hidden><div class="card" id="ownerBody"></div></div>
 <div class="modal" id="mFx" hidden><div class="card fxcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Background & effects</h2><button class="btn small" id="fxDone2" aria-label="Close">Done</button></div>
@@ -2260,7 +2271,10 @@ function openOwnerPanel(tab){
       <label id="vSelfBox">My server's address<input type="text" id="vSelf" placeholder="wss://live.wecamivan.com" autocapitalize="off" spellcheck="false"></label>
       <div class="row"><button type="button" class="btn small primary" id="vSave">Save and switch</button><button type="button" class="btn small" id="vTest">Test connection</button></div>
       <div class="vstat" id="vStat"><i></i><span></span></div>
-      <p class="note">Hours are per month, shared across all meetings. Meetings already running stay where they are; new meetings use the chosen service. A meeting keeps the service it started on. On Agora, sending files in chat isn't available yet; everything else works the same. Secret keys (LiveKit API secret, Agora App Certificate) stay locked in Supabase, never in the app.</p></div>`;
+      <p class="note">Hours are per month, shared across all meetings. Meetings already running stay where they are; new meetings use the chosen service. A meeting keeps the service it started on. On Agora, sending files in chat isn't available yet; everything else works the same. Secret keys (LiveKit API secret, Agora App Certificate) stay locked in Supabase, never in the app.</p></div>
+      <div class="sec"><b>Free minutes this month</b><p class="note">wecamIvan counts every person's time in meetings (5 people for 10 minutes = 50 minutes). Both services reset on the 1st of each month. This is wecamIvan's own count, so it can be a little off: if LiveKit's or Agora's website shows a different number, type it in below to match. You get an email at 80%, 95% and 100%.</p>
+        <div id="useOwner"></div>
+        <label class="tog"><input type="checkbox" id="useAuto"${useInfo().auto?" checked":""}> <span>When LiveKit's free minutes run out, switch new meetings to Agora automatically, and switch back on the 1st of next month (needs your Agora App ID saved above)</span></label></div>`;
   }
   if(ownerTab==="library")body=libraryTab();
   if(ownerTab==="brand")body=brandTab();
@@ -2357,7 +2371,7 @@ function openOwnerPanel(tab){
     const activeLabel=()=>{const v=D.video,u=v.mode==="cloud"?v.cloudUrl:v.mode==="self"?v.selfUrl:v.agoraAppId;return "In use: "+vmodeLabel(v.mode)+(u?" ("+(v.mode==="agora"?"App ID …"+u.slice(-4):u)+")":v.mode==="agora"?" (no App ID saved yet)":" (no address saved yet)")};
     const drawHours=()=>{const n=Math.min(200,Math.max(2,Math.round(+$("#vPeople").value)||30)),h=m=>{const t=Math.floor(m/n);return t>=60?Math.floor(t/60)+" h "+(t%60)+" min":t+" min"};
       $("#vHours").innerHTML=`<div class="stat"><b>${h(5000)}</b><span>LiveKit Cloud (5,000 min)</span></div><div class="stat"><b>${h(10000)}</b><span>Agora (10,000 min)</span></div><div class="stat"><b>${h(15000)}</b><span>Both, switching when one runs out</span></div><div class="stat"><b>No limit</b><span>My LiveKit server</span></div>`};
-    drawHours();$("#vPeople").oninput=drawHours;
+    drawHours();$("#vPeople").oninput=drawHours;drawUseOwner();
     showMode();vStat("",activeLabel());
     $$("[data-vmode]").forEach(b=>b.onclick=()=>{vmode=b.dataset.vmode;showMode();vStat("",vmode===D.video.mode?activeLabel():"Not saved yet. Tap Save and switch.")});
     const vUrl=()=>(vmode==="cloud"?$("#vCloud"):vmode==="self"?$("#vSelf"):$("#vAgora")).value.trim();
@@ -3956,6 +3970,44 @@ onState=function(){_onStateD.apply(this,arguments);if(!ME){dmSeen=null;return}
   try{dmNotify()}catch(e){}try{callCheck()}catch(e){}
   if(!$("#mDM").hidden)renderDM();
   if(inMeet&&$("#mProfile")&&!$("#mProfile").hidden&&profileId){}};
+
+
+/* ===== free-minute timer (owner only) ===== */
+const SVC_NAME={cloud:"LiveKit Cloud",agora:"Agora",self:"My LiveKit server"};
+let useOpen=false;
+function useInfo(){const u=D.usage||{};return {cloud:+u.cloud||0,agora:+u.agora||0,limits:{cloud:5000,agora:10000,...(u.limits||{})},auto:u.auto!==false,autoFrom:u.autoFrom||null}}
+function nextReset(){const n=new Date();return new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+1,1))}
+function resetText(){const r=nextReset(),days=Math.max(0,Math.ceil((r-Date.now())/864e5)),hrs=Math.max(0,Math.ceil((r-Date.now())/36e5));
+  return "Reloads "+r.toLocaleDateString([],{month:"short",day:"numeric",timeZone:"UTC"})+(days>1?" (in "+days+" days)":" (in "+hrs+" h)")}
+const nf=n=>Math.round(n).toLocaleString();
+function fmtMins(min){min=Math.max(0,Math.floor(min));if(min<60)return min+" min";const h=Math.floor(min/60);if(h<48)return h+" h "+(min%60?min%60+" min":"");return Math.floor(h/24)+" days "+(h%24)+" h"}
+function useLvl(left,lim){const f=left/lim;return f<.05?"low":f<.2?"mid":""}
+function useRowHTML(k,people,cur){const U=useInfo(),used=U[k],lim=U.limits[k],left=Math.max(0,lim-used),pct=Math.min(100,used/lim*100),lv=useLvl(left,lim);
+  return `<div class="useRow${cur?" cur":""}"><div class="t">${SVC_NAME[k]}${cur?" · this meeting":""}<span>${nf(left)} min left</span></div><div class="useBar"><b class="${lv}" style="width:${pct.toFixed(1)}%"></b></div>
+    <small>Used ${nf(used)} of ${nf(lim)} free minutes this month${left<=0?" · free minutes are used up":""}${cur&&people>0&&left>0?" · with "+people+(people===1?" person":" people")+" here, about "+fmtMins(left/people)+" left":""}</small></div>`}
+function meetSvc(){const m=inMeet?D.meetings[mid]:lobbyMid?D.meetings[lobbyMid]:null;if(m)return m.svc||(m.provider==="agora"?"agora":"cloud");return D.video?.mode||"cloud"}
+function realPeople(){return inMeet?[...parts.values()].filter(p=>!p.demo).length:0}
+function renderUsePill(){const el=$("#usePill");if(!el)return;const scr=!$("#meet").hidden?"meet":!$("#lobby").hidden?"lobby":"";
+  if(!ME||!isOwner()||!D.usage||!scr){el.hidden=true;return}
+  const svc=meetSvc(),people=realPeople(),U=useInfo();el.hidden=false;el.classList.toggle("lobby",scr==="lobby");
+  if(scr==="lobby"){const sub=$("#lobbySub");if(sub&&el.previousElementSibling!==sub)sub.after(el)}else if(el.parentNode!==document.body)document.body.appendChild(el);
+  let chip;if(svc==="self")chip=`<i></i>My LiveKit server · no minute limit`;
+  else{const left=Math.max(0,U.limits[svc]-U[svc]);chip=`<i class="${useLvl(left,U.limits[svc])}"></i>${svc==="agora"?"Agora":"LiveKit"} · ${nf(left)} min left`}
+  el.innerHTML=`<button class="chip" id="useChip" aria-expanded="${useOpen}" title="Free minutes this month (only you can see this)">⏱ ${chip}</button>${useOpen?`<div class="box">
+    ${["cloud","agora"].map(k=>useRowHTML(k,people,k===svc)).join("")}
+    ${svc==="self"?'<small style="opacity:.8">This meeting is on your own LiveKit server, which has no minute limit.</small>':""}
+    <small style="opacity:.8">${resetText()}${U.autoFrom?" · switched to Agora automatically; goes back to LiveKit then":""}. Only you see this.</small></div>`:""}`;
+  $("#useChip").onclick=()=>{useOpen=!useOpen;renderUsePill()}}
+function drawUseOwner(){const box=$("#useOwner");if(!box)return;const U=useInfo();
+  box.innerHTML=["cloud","agora"].map(k=>useRowHTML(k,0,false).replace('class="useRow"','class="useRow" style="color:var(--ink)"')+`<div class="uedit"><label>${SVC_NAME[k]} used so far<input type="number" min="0" id="uUsed_${k}" value="${Math.round(U[k])}"></label><label>Free minutes a month<input type="number" min="100" id="uLim_${k}" value="${U.limits[k]}"></label><button class="btn small" data-usave="${k}">Save</button></div>`).join("")+`<p class="note" style="margin:0">${resetText()}.</p>`;
+  $$("[data-usave]").forEach(b=>b.onclick=()=>{const k=b.dataset.usave;act("usageSet",{used:{[k]:+$("#uUsed_"+k).value},limits:{[k]:+$("#uLim_"+k).value}}).then(()=>{toast("Saved");drawUseOwner();renderUsePill()}).catch(()=>{})});
+  const au=$("#useAuto");if(au)au.onchange=()=>act("usageSet",{auto:au.checked}).then(()=>toast(au.checked?"Automatic switch is on":"Automatic switch is off")).catch(()=>{au.checked=!au.checked})}
+setInterval(()=>{if(inMeet&&mid&&!waiting&&ME)api("usageTick",{mid,n:Math.max(1,realPeople())}).catch(()=>{})},60000);
+setInterval(()=>{try{renderUsePill()}catch(e){}},15000);
+const _showU=show;
+show=function(id){_showU.apply(this,arguments);try{renderUsePill()}catch(e){}};
+const _onStateU=onState;
+onState=function(){_onStateU.apply(this,arguments);try{renderUsePill()}catch(e){}};
 
 /* ================= START ================= */
 (async()=>{
