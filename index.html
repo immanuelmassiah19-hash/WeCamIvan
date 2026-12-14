@@ -38,7 +38,7 @@ h2{font-size:18px;margin:0 0 12px}
 .sub{color:var(--mute);margin:0 0 24px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start}
 label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
-select,input[type=text],input[type=password],input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+select,input[type=text],input[type=password],input[type=email],input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
 input[type=range]{accent-color:var(--brand);width:100%}
 .btn{border:0;border-radius:12px;padding:11px 18px;font-weight:600;background:var(--panel2);white-space:nowrap}
 .btn.primary{background:var(--brand);color:#fff}
@@ -252,7 +252,7 @@ h2{font-family:Syne,Manrope,sans-serif;font-weight:700;letter-spacing:-.02em}
 .btn.small{border-radius:999px;padding:7px 14px}
 .btn.primary{background:var(--brand);box-shadow:0 6px 20px -6px rgba(255,90,54,.7)}
 .card{border-radius:26px;background:color-mix(in srgb,var(--panel) 86%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent);backdrop-filter:blur(10px)}
-select,input[type=text],input[type=password],input[type=search],input[type=number],textarea{border-radius:14px}
+select,input[type=text],input[type=password],input[type=email],input[type=search],input[type=number],textarea{border-radius:14px}
 .tabs{border-radius:999px}.tabs button{border-radius:999px}
 .preview{border-radius:28px}
 .hero{border-radius:32px;background:radial-gradient(ellipse 70% 60% at 50% 55%,#3a2018 0,#161110 75%)}
@@ -335,6 +335,70 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
   #reactPop{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){.float.show,.tile.talk::after{animation:none}}
+
+/* whiteboard + drawing on shared screens */
+.wbmain{z-index:1;pointer-events:none}
+.wbmain.board{background:#17110f;border-radius:40px;box-shadow:0 40px 90px -20px rgba(0,0,0,.7)}
+#wbCanvas{position:absolute;touch-action:none;pointer-events:auto;border-radius:inherit}
+.wbmain.board #wbCanvas{border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+#wbBar{position:absolute;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);display:flex;align-items:center;gap:4px;padding:6px 8px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:999px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;backdrop-filter:blur(10px);box-shadow:0 10px 30px -10px rgba(0,0,0,.6);z-index:3}
+#wbBar::-webkit-scrollbar{display:none}
+#wbBar>*{flex:none}
+#wbBar:empty{display:none}
+.wbl{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 8px;white-space:nowrap}
+.wbt{flex:none;border:0;background:transparent;color:var(--ink);font:600 13px Manrope,system-ui,sans-serif;padding:7px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.wbt:hover{background:var(--panel2)}
+.wbt.sel{background:var(--ink);color:var(--bg)}
+.wbt.danger{color:var(--danger)}
+.wbsep{flex:none;width:1px;height:22px;background:var(--line);margin:0 4px}
+#wbBar .sw{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.25);padding:0;cursor:pointer}
+#wbBar .sw.sel{outline:2px solid var(--brand);outline-offset:2px;border-color:transparent}
+.wbhint{font-size:11.5px;color:var(--mute);padding:0 8px;white-space:nowrap}
+#wbText{position:absolute;transform:translateY(-50%);pointer-events:auto;z-index:4}
+#wbTextIn{background:rgba(255,255,255,.95);border:2px solid var(--brand);border-radius:10px;padding:6px 10px;font:700 16px Manrope,system-ui,sans-serif;width:min(280px,60vw)}
+#shareCam{position:absolute;right:calc(max(3vw,16px) + 14px);bottom:calc(124px + env(safe-area-inset-bottom,0px));width:clamp(110px,14vw,190px);aspect-ratio:1;border-radius:50%;overflow:hidden;z-index:3;box-shadow:0 0 0 3px var(--talk),0 18px 40px -10px rgba(0,0,0,.7);background:var(--panel2)}
+#shareCam video{width:100%;height:100%;object-fit:cover}
+#shareCam span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;font-weight:700;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis}
+.compOpt{display:flex;align-items:flex-start;gap:10px;color:var(--ink);font-size:13.5px;line-height:1.4;padding:10px 12px;border:1px dashed var(--line);border-radius:14px}
+.compOpt input{margin-top:3px}
+@media(max-width:600px){.wbmain.board{border-radius:28px}#shareCam{width:26vw;bottom:calc(150px + env(safe-area-inset-bottom,0px))}.wbhint{display:none}}
+
+/* account: photo, email, password */
+.avs.pic,.av:has(img){background:var(--panel2);overflow:hidden}
+.avs img,.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.mebtn{border:0;background:none;padding:0;margin-right:8px;cursor:pointer;vertical-align:middle;border-radius:50%}
+.mebtn .avs{width:30px;height:30px;font-size:12px}
+#meLabel{display:inline-flex;align-items:center}
+.acctPhoto{display:flex;gap:16px;align-items:center}
+.acctSec{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.acctSec h3{margin:0;font-size:16px}
+.inl{display:flex!important;align-items:center;gap:8px;color:var(--ink);font-size:13.5px}
+.linkbtn{border:0;background:none;color:var(--brand);font:600 13.5px Manrope,system-ui,sans-serif;cursor:pointer;padding:4px 0}
+.pwwrap{position:relative;display:block}
+.pwwrap input{width:100%;padding-right:64px}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:var(--panel2);color:var(--ink);font:600 12px Manrope,system-ui,sans-serif;border-radius:999px;padding:5px 10px;cursor:pointer}
+#accountBody{max-height:88vh;overflow:auto;display:grid;gap:14px}
+
+/* messages with the owner */
+.msgcard{display:grid;gap:12px;max-height:88vh}
+.fbthread{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto;padding:4px 2px}
+.fbm{align-self:flex-start;max-width:85%;background:var(--panel2);border-radius:16px 16px 16px 4px;padding:8px 12px;display:grid;gap:2px}
+.fbm.me{align-self:flex-end;background:color-mix(in srgb,var(--brand) 22%,var(--panel2));border-radius:16px 16px 4px 16px}
+.fbm b{font-size:11.5px;color:var(--mute)}
+.fbm span{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.fbm small{font-size:11px;color:var(--mute);justify-self:end}
+.fbform{display:grid;gap:8px}
+.fbform textarea{width:100%;resize:vertical}
+.fbcard{border:1px solid var(--line);border-radius:16px;margin-top:8px;overflow:hidden}
+.fbcard.unread{border-color:var(--brand)}
+.fbcard.open{padding-bottom:10px}
+.fbcard .fbthread,.fbcard .fbform{padding:0 12px}
+.fbhead{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:10px 12px;cursor:pointer;font:inherit}
+.fbhead .pn{display:grid;gap:2px;min-width:0}
+.fbhead small{color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.fbprev{white-space:nowrap}
+.fbdot{font-style:normal;background:var(--brand);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px}
+#homeMsgBtn{position:relative}
 </style>
 </head>
 <body>
@@ -354,14 +418,17 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
         <div id="lastBox" hidden><button class="btn primary" id="contLast" style="width:100%"></button></div>
         <div class="tabs"><button data-tab="login" class="sel">Log in</button><button data-tab="signup">Create account</button><button data-tab="guest">Guest</button></div>
         <form id="fLogin" class="card" style="padding:0;border:0">
-          <label>Username<input type="text" id="liUser" autocomplete="username" autocapitalize="off"></label>
-          <label>Password<input type="password" id="liPass" autocomplete="current-password"></label>
+          <label>Username or email<input type="text" id="liUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+          <label>Password<span class="pwwrap"><input type="password" id="liPass" name="password" autocomplete="current-password"><button type="button" class="pweye" data-eye="liPass">Show</button></span></label>
+          <div class="row" style="justify-content:space-between"><label class="inl"><input type="checkbox" id="liRemember" checked> Stay logged in on this device</label><button type="button" class="linkbtn" id="forgotBtn">Forgot password?</button></div>
           <button class="btn primary">Log in</button>
         </form>
         <form id="fSignup" class="card" style="padding:0;border:0" hidden>
           <label>Display name<input type="text" id="suName" maxlength="30"></label>
-          <label>Username<input type="text" id="suUser" maxlength="20" autocapitalize="off" placeholder="letters, numbers, _"></label>
-          <label>Password<input type="password" id="suPass" autocomplete="new-password"></label>
+          <label>Username<input type="text" id="suUser" name="username" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="letters, numbers, _"></label>
+          <label>Email <small class="note">(so you can reset your password)</small><input type="email" id="suEmail" name="email" maxlength="120" autocomplete="email" autocapitalize="off" placeholder="you@example.com"></label>
+          <label>Password<span class="pwwrap"><input type="password" id="suPass" name="password" autocomplete="new-password"><button type="button" class="pweye" data-eye="suPass">Show</button></span></label>
+          <label class="inl"><input type="checkbox" id="suRemember" checked> Stay logged in on this device</label>
           <button class="btn primary">Create account</button>
           <p class="note">With an account you can follow people and be invited to their meetings.</p>
         </form>
@@ -381,7 +448,7 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
   <div class="wrap">
     <div class="head">
       <div class="logo">we<b>Cam</b><small>Ivan</small></div>
-      <div class="row"><span id="meLabel" class="note"></span><button class="btn small" id="homeSet">Settings</button><button class="btn small" id="logout">Log out</button></div>
+      <div class="row"><span id="meLabel" class="note"></span><button class="btn small" id="homeSet" style="position:relative">Settings<b class="dotN" id="setN" hidden>1</b></button><button class="btn small" id="logout">Log out</button></div>
     </div>
     <div class="annc" hidden><b>Announcement</b><span></span></div>
     <h1 id="hello">Hi</h1>
@@ -434,6 +501,7 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
         <label>Microphone<select class="micSel" disabled><option>Allow access first</option></select></label>
         <label>Mic level<div class="meter"><i class="lvl"></i></div></label>
         <div class="row"><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="startMuted"> Join muted</label><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="startNoCam"> Join with camera off</label></div>
+        <label class="compOpt"><input type="checkbox" id="companion"> <span><b>Screen-sharing device only.</b> Use this on your second device (same account). It joins without camera, mic or sound so it can share your screen while your other device is your camera.</span></label>
         <label id="passBox" hidden>Meeting passcode<input type="text" id="passIn" inputmode="numeric" maxlength="6" autocomplete="off"></label>
         <button class="btn" id="lobbyFx" disabled>Background & effects</button>
         <p class="err" id="joinErr" hidden></p>
@@ -462,6 +530,8 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
     <div class="annc" hidden><b>Announcement</b><span></span></div>
     <div id="speakerView">
       <div class="main" id="mainSlot"></div>
+      <div id="wbLayer" class="main wbmain" hidden><canvas id="wbCanvas"></canvas><div id="wbText" hidden><input id="wbTextIn" maxlength="120" placeholder="Type, then Enter" autocomplete="off"></div><div id="wbBar"></div></div>
+      <div id="shareCam" hidden></div>
       <div class="float f0"></div><div class="float f1"></div><div class="float f2"></div><div class="float f3"></div>
     </div>
     <div class="gallery" id="gallery" hidden></div>
@@ -508,6 +578,7 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
     <button class="tb" id="bMic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16" hidden/></svg><span>Mute</span></button>
     <button class="tb" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/><path class="slash" d="M3 3l18 18" hidden/></svg><span>Stop video</span></button>
     <button class="tb" id="bShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13V8M9 10.5l3-3 3 3"/></svg><span>Share screen</span></button>
+    <button class="tb" id="bBoard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21l4-4 4 4"/><path d="M7 13l3-4 2 2 4-4"/></svg><span>Whiteboard</span></button>
     <button class="tb" id="bReact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg><span>React</span></button>
     <button class="tb" id="bFx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/><path d="M3 5l1.5 1.5M21 5l-1.5 1.5M3 13h2M19 13h2"/></svg><span>Effects</span></button>
     <button class="tb" id="bView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Gallery</span></button>
@@ -520,9 +591,20 @@ select,input[type=text],input[type=password],input[type=search],input[type=numbe
 </section>
 
 <!-- ========== MODALS ========== -->
+<div class="modal" id="mMsg" hidden><div class="card msgcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Message Immanuel</h2><button class="btn small" id="msgClose">Close</button></div>
+  <p class="note">Questions, ideas, problems, or just to say hi. Immanuel Massiah, the owner of wecamIvan, reads every message and replies himself.</p>
+  <div class="fbthread" id="msgThread"></div>
+  <form id="msgForm" class="fbform"><textarea id="msgIn" rows="3" maxlength="1000" placeholder="Write your message…"></textarea><button class="btn primary">Send</button></form></div></div>
+<div class="modal" id="mAccount" hidden><div class="card" id="accountBody"></div></div>
+<div class="modal" id="mForgot" hidden><div class="card"><h2>Forgot password</h2><p class="note">Enter your username or the email connected to your account. We'll email you a link to set a new password, along with your username.</p>
+  <form id="forgotForm" style="display:grid;gap:12px"><label>Username or email<input type="text" id="fgLogin" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+  <p class="note" id="fgMsg" hidden></p><div class="row"><button class="btn primary" id="fgGo">Send reset link</button><button type="button" class="btn" id="fgClose">Close</button></div></form></div></div>
+<div class="modal" id="mReset" hidden><div class="card"><h2>Set a new password</h2><p class="note" id="rsWho"></p>
+  <form id="resetForm" style="display:grid;gap:12px"><input type="text" id="rsUser" autocomplete="username" hidden><label>New password<input type="password" id="rsPw1" autocomplete="new-password"></label><label>Type it again<input type="password" id="rsPw2" autocomplete="new-password"></label>
+  <p class="err" id="rsErr" hidden></p><button class="btn primary">Save new password</button></form></div></div>
 <div class="modal" id="mProfile" hidden><div class="card" id="profileBody"></div></div>
 <div class="modal" id="mCreate" hidden><div class="card" id="createBody"></div></div>
-<div class="modal" id="mHomeSet" hidden><div class="card"><h2>Settings</h2><div id="homeSetAcct" class="note"></div><div class="about" data-about></div><button class="btn" id="homeSetClose">Close</button></div></div>
+<div class="modal" id="mHomeSet" hidden><div class="card"><h2>Settings</h2><div id="homeSetAcct" class="note"></div><button class="btn" id="homeAcctBtn">My account: photo, email, password</button><button class="btn" id="homeMsgBtn">Message the owner<b class="dotN" id="msgN" hidden>1</b></button><div class="about" data-about></div><button class="btn" id="homeSetClose">Close</button></div></div>
 <div class="modal" id="mOwner" hidden><div class="card" id="ownerBody"></div></div>
 <div class="modal" id="mFx" hidden><div class="card fxcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Background & effects</h2><button class="btn small" id="fxDone2" aria-label="Close">Done</button></div>
   <div class="fxprev"><video id="fxPrev" autoplay playsinline muted></video></div><p class="note" id="fxStatus"></p>
@@ -546,7 +628,7 @@ function show(id){const bt=$("#boot");if(bt)bt.remove();["auth","home","lobby","
 
 /* ================= STORAGE (shared by every tab in this browser) ================= */
 const DBK="wecam.db.v2";
-const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,audioOnly:true};
+const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,audioOnly:true,whiteboard:true,annotate:true};
 function norm(d){if(!d)return d;d.users=d.users||{};d.follows=d.follows||[];d.meetings=d.meetings||{};d.me=d.me||{};d.owner=d.owner||{hash:null,linked:[]};d.video={mode:"cloud",cloudUrl:"",selfUrl:"",agoraAppId:"",...(d.video||{})};d.rules={...DEFAULT_RULES,...(d.rules||{})};d.reports=d.reports||[];d.log=d.log||[];d.owner.linked=d.owner.linked||[];d.appBans=d.appBans||{};return d}
 function loadDB(){return D}
 function seedDB(){
@@ -575,7 +657,12 @@ function toggleFollow(target){return act("follow",{target})}
 /* ================= LIVE CONNECTION: Supabase (accounts + data) and LiveKit (video + chat) ================= */
 const CONFIG={SUPABASE_URL:"https://gkmvkwjgirrkphqojafi.supabase.co",SUPABASE_KEY:"sb_publishable__oKEU0nLKT30gHwKrGxITA_vGrKwMFf",LIVEKIT_URL:"wss://wecamivan-7cwv7im7.livekit.cloud"};
 const LK=window.LivekitClient||null;
-const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+const remember=()=>{try{return localStorage.getItem("wecam.remember")!=="0"}catch(e){return true}};
+const authStore={getItem:k=>{try{return (remember()?localStorage:sessionStorage).getItem(k)}catch(e){return null}},
+  setItem:(k,v)=>{try{(remember()?localStorage:sessionStorage).setItem(k,v)}catch(e){}},
+  removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
+function setRemember(on){try{localStorage.setItem("wecam.remember",on?"1":"0")}catch(e){}}
+const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:authStore}}):null;
 const emailFor=un=>un.toLowerCase()+"@users.wecamivan.app";
 let room=null,camPub=null,micPub=null,screenPub=null,leaving=false,waitPoll=null,lastStateAt=0;
 async function api(action,args){
@@ -595,7 +682,7 @@ function onState(){
   if(!ME)return;
   if(ME.kind==="acct"&&D.me&&!D.me.id){if(inMeet)leave(true);ME=null;$$(".modal").forEach(m=>m.hidden=true);notice("Signed out","Your account was removed or your sign-in expired.",()=>showAuth());return}
   checkBan();if(!ME)return;
-  applyRules();if(!$("#home").hidden)renderHome();if(!$("#mProfile").hidden&&profileId)openProfile(profileId);if(!$("#mHomeSet").hidden||inMeet)renderAbout();
+  applyRules();fbOnState();if(!$("#home").hidden)renderHome();if(!$("#mProfile").hidden&&profileId)openProfile(profileId);if(!$("#mHomeSet").hidden||inMeet)renderAbout();
 }
 if(sb){try{sb.channel("wecam-changes").on("postgres_changes",{event:"*",schema:"public",table:"app_version"},()=>refreshState()).subscribe()}catch(e){}}
 setInterval(()=>{if(ME&&Date.now()-lastStateAt>20000)refreshState()},5000);
@@ -607,13 +694,14 @@ function lkAdd(p){
   const cam=p.getTrackPublication(S.Camera),mic=p.getTrackPublication(S.Microphone),scr=p.getTrackPublication(S.ScreenShare);
   addPeer(p.identity,{who:md.who||p.identity.split("~")[0],name:p.name||"Someone",guest:!!md.guest,owner:!!md.owner,mic:!!mic&&!mic.isMuted,cam:!!cam&&!cam.isMuted,sharing:!!scr});
   const pp=parts.get(p.identity);pp.lkCam=cam&&cam.videoTrack||null;pp.lkScreen=scr&&scr.videoTrack||null;
+  if(!scr&&WB.kind==="screen"&&WB.owner===p.identity)wbCloseLocal();
 }
 function lkDetachStale(){for(const p of parts.values())[p.lkCam,p.lkScreen].forEach(t=>{if(t&&t.attachedElements)t.attachedElements.filter(e=>!e.isConnected).forEach(e=>{try{t.detach(e)}catch(_){}})})}
 function wireRoom(r){
   const E=LK.RoomEvent,S=LK.Track.Source;
-  r.on(E.ParticipantConnected,p=>{lkAdd(p);if(!waiting){toast(clean(p.name||"Someone")+" joined");chime(true);send({t:"state",to:p.identity,info:myInfo()})}refreshTiles()});
+  r.on(E.ParticipantConnected,p=>{lkAdd(p);if(!waiting){toast(clean(p.name||"Someone")+" joined");chime(true);send({t:"state",to:p.identity,info:myInfo()});wbSyncTo(p.identity)}refreshTiles()});
   r.on(E.ParticipantDisconnected,p=>{const n=parts.get(p.identity)?.name;$$("#lkAudio [data-id]").filter(a=>a.dataset.id===p.identity).forEach(a=>a.remove());dropPeer(p.identity);if(n){toast(clean(n)+" left");chime(false)}});
-  r.on(E.TrackSubscribed,(track,pub,p)=>{lkAdd(p);if(track.kind==="audio"){const el=track.attach();el.dataset.id=p.identity;$("#lkAudio").appendChild(el)}refreshTiles()});
+  r.on(E.TrackSubscribed,(track,pub,p)=>{lkAdd(p);if(track.kind==="audio"){const el=track.attach();el.dataset.id=p.identity;el.muted=companionMode;$("#lkAudio").appendChild(el)}refreshTiles()});
   r.on(E.TrackUnsubscribed,(track,pub,p)=>{if(track.kind==="audio")track.detach().forEach(e=>e.remove());lkAdd(p);refreshTiles()});
   r.on(E.TrackPublished,(pub,p)=>{lkAdd(p);refreshTiles()});
   r.on(E.TrackUnpublished,(pub,p)=>{lkAdd(p);refreshTiles()});
@@ -653,6 +741,7 @@ function lkCamTrack(){return fxVideoTrack||camTrack()}
 let swapChain=Promise.resolve();
 function lkSwap(kind){
   if(!room||waiting||room.state!=="connected")return;
+  if(companionMode)return swapChain;
   swapChain=swapChain.then(async()=>{
     const lp=room.localParticipant,S=LK.Track.Source,src=kind==="video"?S.Camera:S.Microphone;
     const want=kind==="video"?lkCamTrack():outAudio(),pub=lp.getTrackPublication(src);
@@ -664,7 +753,7 @@ function lkSwap(kind){
   }).catch(e=>console.warn("publish",e));
   return swapChain;
 }
-async function goLive(){await lkSwap("video");await lkSwap("audio");send({t:"state",info:myInfo()})}
+async function goLive(){await lkSwap("video");await lkSwap("audio");send({t:"state",info:myInfo()});send({t:"wbQ"})}
 function startHostPolls(){clearInterval(waitPoll);waitPoll=setInterval(()=>{if(!inMeet||!hostLike()||waiting)return;if(!(D.rules.waiting||meetingRec().waiting)){if(waitList.size){waitList.clear();updateWaitUI()}return}
   api("lk",{op:"listWaiting",meetingId:mid}).then(r=>{const seen=new Set();(r&&r.waiting||[]).forEach(w=>{seen.add(w.identity);if(!waitList.has(w.identity)){toast(clean(w.name)+" is waiting to join");chime(true)}waitList.set(w.identity,{name:w.name,who:w.who,guest:w.guest,at:Date.now()})});
     for(const k of [...waitList.keys()])if(!seen.has(k))waitList.delete(k);updateWaitUI()}).catch(()=>{})},3000)}
@@ -678,7 +767,7 @@ const pendingMid=(location.hash.match(/m=([a-z0-9]+)/)||[])[1]||null;
 const pendingPass=(location.hash.match(/p=([0-9]+)/)||[])[1]||"";
 function meetingLink(id){const m=D.meetings[id];return location.href.split("#")[0]+"#m="+id+(m&&m.passcode&&m.passcode!==true?"&p="+m.passcode:"")}
 
-function afterAuth(){if(pendingMid&&!sessionStorage.getItem("wecam.used."+pendingMid)){sessionStorage.setItem("wecam.used."+pendingMid,1);goLobby(pendingMid,pendingPass)}else goHome()}
+function afterAuth(){if(/message-owner/.test(location.hash)){goHome();openMsgOwner();return}if(pendingMid&&!sessionStorage.getItem("wecam.used."+pendingMid)){sessionStorage.setItem("wecam.used."+pendingMid,1);goLobby(pendingMid,pendingPass)}else goHome()}
 
 /* auth screen */
 function showAuth(tab){
@@ -700,19 +789,26 @@ async function finishSignIn(user){
   afterAuth();
 }
 $("#fLogin").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
-  const un=$("#liUser").value.trim().toLowerCase(),pw=$("#liPass").value;if(!un||!pw)return authErr("Enter your username and password.");
-  authBusy(true);try{const {data,error}=await sb.auth.signInWithPassword({email:emailFor(un),password:pw});if(error)throw new Error(/confirm/i.test(error.message)?"This account isn't confirmed. In Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email).":"Wrong username or password.");await finishSignIn(data.user)}
+  const un=$("#liUser").value.trim().toLowerCase(),pw=$("#liPass").value;if(!un||!pw)return authErr("Enter your username (or email) and password.");
+  setRemember($("#liRemember").checked);
+  authBusy(true);try{let user;
+    if(un.includes("@")){const t=await api("login",{login:un,password:pw});const {data,error}=await sb.auth.setSession(t);if(error)throw new Error("Couldn't sign you in. Try again.");user=data.user}
+    else{const {data,error}=await sb.auth.signInWithPassword({email:emailFor(un),password:pw});if(error)throw new Error(/confirm/i.test(error.message)?"This account isn't confirmed. In Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email).":"Wrong username, email or password.");user=data.user}
+    await finishSignIn(user)}
   catch(err){authErr(err.message)}finally{authBusy(false)}};
 $("#fSignup").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
-  const name=$("#suName").value.trim(),un=$("#suUser").value.trim().toLowerCase(),pw=$("#suPass").value;
+  const name=$("#suName").value.trim(),un=$("#suUser").value.trim().toLowerCase(),pw=$("#suPass").value,em=$("#suEmail").value.trim().toLowerCase();
   if(!name)return authErr("Enter a display name.");
   if(!/^[a-z0-9_]{3,20}$/.test(un))return authErr("Usernames are 3–20 letters, numbers or _.");
   if(pw.length<6)return authErr("Use a password of at least 6 characters.");
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return authErr("That email doesn't look right.");
+  setRemember($("#suRemember").checked);
   authBusy(true);try{await api("checkUsername",{username:un});
     const {data,error}=await sb.auth.signUp({email:emailFor(un),password:pw,options:{data:{name,username:un}}});
     if(error)throw new Error(/registered/i.test(error.message)?"That username is taken.":error.message);
     if(!data.session)throw new Error("Almost there: in Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email), then log in.");
-    await api("register",{name,username:un});await finishSignIn(data.user)}
+    const rr=await api("register",{name,username:un,email:em||undefined});await finishSignIn(data.user);
+    if(em)setTimeout(()=>toast(rr&&rr.emailSent?"We emailed your username to "+em:"Account created. (Welcome email couldn't be sent"+(rr&&rr.emailNote?": "+rr.emailNote:"")+")"),400)}
   catch(err){authErr(err.message)}finally{authBusy(false)}};
 $("#fGuest").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
   if(!D.rules.guests)return authErr("Guest access is turned off right now. Log in or create an account.");
@@ -736,7 +832,8 @@ function goHome(){if(!ME)return showAuth();D=loadDB()||D;if(D.rules.maintenance&
 function renderHome(){
   D=loadDB()||D;applyRules();const acct=ME.kind==="acct",u=D.users[ME.id];
   $("#hello").textContent="Hi, "+ME.name.split(" ")[0];
-  $("#meLabel").textContent=(isOwner()?"OWNER · CEO · ":"")+(acct&&u?"@"+u.username:"Guest");
+  $("#meLabel").innerHTML=(acct&&u?`<button class="mebtn" id="meAv" title="My account">${avs(ME.id,u.name,hueOf(ME.id))}</button>`:"")+esc((isOwner()?"OWNER · CEO · ":"")+(acct&&u?"@"+u.username:"Guest"));
+  if($("#meAv"))$("#meAv").onclick=openAccount;
   $("#peopleCard").hidden=!acct;$("#guestCard").hidden=acct;
   const mine=Object.values(D.meetings).filter(m=>m.hostId===ME.id&&!isOver(m)).sort((a,b)=>b.created-a.created);
   $("#myMtgs").innerHTML=mine.length?mine.map(m=>`<div class="mtg"><b>${esc(m.title)}</b><span class="note">${m.expires?"Guest meeting · ends at "+new Date(m.expires).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):m.invited.length+" invited"} · started ${new Date(m.created).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span><div class="row"><button class="btn small primary" data-start="${m.id}">Enter</button><button class="btn small" data-copy="${m.id}">Copy link</button><button class="btn small danger" data-end="${m.id}">End</button></div></div>`).join(""):`<p class="empty">No meetings running. Start one and send the link.</p>`;
@@ -756,7 +853,7 @@ function renderPeople(){
   else if(peopleTab==="followers")ids=followers(ME.id);
   else{const q=$("#findQ").value.trim().toLowerCase();ids=Object.values(D.users).filter(u=>u.id!==ME.id&&(!q||u.name.toLowerCase().includes(q)||u.username.includes(q))).map(u=>u.id)}
   const list=ids.map(id=>D.users[id]).filter(Boolean);
-  $("#peopleList").innerHTML=list.length?list.map(u=>`<button class="person" data-p="${u.id}"><span class="avs" style="--h:${hueOf(u.id)}">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${u.demo?" · demo":""}</small></span>${invitesFrom(u.id).length?'<span class="badge">Live</span>':""}</button>`).join("")
+  $("#peopleList").innerHTML=list.length?list.map(u=>`<button class="person" data-p="${u.id}">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${u.demo?" · demo":""}</small></span>${invitesFrom(u.id).length?'<span class="badge">Live</span>':""}</button>`).join("")
     :`<p class="empty">${peopleTab==="following"?"You're not following anyone yet. Try Find people.":peopleTab==="followers"?"No followers yet. Share your username so people can find you.":"Nobody found."}</p>`;
 }
 $("#peopleList").onclick=e=>{const b=e.target.closest("[data-p]");if(b)openProfile(b.dataset.p)};
@@ -765,14 +862,18 @@ let profileId=null;
 function openProfile(id){
   D=loadDB()||D;profileId=id;const u=D.users[id];if(!u)return;
   const f=isFollowing(ME.id,id),inv=invitesFrom(id),canFollow=ME.kind==="acct"&&id!==ME.id;
-  $("#profileBody").innerHTML=`<div class="profileTop"><span class="avs" style="--h:${hueOf(id)}">${esc(initials(u.name))}</span><div><h2 style="margin:0">${esc(u.name)}${vmark(id)}</h2><span class="note">@${esc(u.username)}</span></div></div>
+  $("#profileBody").innerHTML=`<div class="profileTop">${avs(id,u.name,hueOf(id))}<div><h2 style="margin:0">${esc(u.name)}${vmark(id)}</h2><span class="note">@${esc(u.username)}</span></div></div>
     <p class="note">${followers(id).length} followers · ${following(id).length} following${isFollowing(id,ME.id)?" · follows you":""}</p>
+    ${id===ME.id?`<button class="btn primary" id="pEdit">Edit my photo, email and password</button>`:""}
+    ${isOwner()&&id!==ME.id&&u.avatar?`<button class="btn small danger" id="pRmAv">Remove this photo (owner)</button>`:""}
     ${canFollow?`<button class="btn ${f?"":"primary"}" id="pFollow">${f?"Following ✓ (tap to unfollow)":"Follow"}</button>`:""}
     ${inv.map(m=>`<button class="btn primary" data-join="${m.id}">Join meeting · ${esc(m.title)}</button>`).join("")}
     <button class="btn" id="pClose">Close</button>`;
   $("#mProfile").hidden=false;
   const pf=$("#pFollow");if(pf)pf.onclick=()=>{pf.disabled=true;toggleFollow(id).then(()=>{openProfile(id);if(!$("#home").hidden)renderPeople();if(inMeet)renderPlist()}).catch(()=>{pf.disabled=false})};
   $("#pClose").onclick=()=>{$("#mProfile").hidden=true;profileId=null};
+  if($("#pEdit"))$("#pEdit").onclick=()=>{$("#mProfile").hidden=true;profileId=null;openAccount()};
+  if($("#pRmAv"))$("#pRmAv").onclick=()=>act("avatarRemoveFor",{id}).then(()=>{toast("Photo removed");openProfile(id)}).catch(()=>{});
   $$("#profileBody [data-join]").forEach(b=>b.onclick=()=>{$("#mProfile").hidden=true;goLobby(b.dataset.join)});
 }
 $("#mProfile").onclick=e=>{if(e.target.id==="mProfile"){$("#mProfile").hidden=true;profileId=null}};
@@ -785,7 +886,7 @@ $("#newMtg").onclick=()=>{
     <label>Meeting name<input type="text" id="cTitle" maxlength="50" value="${esc(ME.name.split(" ")[0])}'s meeting"></label>
     ${acct?`<div><div class="row" style="justify-content:space-between"><b>Invite people you follow or who follow you</b>${pool.length?'<button class="btn small" id="cAll">Select all</button>':""}</div>
       <p class="note">Only the people you pick will see “Join meeting” when they tap your name.</p></div>
-      <div class="checks">${pool.length?pool.map(u=>`<label><input type="checkbox" value="${u.id}"><span class="avs" style="--h:${hueOf(u.id)};width:30px;height:30px;font-size:12px">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}<small>${isFollowing(ME.id,u.id)&&isFollowing(u.id,ME.id)?"you follow each other":isFollowing(ME.id,u.id)?"you follow":"follows you"}</small></span></label>`).join(""):'<p class="empty">No one to pick yet. Follow people first, or just send the link.</p>'}</div>`
+      <div class="checks">${pool.length?pool.map(u=>`<label><input type="checkbox" value="${u.id}">${avs(u.id,u.name,hueOf(u.id),"width:30px;height:30px;font-size:12px")}<span class="pn">${esc(u.name)}<small>${isFollowing(ME.id,u.id)&&isFollowing(u.id,ME.id)?"you follow each other":isFollowing(ME.id,u.id)?"you follow":"follows you"}</small></span></label>`).join(""):'<p class="empty">No one to pick yet. Follow people first, or just send the link.</p>'}</div>`
     :`<p class="note">As a guest you invite people by sending the link. Guest meetings last ${fmtDur(D.rules.guestMin)}. Create an account for meetings with no time limit.</p>`}
     <div class="row"><button class="btn primary" id="cGo">Create meeting</button><button class="btn" id="cCancel">Cancel</button></div>`;
   $("#mCreate").hidden=false;
@@ -902,7 +1003,7 @@ function stopWaiting(){waiting=false;clearInterval(knockTimer);knockTimer=null;$
 function updateWaitUI(){const n=waitList.size,b=$("#peopleN");b.hidden=!n||!hostLike();b.textContent=n;if(!$("#people").hidden)renderPlist()}
 const QUALITY={"360":[640,360],"720":[1280,720],"1080":[1920,1080]};
 let lastQ=null;function applyQuality(force){const q=D.rules.quality;if(q===lastQ&&!force)return;lastQ=q;const t=stream?.getVideoTracks()[0],d=QUALITY[q]||QUALITY["720"];if(t&&t.applyConstraints)t.applyConstraints({width:{ideal:d[0]},height:{ideal:d[1]}}).catch(()=>{})}
-function myInfo(){return {hand:handUp,owner:isOwner(),who:ME.id,name:ME.name,guest:ME.kind==="guest",mic:micOn,cam:!!screenTrack||(camOn&&!!stream?.getVideoTracks().length),sharing:!!screenTrack}}
+function myInfo(){return {hand:handUp,owner:isOwner(),who:ME.id,name:ME.name,guest:ME.kind==="guest",mic:micOn,cam:!!screenTrack||(camOn&&!!stream?.getVideoTracks().length),sharing:!!screenTrack,companion:companionMode}}
 function send(o){if(!room||room.state!=="connected"||waiting)return;try{const data=new TextEncoder().encode(JSON.stringify(o));const opt={reliable:true,topic:"wecam"};if(o.to)opt.destinationIdentities=[o.to];room.localParticipant.publishData(data,opt).catch(()=>{})}catch(e){}}
 
 async function join(withDevices){
@@ -910,6 +1011,7 @@ async function join(withDevices){
   if(!M)return notice("Meeting not found","That meeting doesn't exist any more.");
   if(isOver(M))return notice("This meeting has ended",M.expires&&Date.now()>=M.expires?"It reached its time limit.":"The host ended it.");
   if(!LK)return notice("Video tools didn't load","Check your internet connection and reload wecamIvan.");
+  companionMode=$("#companion").checked;if(companionMode)withDevices=false;
   if(!withDevices)stopStream();
   $("#joinErr").hidden=true;$("#join").disabled=true;$("#joinNoDev").disabled=true;
   let tk;try{tk=await api("lk",{op:"token",meetingId:lobbyMid,name:ME.name,passcode:$("#passBox").hidden?"":$("#passIn").value.trim()})}
@@ -920,7 +1022,8 @@ async function join(withDevices){
   const boss=M.hostId===ME.id||isOwner();
   if(D.rules.muteOnEntry&&!boss)micOn=false;
   if(D.rules.camRequired&&!boss&&stream?.getVideoTracks().length)camOn=true;
-  hostMuted=false;handUp=false;pinKey=null;leaving=false;
+  if(companionMode){micOn=false;camOn=false}
+  hostMuted=false;handUp=false;pinKey=null;leaving=false;wbCloseLocal();
   stream?.getAudioTracks().forEach(t=>t.enabled=micOn);stream?.getVideoTracks().forEach(t=>t.enabled=camOn);if(fxAudioTrack)fxAudioTrack.enabled=micOn;
   mid=M.id;inMeet=true;warned=false;parts.clear();resetChat();speaking.clear();slots.fill(null);
   parts.set(TAB,{key:TAB,...myInfo(),me:true,h:hueOf(ME.id)});
@@ -938,6 +1041,7 @@ async function join(withDevices){
   startT=Date.now();clockTimer=setInterval(tickClock,1000);tickClock();
   simTimer=setInterval(simTick,400);
   setView("speaker");listDevices();applyRules();refreshTiles();
+  if(companionMode)toast("Screen-sharing device: tap Share screen. Your camera and mic stay on your other device.");
 }
 $("#join").onclick=()=>{join(true)};
 $("#joinNoDev").onclick=()=>join(false);
@@ -1207,6 +1311,7 @@ function dropPeer(key){
   if(!parts.has(key))return;parts.delete(key);speaking.delete(key);
   try{pcs[key]?.close()}catch(e){}delete pcs[key];
   if(audioEls[key]){audioEls[key].srcObject=null;delete audioEls[key]}
+  if(WB.owner===key)wbCloseLocal();
   if(mainId===key)mainId=TAB;refreshTiles();
 }
 async function onMsg(m){
@@ -1214,6 +1319,7 @@ async function onMsg(m){
   if(waiting&&!["admit","deny","locked","end","full"].includes(m.t))return;
   const fromHost=!!m.o||m.who===M.hostId||ownerLinked(m.who)||(D.meetings[mid]?.cohosts||[]).includes(m.who);
   if(m.to&&m.to!==TAB)return;
+  if(typeof m.t==="string"&&m.t.startsWith("wb")){if(m.t==="wbQ"){wbSyncTo(m.from);return}wbMsg(m,fromHost);return}
   switch(m.t){
     case "hello":{
       D=loadDB()||D;if(D.meetings[mid]?.banned.includes(m.info.who)&&!m.info.owner){if(isHost())send({t:"kick",to:m.from});return}
@@ -1294,15 +1400,15 @@ function tile(p,cls=""){
   const src=p.me?(screenTrack?screenStream:(stream?viewStream:null)):(lkT||null),scr=p.me?!!screenTrack:!!p.sharing;
   d.className="tile "+cls+((scr?src:p.cam&&src)?"":" camoff")+(scr?" screen":"");d.style.setProperty("--h",p.h);d.dataset.id=p.key;
   const host=M&&p.who===M.hostId,own=p.me?isOwner():(!p.demo&&ownerLinked(p.who));
-  d.innerHTML=(src?`<video autoplay playsinline muted class="${p.me&&!scr?"local"+(FX.mirror?" mirror":""):""}"></video>`:"")+`<div class="av">${esc(initials(p.name))}</div><div class="nm"><span class="bars"><i></i><i></i><i></i></span>${p.mic?"":'<b class="muted-ic">✕</b>'}${(p.me?handUp:p.hand)?'<b class="hand-ic">✋</b>':""}<span>${esc(clean(p.name))}${p.me?" (you)":""}${scr?" · screen":""}</span>${own?"<em>OWNER · CEO</em>":host?"<em>HOST</em>":""}</div>`;
+  d.innerHTML=(src?`<video autoplay playsinline muted class="${p.me&&!scr?"local"+(FX.mirror?" mirror":""):""}"></video>`:"")+`<div class="av">${avInner(p.demo?null:p.who,p.name)}</div><div class="nm"><span class="bars"><i></i><i></i><i></i></span>${p.mic?"":'<b class="muted-ic">✕</b>'}${(p.me?handUp:p.hand)?'<b class="hand-ic">✋</b>':""}<span>${esc(clean(p.name))}${p.me?" (you)":""}${scr?" · screen":p.companion?" · screen device":""}</span>${own?"<em>OWNER · CEO</em>":host?"<em>HOST</em>":""}</div>`;
   const v=d.querySelector("video");if(v){if(lkT){try{lkT.attach(v)}catch(e){}}else{v.srcObject=src;v.play().catch(()=>{})}}
   return d;
 }
-function buildSelf(){const st=$("#selfTile"),me=parts.get(TAB),scr=!!screenTrack;st.className="tile self"+(scr||(camOn&&stream)?"":" camoff")+(scr?" screen":"");st.style.setProperty("--h",me.h);st.dataset.id=TAB;st.innerHTML=`<video autoplay playsinline muted class="${scr?"":"local"+(FX.mirror?" mirror":"")}"></video><div class="av">${esc(initials(ME.name))}</div><div class="nm"><span class="bars"><i></i><i></i><i></i></span><span>${scr?"Your screen":"You"}</span></div>`;const v=st.querySelector("video");v.srcObject=scr?screenStream:viewStream;v.play().catch(()=>{})}
+function buildSelf(){const st=$("#selfTile"),me=parts.get(TAB),scr=false;st.className="tile self"+(scr||(camOn&&stream)?"":" camoff")+(scr?" screen":"");st.style.setProperty("--h",me.h);st.dataset.id=TAB;st.innerHTML=`<video autoplay playsinline muted class="${scr?"":"local"+(FX.mirror?" mirror":"")}"></video><div class="av">${avInner(ME.kind==="acct"?ME.id:null,ME.name)}</div><div class="nm"><span class="bars"><i></i><i></i><i></i></span><span>${scr?"Your screen":"You"}</span></div>`;const v=st.querySelector("video");v.srcObject=scr?screenStream:viewStream;v.play().catch(()=>{})}
 function refreshTiles(){
   if(!inMeet)return;
   $("#count").textContent=parts.size+(parts.size===1?" person":" people");
-  if(!parts.has(mainId))mainId=[...parts.keys()].find(k=>k!==TAB)||TAB;
+  if(!parts.has(mainId))mainId=[...parts.values()].find(p=>!p.me&&(!p.companion||p.sharing))?.key||TAB;
   const m=$("#mainSlot");m.innerHTML="";m.appendChild(tile(parts.get(mainId)));
   slots.forEach((k,i)=>{if(k&&parts.has(k)){const f=$$(".float")[i];f.innerHTML="";f.appendChild(tile(parts.get(k),"talk"))}else if(k)clearSlot(i)});
   buildSelf();
@@ -1317,7 +1423,8 @@ function render(){
   const talkers=[...speaking.entries()].filter(([k,s])=>s.end>now&&s.start<=now&&parts.has(k)).sort((a,b)=>a[1].start-b[1].start).map(([k])=>k);
   const sharer=[...parts.values()].find(p=>p.sharing&&!p.me);
   const sw=meetingRec().spotWho,spot=!sharer&&sw?[...parts.values()].find(p=>p.who===sw):null,pin=!sharer&&!spot&&pinKey?parts.get(pinKey):null;
-  if(sharer){if(mainId!==sharer.key)setMain(sharer.key)}
+  if(screenTrack){if(mainId!==TAB)setMain(TAB)}
+  else if(sharer){if(mainId!==sharer.key)setMain(sharer.key)}
   else if(spot){if(mainId!==spot.key)setMain(spot.key)}
   else if(pin){if(mainId!==pin.key)setMain(pin.key)}
   else if(!talkers.includes(mainId)&&talkers.length)setMain(talkers[0]);
@@ -1327,7 +1434,8 @@ function render(){
   $$("#mainSlot .tile,.float .tile,#selfTile").forEach(t=>t.classList.toggle("talk",talkers.includes(t.dataset.id)));
   if(view==="gallery")for(const k in galleryEls)galleryEls[k].classList.toggle("talk",talkers.includes(k));
   const names=talkers.map(k=>parts.get(k)?.name+(k===TAB?" (you)":""));
-  const html=sharer?`<b>${esc(clean(sharer.name))}</b> is sharing their screen`:spot?`Spotlight: <b>${esc(clean(spot.name))}</b>`:screenTrack?"<b>You're sharing your screen</b>":names.length?`<b>${esc(names[0])}</b>${names.length>1?` and ${names.length-1} other${names.length>2?"s":""}`:""} speaking`:mainId&&mainId!==TAB?`Last spoke: <b>${esc(parts.get(mainId)?.name)}</b>`:parts.size>1?"":"Waiting for others to join";
+  shareCamUpdate(sharer);
+  const html=WB.kind==="board"?(wbMine()?"<b>You're sharing a whiteboard</b>":`<b>${esc(wbOwnerName())}</b> is sharing a whiteboard`):sharer?`<b>${esc(clean(sharer.name))}</b> is sharing their screen`:spot?`Spotlight: <b>${esc(clean(spot.name))}</b>`:screenTrack?"<b>You're sharing your screen</b>":names.length?`<b>${esc(names[0])}</b>${names.length>1?` and ${names.length-1} other${names.length>2?"s":""}`:""} speaking`:mainId&&mainId!==TAB?`Last spoke: <b>${esc(parts.get(mainId)?.name)}</b>`:parts.size>1?"":"Waiting for others to join";
   if($("#who").innerHTML!==html)$("#who").innerHTML=html;
 }
 function setMain(k){mainId=k;const m=$("#mainSlot");m.innerHTML="";m.appendChild(tile(parts.get(k)));const i=slots.indexOf(k);if(i>-1){slots[i]=null;const f=$$(".float")[i];f.classList.remove("show");f.innerHTML=""}}
@@ -1335,7 +1443,7 @@ function fillSlot(i,k){const f=$$(".float")[i];slots[i]=k;clearTimeout(f._t);f.c
 function clearSlot(i){const f=$$(".float")[i];slots[i]=null;f.classList.add("leaving");f.classList.remove("show");f._t=setTimeout(()=>{if(!slots[i]){f.innerHTML="";f.classList.remove("leaving")}},460)}
 function buildGallery(){
   const g=$("#gallery");g.innerHTML="";galleryEls={};const fr=document.createDocumentFragment();
-  for(const p of parts.values()){const t=tile(p);galleryEls[p.key]=t;fr.appendChild(t)}
+  for(const p of parts.values()){if(p.companion&&!p.sharing)continue;const t=tile(p);galleryEls[p.key]=t;fr.appendChild(t)}
   g.appendChild(fr);layoutGallery();
 }
 function layoutGallery(){
@@ -1378,7 +1486,7 @@ function renderPlist(){
     }
     if(own&&!p.me&&!p.demo&&!ownerLinked(p.who))acts.push(`<button class="btn small danger" data-ban="${k}">Ban from app</button>`);
     if(!p.me&&!p.demo&&R.reports)acts.push(`<button class="btn small" data-report="${k}">Report</button>`);
-    return `<div class="prow${speaking.has(p.key)?" talk":""}"><span class="avs" style="--h:${p.h}">${esc(initials(p.name))}</span><span class="n">${esc(clean(p.name))}${p.demo?"":vmark(p.who)}<small>${tag}${p.mic?"":" · muted"}</small></span><div class="pact">${acts.join("")}</div></div>`}).join("");
+    return `<div class="prow${speaking.has(p.key)?" talk":""}">${avs(p.demo?null:p.who,p.name,p.h)}<span class="n">${esc(clean(p.name))}${p.demo?"":vmark(p.who)}<small>${tag}${p.mic?"":" · muted"}</small></span><div class="pact">${acts.join("")}</div></div>`}).join("");
 }
 $("#plist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.fol){toggleFollow(d.fol).then(renderPlist).catch(()=>{})}
@@ -1432,7 +1540,7 @@ $("#hostTools").onclick=e=>{const b=e.target.closest("[data-ht]");if(!b)return;c
 function renderWaitSec(){
   const el=$("#waitSec");if(!hostLike()||!waitList.size){el.innerHTML="";return}
   el.innerHTML=`<div class="wsec"><div class="row" style="justify-content:space-between"><b>Waiting to join (${waitList.size})</b><button class="btn small primary" data-admitall>Admit all</button></div>
-    ${[...waitList.entries()].map(([k,v])=>`<div class="prow"><span class="avs" style="--h:${hueOf(v.who)}">${esc(initials(v.name))}</span><span class="n">${esc(clean(v.name))}<small>${v.guest?"guest":"account"}</small></span><button class="btn small primary" data-admit="${esc(k)}">Admit</button><button class="btn small" data-deny="${esc(k)}">Deny</button></div>`).join("")}</div>`;
+    ${[...waitList.entries()].map(([k,v])=>`<div class="prow">${avs(v.who,v.name,hueOf(v.who))}<span class="n">${esc(clean(v.name))}<small>${v.guest?"guest":"account"}</small></span><button class="btn small primary" data-admit="${esc(k)}">Admit</button><button class="btn small" data-deny="${esc(k)}">Deny</button></div>`).join("")}</div>`;
 }
 $("#waitSec").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.admitall!==undefined){for(const k of [...waitList.keys()])lk("admit",{identity:k}).catch(()=>{});waitList.clear();updateWaitUI();toast("Everyone waiting was let in")}
@@ -1501,19 +1609,141 @@ $("#chatFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)re
 async function startShare(){
   if(!navigator.mediaDevices?.getDisplayMedia)return toast("Screen sharing from phones isn't supported yet. It works from a computer in Chrome, Edge, Firefox or Safari.");
   const other=[...parts.values()].find(p=>p.sharing&&!p.me);if(other)return toast(clean(other.name)+" is already sharing. Wait until they stop.");
+  if(WB.kind==="board"&&!wbMine())return toast(wbOwnerName()+" is sharing a whiteboard. Wait until they close it.");
   try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false})}catch(e){if(e.name!=="NotAllowedError")toast("Couldn't share your screen.");return}
   if(!inMeet){screenStream.getTracks().forEach(t=>t.stop());screenStream=null;return}
   screenTrack=screenStream.getVideoTracks()[0];screenTrack.onended=()=>stopShare();
   if(room&&room.state==="connected"){try{screenPub=await room.localParticipant.publishTrack(screenTrack,{source:LK.Track.Source.ScreenShare,name:"screen"})}catch(e){toast("Screen sharing isn't allowed for you in this meeting.");stopShare(true);return}}
+  if(WB.kind==="board"&&wbMine()){send({t:"wbX"});wbCloseLocal()}
+  wbOpen("screen",TAB,false);send({t:"wbO",kind:"screen",allow:false});
   syncButtons();broadcastState();toast("You're sharing your screen. Everyone in the meeting can see it.");
 }
 function stopShare(quiet){
   if(!screenTrack)return;screenTrack.onended=null;const st=screenTrack;
   if(room&&screenPub){try{room.localParticipant.unpublishTrack(st,true)}catch(e){}}screenPub=null;
-  screenStream.getTracks().forEach(t=>t.stop());screenTrack=null;screenStream=null;syncButtons();
+  screenStream.getTracks().forEach(t=>t.stop());screenTrack=null;screenStream=null;
+  if(WB.kind==="screen"&&wbMine()){send({t:"wbX"});wbCloseLocal()}
+  syncButtons();
   if(!quiet){broadcastState();toast("You stopped sharing")}
 }
 $("#bShare").onclick=()=>screenTrack?stopShare():startShare();
+
+/* ================= WHITEBOARD + DRAWING ON SHARED SCREENS ================= */
+const WB={kind:null,owner:null,allow:false,strokes:new Map(),order:[]};
+const WB_TOOLS={pen:{w:3,a:1,label:"Pen"},marker:{w:9,a:1,label:"Marker"},highlighter:{w:24,a:.38,label:"Highlight"},text:{label:"Text"},eraser:{label:"Eraser"}};
+const WB_COLORS=["#111111","#ffffff","#ff5a36","#e5484d","#f5b301","#2fb36b","#2f7cf6","#8e44ad"];
+let wbTool="pen",wbColor="#ff5a36",wbSize=2,curStroke=null,wbFlushT=null,wbErasing=false,wbDrawQ=false,wbTextPos=null;
+const wbActive=()=>!!WB.kind;
+const wbMine=()=>WB.owner===TAB;
+const wbBoss=()=>wbMine()||hostLike();
+function wbCanDraw(){return wbActive()&&!waiting&&(wbBoss()||(WB.allow&&(D.rules.annotate||isOwner())))}
+function wbOwnerName(){const p=parts.get(WB.owner);return p?clean(p.name):"Someone"}
+function wbOpen(kind,owner,allow){WB.kind=kind;WB.owner=owner;WB.allow=!!allow;WB.strokes.clear();WB.order=[];curStroke=null;
+  if(kind==="board"&&view!=="speaker")setView("speaker");wbShow()}
+function wbCloseLocal(){WB.kind=null;WB.owner=null;WB.allow=false;WB.strokes.clear();WB.order=[];curStroke=null;$("#wbText").hidden=true;wbShow()}
+function wbShow(){const L=$("#wbLayer");L.hidden=!WB.kind;L.classList.toggle("board",WB.kind==="board");$("#wbCanvas").style.pointerEvents=wbCanDraw()?"auto":"none";$("#wbCanvas").style.cursor=wbTool==="text"?"text":"crosshair";renderWbBar();wbResize();syncButtons&&syncButtons();render()}
+function wbBox(){
+  const L=$("#wbLayer"),W=L.clientWidth,H=L.clientHeight;
+  if(WB.kind==="board"){const T=60,P=10,aw=W-2*P,ah=H-T-P,bw=Math.min(aw,ah*16/9),bh=bw*9/16;return {x:(W-bw)/2,y:T+(ah-bh)/2,w:bw,h:bh}}
+  const v=$("#mainSlot video");if(v&&v.videoWidth){const r=Math.min(W/v.videoWidth,H/v.videoHeight),w=v.videoWidth*r,h=v.videoHeight*r;return {x:(W-w)/2,y:(H-h)/2,w,h}}
+  return {x:0,y:0,w:W,h:H};
+}
+function wbResize(){if(!wbActive())return;const c=$("#wbCanvas"),b=wbBox(),dpr=Math.min(2,devicePixelRatio||1);
+  c.style.left=b.x+"px";c.style.top=b.y+"px";c.style.width=b.w+"px";c.style.height=b.h+"px";c.width=Math.max(1,Math.round(b.w*dpr));c.height=Math.max(1,Math.round(b.h*dpr));wbDraw()}
+function wbDraw(){if(wbDrawQ)return;wbDrawQ=true;requestAnimationFrame(()=>{wbDrawQ=false;if(!wbActive())return;
+  const c=$("#wbCanvas"),x=c.getContext("2d"),W=c.width,H=c.height;x.clearRect(0,0,W,H);
+  if(WB.kind==="board"){x.fillStyle="#fbf8f2";x.fillRect(0,0,W,H);x.fillStyle="rgba(0,0,0,.06)";const g=W/40;for(let gx=g;gx<W;gx+=g)for(let gy=g;gy<H;gy+=g){x.fillRect(gx,gy,Math.max(1,W/1000),Math.max(1,W/1000))}}
+  for(const id of WB.order){const s=WB.strokes.get(id);if(!s)continue;
+    if(s.tool==="text"){x.fillStyle=s.color;x.font=`700 ${Math.round((10+s.size*6)*W/1000)}px Manrope,system-ui,sans-serif`;x.textBaseline="middle";x.fillText(s.text,s.x*W,s.y*H);continue}
+    const t=WB_TOOLS[s.tool]||WB_TOOLS.pen;x.globalAlpha=t.a;x.strokeStyle=s.color;x.lineWidth=Math.max(1,t.w*s.size/2*W/1000);x.lineCap=s.tool==="highlighter"?"square":"round";x.lineJoin="round";
+    x.beginPath();const p=s.pts;if(!p.length)continue;x.moveTo(p[0][0]*W,p[0][1]*H);
+    if(p.length===1)x.lineTo(p[0][0]*W+.5,p[0][1]*H);
+    for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;x.quadraticCurveTo(p[i][0]*W,p[i][1]*H,mx*W,my*H)}
+    if(p.length>1)x.lineTo(p[p.length-1][0]*W,p[p.length-1][1]*H);
+    x.stroke();x.globalAlpha=1}})}
+function wbAdd(s){if(!WB.strokes.has(s.id)){WB.order.push(s.id);if(WB.order.length>4000){const old=WB.order.shift();WB.strokes.delete(old)}}WB.strokes.set(s.id,s);wbDraw()}
+function wbRemove(id){if(!WB.strokes.has(id))return;WB.strokes.delete(id);WB.order=WB.order.filter(x=>x!==id);wbDraw()}
+function wbFade(id){setTimeout(()=>wbRemove(id),4000)}
+function wbPt(e){const r=$("#wbCanvas").getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]}
+function wbFlush(){wbFlushT=null;const s=curStroke;if(!s)return;const pts=s.pts.slice(s.sent);s.sent=s.pts.length;if(!pts.length&&!s.done)return;
+  send({t:"wbS",id:s.id,tool:s.tool,color:s.color,size:s.size,pts:pts.map(p=>[+p[0].toFixed(4),+p[1].toFixed(4)]),done:!!s.done})}
+function wbFlushSoon(){if(!wbFlushT)wbFlushT=setTimeout(wbFlush,60)}
+function wbCanErase(s){return s&&(s.by===TAB||wbBoss())}
+function wbEraseAt(x,y){const c=$("#wbCanvas"),ar=c.width/c.height||1.78;let hit=null;
+  for(let i=WB.order.length-1;i>=0&&!hit;i--){const s=WB.strokes.get(WB.order[i]);if(!s||!wbCanErase(s))continue;
+    if(s.tool==="text"){if(Math.abs(s.y-y)<.04&&x>=s.x-.01&&x<=s.x+.012*s.text.length*(1+s.size/3))hit=s;continue}
+    const tol=.012+(s.tool==="highlighter"?.02:s.tool==="marker"?.008:0);for(const p of s.pts){if(Math.hypot((p[0]-x)*ar,p[1]-y)<tol){hit=s;break}}}
+  if(hit){wbRemove(hit.id);send({t:"wbE",id:hit.id})}}
+function wbStartText(x,y){wbTextPos={x,y};const b=$("#wbText"),c=$("#wbCanvas").getBoundingClientRect(),L=$("#wbLayer").getBoundingClientRect();
+  b.style.left=(c.left-L.left+x*c.width)+"px";b.style.top=(c.top-L.top+y*c.height)+"px";b.hidden=false;const i=$("#wbTextIn");i.value="";i.style.color=wbColor;setTimeout(()=>i.focus(),20)}
+function wbCommitText(){const t=$("#wbTextIn").value.trim().slice(0,120);$("#wbText").hidden=true;if(!t||!wbTextPos)return;
+  const s={id:uid(8),by:TAB,tool:"text",color:wbColor,size:wbSize,x:wbTextPos.x,y:wbTextPos.y,text:t};wbAdd(s);send({t:"wbT",id:s.id,color:s.color,size:s.size,x:s.x,y:s.y,text:s.text});wbTextPos=null}
+{const c=$("#wbCanvas");
+  c.addEventListener("pointerdown",e=>{if(!wbCanDraw())return;e.preventDefault();const [x,y]=wbPt(e);
+    if(wbTool==="eraser"){wbErasing=true;c.setPointerCapture(e.pointerId);wbEraseAt(x,y);return}
+    if(wbTool==="text"){wbStartText(x,y);return}
+    curStroke={id:uid(8),by:TAB,tool:wbTool,color:wbColor,size:wbSize,pts:[[x,y]],sent:0,done:false};wbAdd(curStroke);c.setPointerCapture(e.pointerId);wbFlushSoon()});
+  c.addEventListener("pointermove",e=>{if(wbErasing){const [x,y]=wbPt(e);wbEraseAt(x,y);return}if(!curStroke)return;const [x,y]=wbPt(e),l=curStroke.pts[curStroke.pts.length-1];
+    if(Math.hypot(x-l[0],y-l[1])>.002&&curStroke.pts.length<5000){curStroke.pts.push([x,y]);wbDraw();wbFlushSoon()}});
+  const end=()=>{wbErasing=false;if(!curStroke)return;curStroke.done=true;clearTimeout(wbFlushT);wbFlush();if(curStroke.tool==="highlighter")wbFade(curStroke.id);curStroke=null};
+  c.addEventListener("pointerup",end);c.addEventListener("pointercancel",end);
+  $("#wbTextIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();wbCommitText()}if(e.key==="Escape"){$("#wbText").hidden=true}});
+  $("#wbTextIn").addEventListener("blur",()=>setTimeout(wbCommitText,50));
+  new ResizeObserver(()=>wbResize()).observe($("#wbLayer"));}
+function renderWbBar(){const bar=$("#wbBar");if(!wbActive()){bar.innerHTML="";return}
+  const can=wbCanDraw(),boss=wbBoss(),R=D.rules,own=isOwner();
+  const label=WB.kind==="board"?(wbMine()?"Your whiteboard":wbOwnerName()+"'s whiteboard"):(wbMine()?"Drawing on your screen":"Drawing on "+wbOwnerName()+"'s screen");
+  let h=`<span class="wbl">${esc(label)}</span>`;
+  if(can){h+=Object.entries(WB_TOOLS).map(([k,t])=>`<button type="button" class="wbt${wbTool===k?" sel":""}" data-wbtool="${k}">${t.label}</button>`).join("");
+    h+=`<span class="wbsep"></span>`+WB_COLORS.map(c=>`<button type="button" class="sw${wbColor===c?" sel":""}" data-wbcolor="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join("");
+    h+=`<span class="wbsep"></span>`+[1,2,3].map(n=>`<button type="button" class="wbt${wbSize===n?" sel":""}" data-wbsize="${n}">${["S","M","L"][n-1]}</button>`).join("")+`<button type="button" class="wbt" data-wbundo>Undo</button>`}
+  else h+=`<span class="wbl" style="opacity:.75">View only</span>`;
+  if(boss){if(R.annotate||own)h+=`<button type="button" class="wbt${WB.allow?" sel":""}" data-wballow>${WB.allow?"Others can draw ✓":"Let others draw"}</button>`;h+=`<button type="button" class="wbt" data-wbclear>Clear</button>`}
+  if(WB.kind==="board"&&boss)h+=`<button type="button" class="wbt danger" data-wbstop>Close whiteboard</button>`;
+  if(can)h+=`<span class="wbhint">Highlights fade after 4 seconds</span>`;
+  bar.innerHTML=h;
+}
+$("#wbBar").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.wbtool){wbTool=d.wbtool;wbShow()}
+  if(d.wbcolor){wbColor=d.wbcolor;renderWbBar()}
+  if(d.wbsize){wbSize=+d.wbsize;renderWbBar()}
+  if(d.wbundo!==undefined){for(let i=WB.order.length-1;i>=0;i--){const s=WB.strokes.get(WB.order[i]);if(s&&s.by===TAB){wbRemove(s.id);send({t:"wbE",id:s.id});break}}}
+  if(d.wballow!==undefined){WB.allow=!WB.allow;send({t:"wbA",on:WB.allow});toast(WB.allow?"Everyone can draw and highlight now":"Only you and hosts can draw");renderWbBar()}
+  if(d.wbclear!==undefined){WB.strokes.clear();WB.order=[];wbDraw();send({t:"wbC"})}
+  if(d.wbstop!==undefined){send({t:"wbX"});wbCloseLocal();toast("Whiteboard closed")}};
+function wbSyncTo(key){if(!wbMine()||!wbActive())return;send({t:"wbO",to:key,kind:WB.kind,allow:WB.allow});
+  let chunk=[],len=0;const flush=()=>{if(chunk.length)send({t:"wbY",to:key,strokes:chunk});chunk=[];len=0};
+  for(const id of WB.order){const s=WB.strokes.get(id);if(!s||s.tool==="highlighter")continue;const j=JSON.stringify(s).length;if(len+j>9000)flush();chunk.push({...s,sent:undefined});len+=j}flush()}
+function wbOk(n){return typeof n==="number"&&n>=0&&n<=1}
+function wbMsg(m,fromHost){
+  const allowed=m.from===WB.owner||fromHost||(WB.allow&&(D.rules.annotate||m.o));
+  switch(m.t){
+    case "wbO":{if(m.kind!=="board"&&m.kind!=="screen")return;if(WB.kind===m.kind&&WB.owner===m.from){WB.allow=!!m.allow;wbShow();return}if(m.kind==="board"&&!D.rules.whiteboard&&!m.o)return;if(wbActive()&&WB.owner!==m.from&&!fromHost)return;wbOpen(m.kind,m.from,!!m.allow);if(m.kind==="board")toast(clean(parts.get(m.from)?.name||"Someone")+" is sharing a whiteboard");return}
+    case "wbX":{if(m.from===WB.owner||fromHost)wbCloseLocal();return}
+    case "wbA":{if(m.from===WB.owner||fromHost){WB.allow=!!m.on;wbShow();if(WB.allow&&!wbBoss())toast("You can draw and highlight now")}return}
+    case "wbC":{if(m.from===WB.owner||fromHost){WB.strokes.clear();WB.order=[];wbDraw()}return}
+    case "wbE":{const s=WB.strokes.get(m.id);if(s&&(s.by===m.from||m.from===WB.owner||fromHost))wbRemove(m.id);return}
+    case "wbS":{if(!wbActive()||!allowed||!WB_TOOLS[m.tool]||m.tool==="text"||m.tool==="eraser")return;const pts=(Array.isArray(m.pts)?m.pts:[]).filter(p=>Array.isArray(p)&&wbOk(p[0])&&wbOk(p[1])).slice(0,2000);
+      let s=WB.strokes.get(m.id);if(!s){s={id:String(m.id).slice(0,20),by:m.from,tool:m.tool,color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:"#111111",size:[1,2,3].includes(m.size)?m.size:2,pts:[]};wbAdd(s)}
+      if(s.by!==m.from)return;if(s.pts.length<5000)s.pts.push(...pts);if(m.done&&s.tool==="highlighter")wbFade(s.id);wbDraw();return}
+    case "wbT":{if(!wbActive()||!allowed||!wbOk(m.x)||!wbOk(m.y))return;wbAdd({id:String(m.id).slice(0,20),by:m.from,tool:"text",color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:"#111111",size:[1,2,3].includes(m.size)?m.size:2,x:m.x,y:m.y,text:String(m.text||"").slice(0,120)});return}
+    case "wbY":{if(!wbActive()||m.from!==WB.owner||!Array.isArray(m.strokes))return;m.strokes.slice(0,400).forEach(s=>{if(!s||!s.id)return;if(s.tool==="text"){if(wbOk(s.x)&&wbOk(s.y))wbAdd({...s,text:String(s.text||"").slice(0,120)})}else if(WB_TOOLS[s.tool]&&Array.isArray(s.pts))wbAdd({...s,pts:s.pts.filter(p=>Array.isArray(p)&&wbOk(p[0])&&wbOk(p[1])).slice(0,5000)})});return}
+  }
+}
+function toggleBoard(){
+  if(WB.kind==="board"&&wbBoss()){send({t:"wbX"});wbCloseLocal();return}
+  if(!D.rules.whiteboard&&!isOwner())return toast("The owner has turned off whiteboards");
+  if(wbActive())return toast(wbOwnerName()+" is already sharing. Wait until they stop.");
+  if(screenTrack)return toast("Stop sharing your screen first");
+  const other=[...parts.values()].find(p=>p.sharing&&!p.me);if(other)return toast(clean(other.name)+" is sharing their screen. Wait until they stop.");
+  wbOpen("board",TAB,false);send({t:"wbO",kind:"board",allow:false});toast("Your whiteboard is open. Everyone can see it.");
+}
+$("#bBoard").onclick=toggleBoard;
+
+let companionMode=false;
+function shareCamUpdate(sharer){const b=$("#shareCam");const cp=!sharer||audioOnly?null:(sharer.cam&&sharer.lkCam?sharer:[...parts.values()].find(p=>!p.me&&p!==sharer&&p.who===sharer.who&&p.cam&&p.lkCam));const t=cp?cp.lkCam:null;
+  if(!t||view!=="speaker"){if(!b.hidden){b.hidden=true;b.innerHTML="";b._t=null}return}
+  if(b._t===t)return;b._t=t;b.innerHTML=`<video autoplay playsinline muted></video><span>${esc(clean(sharer.name))}</span>`;try{t.attach(b.querySelector("video"))}catch(e){}b.hidden=false}
 
 /* --- owner (Immanuel Massiah): password, premium panel, linked accounts, app bans --- */
 const DEFAULT_OWNER_PW="1234567890";let ownerTries=0,ownerLockUntil=0;
@@ -1570,7 +1800,7 @@ const RULE_GROUPS=[
  ["Who can use wecamIvan",[["guests","Guests can join (no account needed)"],["guestCreate","Guests can create meetings"],["signups","New accounts can sign up"]]],
  ["Meeting security",[["waiting","Waiting room in every meeting (hosts let people in)"],["hostWaiting","Hosts can turn on a waiting room"],["passcode","New meetings get a passcode"],["lockAllowed","Hosts can lock their meetings"],["reports","People can report others to you"]]],
  ["In meetings",[["muteOnEntry","Everyone joins muted"],["selfUnmute","People can unmute themselves after a host mutes them"],["camRequired","Cameras must stay on"],["cohosts","Hosts can make co-hosts"],["spotlight","Hosts can spotlight someone for everyone"],["reactions","Reactions and raise hand"],["chimes","Sound when people join or leave"],["audioOnly","People can use audio-only mode"]]],
- ["Chat and sharing",[["chat","Chat"],["chatHostsOnly","Only hosts can send chat messages"],["privateChat","Private messages"],["editMsgs","People can edit and delete their own messages"],["polls","Hosts can run polls"],["files","Sending files in chat"],["screenShare","Screen sharing"],["shareHostsOnly","Only hosts can share their screen"]]],
+ ["Chat and sharing",[["chat","Chat"],["chatHostsOnly","Only hosts can send chat messages"],["privateChat","Private messages"],["editMsgs","People can edit and delete their own messages"],["polls","Hosts can run polls"],["files","Sending files in chat"],["screenShare","Screen sharing"],["shareHostsOnly","Only hosts can share their screen"],["whiteboard","Whiteboard"],["annotate","Hosts and sharers can let others draw and highlight"]]],
  ["Language filter",[["badWords","Hide bad words in names and chat"]]]];
 const RULE_LABELS=[["guests","Guests can join (no account needed)"],["guestCreate","Guests can create meetings"],["signups","New accounts can sign up"],["chat","Chat in meetings"],["privateChat","Private messages to one person"],["screenShare","Screen sharing"]];
 const fmtDur=min=>min%60===0?(min/60)+(min===60?" hour":" hours"):min+" minutes";
@@ -1581,7 +1811,7 @@ function openOwnerPanel(tab){
   D=loadDB()||D;const R=D.rules;
   const live=Object.values(D.meetings).filter(m=>!isOver(m)).sort((a,b)=>b.created-a.created);
   const accts=Object.values(D.users).filter(u=>!u.demo);
-  const tabs=[["overview","Overview"],["meetings","Meetings"],["people","People"],["reports","Reports"+(D.reports.length?" ("+D.reports.length+")":"")],["activity","Activity"],["rules","App rules"],["video","Video service"],["security","Security"]];
+  const tabs=[["overview","Overview"],["meetings","Meetings"],["people","People"],["reports","Reports"+(D.reports.length?" ("+D.reports.length+")":"")],["activity","Activity"],["rules","App rules"],["video","Video service"],["security","Security"],["responses","Customer responses"+(fbUnreadOwner()?" ("+fbUnreadOwner()+" new)":"")]];
   let body="";
   if(ownerTab==="overview"){
     const stats=[[accts.length,"Accounts"],[live.length,"Live meetings"],[live.filter(m=>m.expires).length,"Guest meetings live"],[Object.keys(D.appBans).length,"Banned"],[accts.filter(u=>u.verified).length,"Verified"],[D.follows.length,"Follows"]];
@@ -1644,10 +1874,17 @@ function openOwnerPanel(tab){
       <div class="vstat" id="vStat"><i></i><span></span></div>
       <p class="note">Hours are per month, shared across all meetings. Meetings already running stay where they are; new meetings use the chosen service. In this prototype, video still runs between tabs on this device; the switch takes effect once wecamIvan is connected to these services. In the live version this choice is saved on the server, and secret keys (LiveKit API secret, Agora App Certificate) stay locked in Supabase, never in the app.</p></div>`;
   }
+  if(ownerTab==="responses"){
+    const list=D.feedback||[];
+    body=`<div class="sec"><b>Customer responses</b><p class="note">Messages people send you from the app (Settings → Message the owner, or the button in their welcome email). Your reply shows in their app${""} and is emailed to them if they connected an email. Replies to the emails themselves arrive in your Gmail inbox.</p>
+      ${list.length?list.map(f=>{const last=f.msgs[f.msgs.length-1]||{},open=fbOpen===f.id;
+        return `<div class="fbcard${f.readOwner?"":" unread"}${open?" open":""}"><button type="button" class="fbhead" data-fbopen="${f.id}">${avs(f.guest?null:f.uid,f.name,hueOf(f.uid))}<span class="pn">${esc(f.name)}${f.readOwner?"":'<i class="fbdot">new</i>'}<small>${f.guest?"guest":"@"+esc(f.username||"")}${D.emails&&D.emails[f.uid]?" · "+esc(D.emails[f.uid]):""} · ${fbWhen(f.updated)}</small><small class="fbprev">${last.from==="owner"?"You: ":""}${esc(String(last.text||"").slice(0,90))}</small></span></button>
+        ${open?`<div class="fbthread">${fbMsgs(f,"owner")}</div><form class="fbform" data-fbreply="${f.id}"><textarea id="fbReplyIn" rows="2" maxlength="2000" placeholder="Reply to ${esc(f.name)}…"></textarea><div class="row"><button class="btn small primary">Send reply</button><button type="button" class="btn small danger" data-fbdel="${f.id}">Delete conversation</button></div></form>`:""}</div>`}).join(""):'<p class="empty">No messages yet. When people write to you, they show up here.</p>'}</div>`;
+  }
   if(ownerTab==="security"){
     const linked=D.owner.linked.map(id=>D.users[id]).filter(Boolean);
     body=`<div class="sec"><b>Linked accounts</b><p class="note">Log in with any linked account and wecamIvan knows you're the owner. The server checks this, so nobody can fake it from their phone.</p>
-      ${linked.map(u=>`<div class="urow"><span class="avs" style="--h:${hueOf(u.id)}">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}<small>@${esc(u.username)}</small></span><button class="btn small" data-unlink="${u.id}">Unlink</button></div>`).join("")||'<p class="empty">No accounts linked yet.</p>'}
+      ${linked.map(u=>`<div class="urow">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}<small>@${esc(u.username)}</small></span><button class="btn small" data-unlink="${u.id}">Unlink</button></div>`).join("")||'<p class="empty">No accounts linked yet.</p>'}
 
       <form id="linkForm" style="display:grid;gap:8px"><span class="note">Link another of your accounts:</span><input type="text" id="lkUser" placeholder="Username" autocapitalize="off"><input type="password" id="lkPw" placeholder="That account's password"><button class="btn">Link account</button><p class="err" id="lkErr" hidden></p></form></div>
       <div class="sec row"><button class="btn" id="chPw">Change owner password</button></div>`;
@@ -1668,7 +1905,12 @@ function openOwnerPanel(tab){
     if(d.olock){const m=D.meetings[d.olock];act("meetingAdmin",{id:d.olock,patch:{locked:!(m&&m.locked)}}).then(()=>{toast("Updated");openOwnerPanel()}).catch(()=>{})}
     if(d.owait){const m=D.meetings[d.owait];act("meetingAdmin",{id:d.owait,patch:{waiting:!(m&&m.waiting)}}).then(()=>{toast("Updated");openOwnerPanel()}).catch(()=>{})}
     if(d.rban){const r=D.reports.find(x=>x.id===d.rban);if(r)banUser(r.target.who,r.target.name).then(()=>{toast(r.target.name+" is banned");openOwnerPanel()}).catch(()=>{})}
-    if(d.rdis){act("reportDismiss",{id:d.rdis}).then(()=>openOwnerPanel()).catch(()=>{})}};
+    if(d.rdis){act("reportDismiss",{id:d.rdis}).then(()=>openOwnerPanel()).catch(()=>{})}
+    if(d.fbopen){fbOpen=fbOpen===d.fbopen?null:d.fbopen;const f=(D.feedback||[]).find(x=>x.id===d.fbopen);openOwnerPanel();if(fbOpen&&f&&!f.readOwner)api("feedbackRead",{id:fbOpen}).then(()=>{if(ownerTab==="responses"&&!$("#mOwner").hidden&&!($("#fbReplyIn")&&$("#fbReplyIn").value))openOwnerPanel()}).catch(()=>{});setTimeout(()=>{const t=$("#ownerBody .fbthread");if(t)t.scrollTop=t.scrollHeight},20)}
+    if(d.fbdel){if(!d.sure){d.sure=1;b.textContent="Tap again to delete";return}act("feedbackDelete",{id:d.fbdel}).then(()=>{fbOpen=null;toast("Conversation deleted");openOwnerPanel()}).catch(()=>{})}};
+  ob.onsubmit=e=>{const fm=e.target.closest("[data-fbreply]");if(!fm)return;e.preventDefault();const t=$("#fbReplyIn").value.trim();if(!t)return toast("Type a reply first");
+    const btn=fm.querySelector("button.primary");btn.disabled=true;
+    api("feedbackReply",{id:fm.dataset.fbreply,text:t}).then(r=>{toast(r&&r.emailed?"Reply sent and emailed":r&&r.emailNote?"Reply sent in the app (email failed: "+r.emailNote+")":"Reply sent");openOwnerPanel();setTimeout(()=>{const th=$("#ownerBody .fbthread");if(th)th.scrollTop=th.scrollHeight},20)}).catch(err=>{toast(err.message);btn.disabled=false})};
   const lc=$("#oLogClear");if(lc)lc.onclick=()=>{if(!lc.dataset.sure){lc.dataset.sure=1;lc.textContent="Tap again to clear";return}act("logClear").then(()=>openOwnerPanel()).catch(()=>{})};
   if(ownerTab==="overview"){
     $("#oMaint").onchange=e=>{const on=e.target.checked;act("maintenance",{on}).then(()=>{toast(on?"Maintenance mode on":"wecamIvan is open again");openOwnerPanel()}).catch(()=>openOwnerPanel())};
@@ -1685,7 +1927,7 @@ function openOwnerPanel(tab){
     const draw=()=>{const q=$("#uQ").value.toLowerCase();
       const list=Object.values(D.users).filter(u=>!q||u.name.toLowerCase().includes(q)||u.username.includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
       $("#uList").innerHTML=list.map(u=>{const own=ownerLinked(u.id),ban=!!D.appBans[u.id];
-        return `<div class="urow"><span class="avs" style="--h:${hueOf(u.id)}">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${own?" · owner":""}${u.demo?" · demo":""}${ban?" · banned":""} · ${followers(u.id).length} followers</small></span>
+        return `<div class="urow">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${own?" · owner":""}${u.demo?" · demo":""}${ban?" · banned":""} · ${followers(u.id).length} followers</small></span>
           ${own?"":`<button class="btn small" data-uren="${u.id}">Rename</button><button class="btn small" data-uver="${u.id}">${u.verified?"Unverify":"Verify"}</button><button class="btn small${ban?"":" danger"}" data-uban="${u.id}">${ban?"Unban":"Ban"}</button><button class="btn small danger" data-udel="${u.id}">Delete</button>`}</div>`}).join("")||'<p class="empty">No accounts found.</p>'};
     draw();$("#uQ").oninput=draw;
     $("#uList").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;
@@ -1746,6 +1988,7 @@ function applyRules(){
     $("#bChat").hidden=!R.chat&&!own;if($("#bChat").hidden&&!$("#chat").hidden)toggleDrawer("chat");
     const hl=hostLike();
     $("#bShare").hidden=(!R.screenShare||(R.shareHostsOnly&&!hl))&&!own;if($("#bShare").hidden&&screenTrack){stopShare();toast("Screen sharing was turned off")}
+    $("#bBoard").hidden=!R.whiteboard&&!own;if($("#bBoard").hidden&&WB.kind==="board"&&wbMine()){send({t:"wbX"});wbCloseLocal();toast("Whiteboards were turned off")}if(wbActive())renderWbBar();
     $("#bReact").hidden=!R.reactions&&!own;if($("#bReact").hidden&&handUp){handUp=false;broadcastState()}
     $("#pollBtn").hidden=!(R.polls||own)||!hl;$("#fileBtn").hidden=!(R.files||own);$("#aoBox").hidden=!R.audioOnly&&!own;if($("#aoBox").hidden&&audioOnly){audioOnly=false;$("#audioOnly").checked=false;refreshTiles()}
     $("#chatText").disabled=R.chatHostsOnly&&!hl;$("#chatText").placeholder=$("#chatText").disabled?"Only hosts can send messages right now":"Type a message";
@@ -1761,7 +2004,8 @@ function maintenanceStop(){
 }
 $("#mReport").onclick=e=>{if(e.target.id==="mReport")$("#mReport").hidden=true};
 $("#mOwner").onclick=e=>{if(e.target.id==="mOwner")closeOwner()};
-$("#homeSet").onclick=()=>{const u=ME.kind==="acct"&&D.users[ME.id];$("#homeSetAcct").textContent=u?"Logged in as "+u.name+" (@"+u.username+")":"Guest: "+ME.name;renderAbout();$("#mHomeSet").hidden=false};
+$("#homeAcctBtn").onclick=()=>{$("#mHomeSet").hidden=true;openAccount()};
+$("#homeSet").onclick=()=>{const u=ME.kind==="acct"&&D.users[ME.id];$("#homeAcctBtn").hidden=!u;$("#homeSetAcct").textContent=u?"Logged in as "+u.name+" (@"+u.username+")":"Guest: "+ME.name;renderAbout();$("#mHomeSet").hidden=false};
 $("#homeSetClose").onclick=()=>$("#mHomeSet").hidden=true;
 renderAbout();
 
@@ -1817,6 +2061,7 @@ function syncButtons(){
   bm.classList.toggle("off",!micOn);bm.querySelector(".slash").hidden=micOn;bm.querySelector("span").textContent=micOn?"Mute":"Unmute";
   bc.classList.toggle("off",!camOn);bc.querySelector(".slash").hidden=camOn;bc.querySelector("span").textContent=camOn?"Stop video":"Start video";
   const bs=$("#bShare");bs.classList.toggle("on",!!screenTrack);bs.querySelector("span").textContent=screenTrack?"Stop sharing":"Share screen";
+  const bb=$("#bBoard");bb.classList.toggle("on",WB.kind==="board");bb.querySelector("span").textContent=WB.kind==="board"&&wbBoss()?"Close board":"Whiteboard";
 }
 function toggleDrawer(id){const d=$("#"+id),open=d.hidden;$$(".drawer").forEach(x=>x.hidden=true);d.hidden=!open;$("#bPeople").classList.toggle("on",!$("#people").hidden);$("#bSet").classList.toggle("on",!$("#settings").hidden);$("#bChat").classList.toggle("on",!$("#chat").hidden);if(id==="chat"&&open){unread=0;$("#chatN").hidden=true;fillChatTo();setTimeout(()=>$("#chatText").focus(),50)}if(id==="people"&&open)renderPlist();if(id==="settings"&&open){listDevices();renderAbout()}}
 $("#bMic").onclick=()=>setMic(!micOn);
@@ -1840,7 +2085,7 @@ document.addEventListener("fullscreenchange",syncFS);document.addEventListener("
 document.addEventListener("keydown",e=>{if(inMeet&&e.key.toLowerCase()==="f"&&!/input|select|textarea/i.test(e.target.tagName))toggleFS()});
 
 function leave(sayBye){
-  if(!inMeet)return;stopShare(true);stopWaiting();waitList.clear();handUp=false;hostMuted=false;pinKey=null;chatEditing=null;$("#reactPop").hidden=true;$("#peopleN").hidden=true;inMeet=false;
+  if(!inMeet)return;stopShare(true);wbCloseLocal();$("#shareCam").hidden=true;$("#shareCam").innerHTML="";stopWaiting();waitList.clear();handUp=false;hostMuted=false;pinKey=null;chatEditing=null;$("#reactPop").hidden=true;$("#peopleN").hidden=true;inMeet=false;
   clearInterval(waitPoll);leaving=true;
   if(room){try{room.disconnect()}catch(e){}room=null}camPub=micPub=screenPub=null;$("#lkAudio").innerHTML="";
   Object.keys(pcs).forEach(k=>{try{pcs[k].close()}catch(e){}delete pcs[k]});
@@ -1873,10 +2118,114 @@ function loop(){
 }
 requestAnimationFrame(loop);
 
+
+/* ================= PROFILE PHOTO, EMAIL, PASSWORD ================= */
+function avUrl(id){const u=id&&D.users[id];const a=u&&u.avatar;return a&&/^https:\/\//.test(a)?a:null}
+function avInner(id,name){const a=avUrl(id);return a?`<img src="${esc(a)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc(initials(name))}
+function avs(id,name,h,style){return `<span class="avs${avUrl(id)?" pic":""}" style="--h:${h}${style?";"+style:""}">${avInner(id,name)}</span>`}
+async function makeAvatar(file){
+  if(!file||!/^image\//.test(file.type||"image/"))throw new Error("Pick a photo (JPG or PNG).");
+  if(file.size>25*1024*1024)throw new Error("That photo is too large.");
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("That photo couldn't be opened. Try a JPG or PNG."));i.src=url});
+    const S=320,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d"),m=Math.min(img.naturalWidth,img.naturalHeight);
+    x.fillStyle="#fff";x.fillRect(0,0,S,S);x.drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);
+    let q=.86,d=c.toDataURL("image/jpeg",q);while(d.length>380000&&q>.4){q-=.12;d=c.toDataURL("image/jpeg",q)}return d}
+  finally{URL.revokeObjectURL(url)}
+}
+function openAccount(){
+  if(!ME||ME.kind!=="acct"||!D.users[ME.id])return toast("Create an account to add a photo, email and password.");
+  const u=D.users[ME.id],em=D.me&&D.me.email||"";
+  $("#accountBody").innerHTML=`<h2>My account</h2>
+    <div class="acctPhoto">${avs(ME.id,u.name,hueOf(ME.id),"width:96px;height:96px;font-size:32px")}
+      <div style="display:grid;gap:8px"><b>${esc(u.name)}</b><span class="note">@${esc(u.username)}</span>
+      <div class="row"><label class="btn small primary" for="avFile">${u.avatar?"Change photo":"Add photo"}</label>${u.avatar?'<button class="btn small" id="avRm">Remove</button>':""}</div>
+      <input type="file" id="avFile" accept="image/*" hidden></div></div>
+    <p class="note" id="avMsg" hidden></p>
+    <form id="emForm" class="acctSec"><h3>Email</h3><p class="note">Used only to send you your username and password-reset links. Nobody else can see it.</p>
+      <label>Email<input type="email" id="emIn" maxlength="120" autocomplete="email" value="${esc(em)}" placeholder="you@example.com"></label>
+      <div class="row"><button class="btn small primary">${em?"Save email":"Connect email"}</button>${em?'<button type="button" class="btn small" id="emRm">Disconnect</button>':""}</div><p class="note" id="emMsg" hidden></p></form>
+    <form id="cpForm" class="acctSec"><h3>Change password</h3><input type="text" autocomplete="username" value="${esc(u.username)}" hidden>
+      <label>Current password<input type="password" id="cpOld" autocomplete="current-password"></label>
+      <label>New password<input type="password" id="cpNew" autocomplete="new-password"></label>
+      <label>Type the new one again<input type="password" id="cpNew2" autocomplete="new-password"></label>
+      <button class="btn small primary">Change password</button><p class="note" id="cpMsg" hidden></p></form>
+    <button class="btn" id="acctClose">Close</button>`;
+  $("#mAccount").hidden=false;
+  const msg=(id,t,bad)=>{const e=$("#"+id);e.textContent=t;e.hidden=!t;e.classList.toggle("err",!!bad)};
+  $("#acctClose").onclick=()=>$("#mAccount").hidden=true;
+  $("#avFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;msg("avMsg","Uploading your photo…");
+    try{const img=await makeAvatar(f);await api("setAvatar",{image:img});toast("Profile photo updated");openAccount();if(inMeet)refreshTiles()}catch(err){msg("avMsg",err.message,true)}};
+  if($("#avRm"))$("#avRm").onclick=()=>act("avatarClear").then(()=>{toast("Photo removed");openAccount();if(inMeet)refreshTiles()}).catch(()=>{});
+  $("#emForm").onsubmit=async e=>{e.preventDefault();const v=$("#emIn").value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return msg("emMsg","That email doesn't look right.",true);
+    try{const r=await api("setEmail",{email:v});openAccount();toast(r&&r.emailSent?"Email connected. We sent your username to "+v:r&&r.emailNote?"Email saved, but the email couldn't be sent: "+r.emailNote:"Email saved")}catch(err){msg("emMsg",err.message,true)}};
+  if($("#emRm"))$("#emRm").onclick=()=>act("setEmail",{email:""}).then(()=>{toast("Email disconnected");openAccount()}).catch(()=>{});
+  $("#cpForm").onsubmit=async e=>{e.preventDefault();const o=$("#cpOld").value,n=$("#cpNew").value,n2=$("#cpNew2").value;
+    if(!o)return msg("cpMsg","Enter your current password.",true);
+    if(n.length<6)return msg("cpMsg","Use a new password of at least 6 characters.",true);
+    if(n!==n2)return msg("cpMsg","The two new passwords don't match.",true);
+    try{const {error:e1}=await sb.auth.signInWithPassword({email:emailFor(u.username),password:o});if(e1)throw new Error("Your current password is wrong.");
+      const {error:e2}=await sb.auth.updateUser({password:n});if(e2)throw new Error(/same/i.test(e2.message)?"Pick a password different from your current one.":e2.message);
+      $("#cpOld").value=$("#cpNew").value=$("#cpNew2").value="";msg("cpMsg","Password changed.");toast("Password changed")}catch(err){msg("cpMsg",err.message,true)}};
+}
+/* forgot password */
+$("#forgotBtn").onclick=()=>{$("#fgLogin").value=$("#liUser").value.trim();$("#fgMsg").hidden=true;$("#fgGo").disabled=false;$("#mForgot").hidden=false;setTimeout(()=>$("#fgLogin").focus(),30)};
+$("#fgClose").onclick=()=>$("#mForgot").hidden=true;
+$("#forgotForm").onsubmit=async e=>{e.preventDefault();const v=$("#fgLogin").value.trim(),m=$("#fgMsg");m.classList.remove("err");
+  if(!v){m.textContent="Enter your username or email.";m.classList.add("err");m.hidden=false;return}
+  $("#fgGo").disabled=true;m.textContent="Sending…";m.hidden=false;
+  try{const r=await api("forgot",{login:v});m.textContent=r&&r.message||"Check your email.";}catch(err){m.textContent=err.message;m.classList.add("err");$("#fgGo").disabled=false}};
+/* landing from a reset link: #access_token=…&type=recovery */
+async function handleAuthLink(){
+  const h=new URLSearchParams(location.hash.replace(/^#/,""));
+  if(h.get("error_code")||h.get("error")){history.replaceState(null,"",location.pathname);notice("That link didn't work",/expired/i.test(h.get("error_description")||h.get("error_code")||"")?"The reset link has expired or was already used. Tap Forgot password to get a new one.":"Try Forgot password again to get a new link.");return false}
+  if(h.get("type")!=="recovery"||!h.get("access_token"))return false;
+  history.replaceState(null,"",location.pathname);
+  const {data,error}=await sb.auth.setSession({access_token:h.get("access_token"),refresh_token:h.get("refresh_token")||""});
+  if(error||!data.user){notice("That link didn't work","The reset link has expired. Tap Forgot password to get a new one.");return false}
+  await api("get");const u=D.users[data.user.id];
+  $("#rsWho").textContent=u?"Account: "+u.name+" (@"+u.username+")":"";$("#rsUser").value=u?u.username:"";$("#rsErr").hidden=true;show("auth");drawHero();$("#mReset").hidden=false;setTimeout(()=>$("#rsPw1").focus(),30);
+  $("#resetForm").onsubmit=async e=>{e.preventDefault();const a=$("#rsPw1").value,b=$("#rsPw2").value,er=$("#rsErr");
+    if(a.length<6){er.textContent="Use at least 6 characters.";er.hidden=false;return}
+    if(a!==b){er.textContent="The two passwords don't match.";er.hidden=false;return}
+    const {error:e2}=await sb.auth.updateUser({password:a});if(e2){er.textContent=e2.message;er.hidden=false;return}
+    $("#mReset").hidden=true;toast("Password saved. You're logged in.");try{await finishSignIn(data.user)}catch(err){showAuth();authErr(err.message)}};
+  return true;
+}
+$$("[data-eye]").forEach(b=>b.onclick=()=>{const i=$("#"+b.dataset.eye);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Show":"Hide"});
+
+/* ================= MESSAGES BETWEEN PEOPLE AND THE OWNER ================= */
+let fbOpen=null,fbSeenOwner=-1,fbSeenUser=-1;
+const fbUnreadOwner=()=>isOwner()?(D.feedback||[]).filter(f=>!f.readOwner).length:0;
+const fbUnreadUser=()=>(D.feedback||[]).filter(f=>f.uid===ME?.id&&f.readUser===false).length;
+function fbWhen(t){const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([],{month:"short",day:"numeric"})}
+function fbMsgs(f,side){return f.msgs.map(m=>{const mine=side==="owner"?m.from==="owner":m.from==="user";
+  return `<div class="fbm${mine?" me":""}"><b>${m.from==="owner"?"Immanuel Massiah · Owner":esc(f.name)}</b><span>${esc(m.text)}</span><small>${fbWhen(m.at)}</small></div>`}).join("")}
+function openMsgOwner(){
+  if(!ME)return;const th=(D.feedback||[]).filter(f=>f.uid===ME.id).sort((a,b)=>b.updated-a.updated)[0];
+  $("#msgThread").innerHTML=th?fbMsgs(th,"user"):'<p class="empty">No messages yet. Say hello!</p>';$("#mMsg").hidden=false;$("#mHomeSet").hidden=true;
+  setTimeout(()=>{const t=$("#msgThread");t.scrollTop=t.scrollHeight;$("#msgIn").focus()},20);
+  if(th&&th.readUser===false)api("feedbackRead",{id:th.id,as:"user"}).catch(()=>{});
+}
+$("#homeMsgBtn").onclick=openMsgOwner;
+$("#msgClose").onclick=()=>$("#mMsg").hidden=true;
+$("#msgForm").onsubmit=async e=>{e.preventDefault();const t=$("#msgIn").value.trim();if(!t)return toast("Type a message first");const b=$("#msgForm button");b.disabled=true;
+  try{await api("feedbackSend",{text:t,name:ME.name});$("#msgIn").value="";openMsgOwner();toast("Sent to Immanuel")}catch(err){toast(err.message)}finally{b.disabled=false}};
+function fbOnState(){
+  if(!ME)return;const uo=fbUnreadOwner(),uu=fbUnreadUser();
+  const n=uo+uu;$("#setN").hidden=!n;$("#setN").textContent=n;$("#msgN").hidden=!uu;$("#msgN").textContent=uu;
+  if(fbSeenOwner>=0&&uo>fbSeenOwner)toast("New customer message. Open your owner panel → Customer responses");
+  if(fbSeenUser>=0&&uu>fbSeenUser&&$("#mMsg").hidden)toast("Immanuel replied to your message. Open Settings → Message the owner");
+  fbSeenOwner=uo;fbSeenUser=uu;
+  if(!$("#mMsg").hidden){const th=(D.feedback||[]).filter(f=>f.uid===ME.id).sort((a,b)=>b.updated-a.updated)[0];if(th){const el=$("#msgThread"),h=fbMsgs(th,"user");if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.scrollTop=el.scrollHeight}if(th.readUser===false)api("feedbackRead",{id:th.id,as:"user"}).catch(()=>{})}}
+  if(!$("#mOwner").hidden&&ownerTab==="responses"){const ri=$("#fbReplyIn");if(!ri||(!ri.value&&document.activeElement!==ri))openOwnerPanel()}
+}
 /* ================= START ================= */
 (async()=>{
   if(!sb||!LK){show("auth");drawHero();authErr("wecamIvan couldn't load its tools. Check your internet connection and reload the page.");return}
   try{await api("get")}catch(e){show("auth");drawHero();authErr(e.message);return}
+  if(await handleAuthLink().catch(()=>false))return;
   const {data}=await sb.auth.getSession();const user=data&&data.session&&data.session.user;
   if(user){try{await finishSignIn(user);return}catch(e){try{await sb.auth.signOut()}catch(_){}showAuth();authErr(e.message);return}}
   showAuth();
