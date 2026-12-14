@@ -705,6 +705,29 @@ html[data-ui-theme] .stage {
 .person,.urow{position:relative}.pdot{position:absolute;left:38px;top:34px;width:12px;height:12px;border-radius:50%;background:#2fd06b;border:2px solid var(--panel)}
 .pdot.hid{background:#8a8f98}.pst{font-weight:600}.pst.on{color:#2fd06b}.pst.hid{color:var(--mute)}
 #invPop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));z-index:9999;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;max-width:320px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.dmCard{width:min(560px,100%);max-height:min(88vh,820px);display:flex;flex-direction:column;gap:10px;padding:16px}
+.dmHead{display:flex;align-items:center;gap:10px}.dmHead .pn{flex:1;min-width:0}.dmHead .pn small{display:block}
+.dmList{overflow:auto;display:grid;gap:4px;align-content:start;min-height:120px}
+.dmRow{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;border:0;background:none;color:var(--ink);text-align:left;width:100%;cursor:pointer;position:relative}
+.dmRow:hover{background:var(--panel2)}.dmRow .pn{flex:1;min-width:0}.dmRow .pn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.dmRow .ub{min-width:20px;height:20px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.avw{position:relative;display:inline-flex;flex:none}.avw .pdot{left:auto;top:auto;right:-1px;bottom:-1px}
+.dmMsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px;min-height:240px}
+.bub{max-width:78%;padding:8px 12px;border-radius:16px;background:var(--panel2);align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.35}
+.bub.me{align-self:flex-end;background:var(--brand);color:#fff}.bub time{display:block;font-size:11px;opacity:.7;margin-top:3px}
+.cl{align-self:center;font-size:13px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;display:flex;gap:8px;align-items:center}
+.cl button{border:0;background:none;color:var(--brand);font-weight:700;cursor:pointer;padding:0}
+.dmDay{align-self:center;font-size:12px;color:var(--mute);margin:6px 0}
+.dmForm{display:flex;gap:8px}.dmForm textarea{flex:1;resize:none;min-height:44px;max-height:120px;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.callBtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0}
+.callBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#callPop{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:10000;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:12px;width:min(360px,calc(100vw - 32px));box-shadow:0 18px 60px rgba(0,0,0,.55);animation:ringIn .3s ease}
+#callPop .who{display:flex;gap:12px;align-items:center}#callPop .row{gap:8px}
+#callPop .acc{background:#22b35e;color:#fff;border-color:#22b35e}#callPop .dec{background:#e5484d;color:#fff;border-color:#e5484d}
+@keyframes ringIn{from{opacity:0;transform:translate(-50%,-12px)}}
+#callWait{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;font-weight:600}
+#callWait .dot{width:8px;height:8px;border-radius:50%;background:#2fd06b;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.2}}
+#msgPop{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));z-index:9998;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;max-width:320px;display:grid;gap:6px;box-shadow:0 12px 40px rgba(0,0,0,.45);cursor:pointer}
 </style>
 </head>
 <body>
@@ -754,7 +777,7 @@ html[data-ui-theme] .stage {
   <div class="wrap">
     <div class="head">
       <div class="logo">we<b>Cam</b><small>Ivan</small></div>
-      <div class="row"><span id="meLabel" class="note"></span><button class="btn small stBtn" id="stBtn" hidden title="Online or offline"><i></i><span>Online</span></button><button class="btn small" id="homeSet" style="position:relative">Settings<b class="dotN" id="setN" hidden>1</b></button><button class="btn small" id="logout">Log out</button></div>
+      <div class="row"><span id="meLabel" class="note"></span><button class="btn small" id="dmBtn" hidden style="position:relative">Messages<b class="dotN" id="dmN" hidden>1</b></button><button class="btn small stBtn" id="stBtn" hidden title="Online or offline"><i></i><span>Online</span></button><button class="btn small" id="homeSet" style="position:relative">Settings<b class="dotN" id="setN" hidden>1</b></button><button class="btn small" id="logout">Log out</button></div>
     </div>
     <div class="annc" hidden><b>Announcement</b><span></span></div>
     <h1 id="hello">Hi</h1>
@@ -934,6 +957,7 @@ html[data-ui-theme] .stage {
 <div class="modal" id="mProfile" hidden><div class="card" id="profileBody"></div></div>
 <div class="modal" id="mCreate" hidden><div class="card" id="createBody"></div></div>
 <div class="modal" id="mHomeSet" hidden><div class="card"><h2>Settings</h2><div id="homeSetAcct" class="note"></div><button class="btn" id="homeAcctBtn">My account: photo, email, password</button><button class="btn" id="homeMsgBtn">Message the owner<b class="dotN" id="msgN" hidden>1</b></button><div class="about" data-about></div><button class="btn" id="homeSetClose">Close</button></div></div>
+<div class="modal" id="mDM" hidden><div class="card dmCard" id="dmBody"></div></div>
 <div class="modal" id="mOwner" hidden><div class="card" id="ownerBody"></div></div>
 <div class="modal" id="mFx" hidden><div class="card fxcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Background & effects</h2><button class="btn small" id="fxDone2" aria-label="Close">Done</button></div>
   <div class="fxprev"><video id="fxPrev" autoplay playsinline muted></video></div><p class="note" id="fxStatus"></p>
@@ -957,7 +981,7 @@ function show(id){const bt=$("#boot");if(bt)bt.remove();["auth","home","lobby","
 
 /* ================= STORAGE (shared by every tab in this browser) ================= */
 const DBK="wecam.db.v2";
-const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,audioOnly:true,whiteboard:true,annotate:true,maxDevices:4,shareTakeover:true,localMute:true,captions:true,recording:true,recordHostsOnly:false,adaptive:true,scenes:true,roomPhotos:true,hostLogos:true,breakout:true,boSwitch:true,hallway:true,hallwayMin:15,obs:true,livestream:false};
+const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,audioOnly:true,whiteboard:true,annotate:true,maxDevices:4,shareTakeover:true,localMute:true,captions:true,recording:true,recordHostsOnly:false,adaptive:true,scenes:true,roomPhotos:true,hostLogos:true,breakout:true,boSwitch:true,hallway:true,hallwayMin:15,obs:true,livestream:false,dms:true,calls:true};
 function norm(d){if(!d)return d;d.users=d.users||{};d.follows=d.follows||[];d.meetings=d.meetings||{};d.me=d.me||{};d.owner=d.owner||{hash:null,linked:[]};d.video={mode:"cloud",cloudUrl:"",selfUrl:"",agoraAppId:"",...(d.video||{})};d.rules={...DEFAULT_RULES,...(d.rules||{})};d.reports=d.reports||[];d.log=d.log||[];d.owner.linked=d.owner.linked||[];d.appBans=d.appBans||{};return d}
 function loadDB(){return D}
 function seedDB(){
@@ -1060,7 +1084,7 @@ function wireRoom(r){
   r.on(E.LocalTrackUnpublished,pub=>{if(pub===camPub)camPub=null;if(pub===micPub)micPub=null;if(pub===screenPub)screenPub=null});
   r.on(E.Disconnected,reason=>{if(!inMeet||leaving)return;const R=LK.DisconnectReason||{};const was=waiting;leave(false);
     if(reason===R.PARTICIPANT_REMOVED)notice(was?"You weren't let in":"You were removed",was?"The host didn't admit you to this meeting.":"The host removed you from this meeting.");
-    else if(reason===R.ROOM_DELETED)notice("Meeting ended","This meeting was ended for everyone.");
+    else if(reason===R.ROOM_DELETED){if(lastCallMid&&D.meetings[lastCallMid])callOver(D.meetings[lastCallMid]);else notice("Meeting ended","This meeting was ended for everyone.")}
     else if(reason===R.DUPLICATE_IDENTITY)notice("You joined somewhere else","This meeting is open in another window.");
     else notice("You were disconnected","The connection to the meeting was lost. Check your internet and join again.")});
   if(r.registerByteStreamHandler)try{r.registerByteStreamHandler("wecam-file",async(reader,info)=>{
@@ -1172,7 +1196,7 @@ function renderHome(){
   $("#meLabel").innerHTML=(acct&&u?`<button class="mebtn" id="meAv" title="My account">${avs(ME.id,u.name,hueOf(ME.id))}</button>`:"")+esc((isOwner()?"OWNER · CEO · ":"")+(acct&&u?"@"+u.username:"Guest"));
   if($("#meAv"))$("#meAv").onclick=openAccount;
   $("#peopleCard").hidden=!acct;$("#guestCard").hidden=acct;
-  const mine=Object.values(D.meetings).filter(m=>m.hostId===ME.id&&!isOver(m)).sort((a,b)=>b.created-a.created);
+  const mine=Object.values(D.meetings).filter(m=>m.hostId===ME.id&&!isOver(m)&&!m.call).sort((a,b)=>b.created-a.created);
   $("#myMtgs").innerHTML=mine.length?mine.map(m=>`<div class="mtg"><b>${esc(m.title)}</b><span class="note">${m.expires?"Guest meeting · ends at "+new Date(m.expires).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):m.invited.length+" invited"} · started ${new Date(m.created).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span><div class="row"><button class="btn small primary" data-start="${m.id}">Enter</button><button class="btn small" data-copy="${m.id}">Copy link</button><button class="btn small danger" data-end="${m.id}">End</button></div></div>`).join(""):`<p class="empty">No meetings running. Start one and send the link.</p>`;
   if(acct)renderPeople();
 }
@@ -1203,12 +1227,16 @@ function openProfile(id){
     <p class="note">${followers(id).length} followers · ${following(id).length} following${isFollowing(id,ME.id)?" · follows you":""}</p>
     ${id===ME.id?`<button class="btn primary" id="pEdit">Edit my photo, email and password</button>`:""}
     ${isOwner()&&id!==ME.id&&u.avatar?`<button class="btn small danger" id="pRmAv">Remove this photo (owner)</button>`:""}
+    ${canFollow&&(D.rules.dms||isOwner()||ownerLinked(id))?`<div class="row"><button class="btn" id="pDM">Message</button>${D.rules.calls||isOwner()||ownerLinked(id)?`<button class="btn" id="pCallA">Audio call</button><button class="btn" id="pCallV">Video call</button>`:""}</div>`:""}
     ${canFollow?`<button class="btn ${f?"":"primary"}" id="pFollow">${f?"Following ✓ (tap to unfollow)":"Follow"}</button>`:""}
     ${inv.map(m=>`<button class="btn primary" data-join="${m.id}">Join meeting · ${esc(m.title)}</button>`).join("")}
     <button class="btn" id="pClose">Close</button>`;
   $("#mProfile").hidden=false;
   const pf=$("#pFollow");if(pf)pf.onclick=()=>{pf.disabled=true;toggleFollow(id).then(()=>{openProfile(id);if(!$("#home").hidden)renderPeople();if(inMeet)renderPlist()}).catch(()=>{pf.disabled=false})};
   $("#pClose").onclick=()=>{$("#mProfile").hidden=true;profileId=null};
+  if($("#pDM"))$("#pDM").onclick=()=>{$("#mProfile").hidden=true;profileId=null;openDM(id)};
+  if($("#pCallA"))$("#pCallA").onclick=()=>{$("#mProfile").hidden=true;profileId=null;startCall(id,false)};
+  if($("#pCallV"))$("#pCallV").onclick=()=>{$("#mProfile").hidden=true;profileId=null;startCall(id,true)};
   if($("#pEdit"))$("#pEdit").onclick=()=>{$("#mProfile").hidden=true;profileId=null;openAccount()};
   if($("#pRmAv"))$("#pRmAv").onclick=()=>act("avatarRemoveFor",{id}).then(()=>{toast("Photo removed");openProfile(id)}).catch(()=>{});
   $$("#profileBody [data-join]").forEach(b=>b.onclick=()=>{$("#mProfile").hidden=true;goLobby(b.dataset.join)});
@@ -1386,7 +1414,7 @@ $("#joinNoDev").onclick=()=>join(false);
 let warned=false;
 function tickClock(){
   if(waitList.size){let ch2=false;for(const [k,v] of waitList)if(Date.now()-v.at>10000){waitList.delete(k);ch2=true}if(ch2)updateWaitUI()}
-  {const mm=D.meetings[mid];if(mm&&mm.ended&&inMeet){leave(false);notice("Meeting ended","This meeting was ended for everyone.");return}}
+  {const mm=D.meetings[mid];if(mm&&mm.ended&&inMeet){leave(false);if(mm.call){callOver(mm)}else notice("Meeting ended","This meeting was ended for everyone.");return}}
   const s=Math.floor((Date.now()-startT)/1000);$("#clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
   const L=$("#limit");L.hidden=!M.expires;if(!M.expires)return;
   const left=M.expires-Date.now();L.textContent="Ends in "+fmtLeft(left);L.classList.toggle("warn",left<5*60000);
@@ -2149,6 +2177,7 @@ const RULE_GROUPS=[
  ["Who can use wecamIvan",[["guests","Guests can join (no account needed)"],["guestCreate","Guests can create meetings"],["signups","New accounts can sign up"]]],
  ["Meeting security",[["waiting","Waiting room in every meeting (hosts let people in)"],["hostWaiting","Hosts can turn on a waiting room"],["passcode","New meetings get a passcode"],["lockAllowed","Hosts can lock their meetings"],["reports","People can report others to you"]]],
  ["In meetings",[["muteOnEntry","Everyone joins muted"],["localMute","People can mute someone just for themselves"],["adaptive","Lower video automatically on weak internet"],["selfUnmute","People can unmute themselves after a host mutes them"],["camRequired","Cameras must stay on"],["cohosts","Hosts can make co-hosts"],["spotlight","Hosts can spotlight someone for everyone"],["reactions","Reactions and raise hand"],["chimes","Sound when people join or leave"],["audioOnly","People can use audio-only mode"]]],
+ ["Messages and calls (outside meetings)",[["dms","Members can text each other outside meetings"],["calls","Members can video and audio call each other"]]],
  ["Chat and sharing",[["chat","Chat"],["chatHostsOnly","Only hosts can send chat messages"],["privateChat","Private messages"],["editMsgs","People can edit and delete their own messages"],["polls","Hosts can run polls"],["files","Sending files in chat"],["screenShare","Screen sharing"],["shareHostsOnly","Only hosts can share their screen"],["shareTakeover","Anyone can take over screen sharing (no waiting)"],["captions","Live subtitles"],["recording","Recording (saved on each person's own device)"],["recordHostsOnly","Only hosts can record"],["whiteboard","Whiteboard"],["annotate","Hosts and sharers can let others draw and highlight"]]],
   ["Rooms and streaming",[["scenes","Hosts can pick a meeting room style (living room, boardroom, lounge…)"],["roomPhotos","Hosts can upload a background photo for the room"],["hostLogos","Hosts can pick a logo for their meeting"],["breakout","Breakout rooms"],["boSwitch","People can switch breakout rooms (if the host allows)"],["hallway","Hallway hangout after meetings"],["obs","OBS links (show a meeting in OBS)"],["livestream","Livestream to YouTube and others (needs LiveKit Egress: paid plan or your own server)"]]],
  ["Language filter",[["badWords","Hide bad words in names and chat"]]]];
@@ -2159,7 +2188,7 @@ const vmark=id=>D.users[id]?.verified?' <span class="vf" title="Verified by the 
 function openOwnerPanel(tab){
   if(tab)ownerTab=tab;
   D=loadDB()||D;const R=D.rules;
-  const live=Object.values(D.meetings).filter(m=>!isOver(m)).sort((a,b)=>b.created-a.created);
+  const live=Object.values(D.meetings).filter(m=>!isOver(m)&&!m.call).sort((a,b)=>b.created-a.created);
   const accts=Object.values(D.users).filter(u=>!u.demo);
   const tabs=[["overview","Overview"],["meetings","Meetings"],["people","People"],["reports","Reports"+(D.reports.length?" ("+D.reports.length+")":"")],["activity","Activity"],["rules","App rules"],["video","Video service"],["security","Security"],["brand","Logos & themes"],["library","Photo library"],["responses","Customer responses"+(fbUnreadOwner()?" ("+fbUnreadOwner()+" new)":"")]];
   let body="";
@@ -3808,7 +3837,7 @@ $("#stBtn").onclick=()=>setMyStatus(myStatus()==="offline"?"online":"offline");
 let presStarted=null;
 setInterval(()=>{if(ME&&ME.kind==="acct")presencePing()},60000);
 let invSeen=null;
-function inviteCheck(){if(!ME||ME.kind!=="acct"||inMeet)return;const mine=Object.values(D.meetings||{}).filter(m=>!isOver(m)&&m.hostId!==ME.id&&(m.invited||[]).includes(ME.id));
+function inviteCheck(){if(!ME||ME.kind!=="acct"||inMeet)return;const mine=Object.values(D.meetings||{}).filter(m=>!isOver(m)&&m.hostId!==ME.id&&(m.invited||[]).includes(ME.id)&&!m.call);
   if(invSeen===null){invSeen=new Set(mine.map(m=>m.id));return}
   const fresh=mine.filter(m=>!invSeen.has(m.id));fresh.forEach(m=>invSeen.add(m.id));if(!fresh.length)return;
   const m=fresh[0],fromOwner=ownerLinked(m.hostId);if(myStatus()==="offline"&&!fromOwner)return;
@@ -3819,6 +3848,114 @@ const _onStateP=onState;
 onState=function(){_onStateP.apply(this,arguments);if(!ME){invSeen=null;presStarted=null;return}
   if(ME.kind==="acct"&&presStarted!==ME.id){presStarted=ME.id;presencePing(myStatusPref()||undefined)}
   presenceUI();try{inviteCheck()}catch(e){}};
+
+
+/* ===== direct messages & calls ===== */
+const ICO_PHONE='<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+const ICO_VIDEO='<svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>';
+let dmWith=null,dmQ="",dmSeen=null,lastCallMid=null,ringing=null,ringAudio=null,callWaitT=null;
+function dmKeyOf(a,b){return [a,b].sort().join("_")}
+function dmOther(t){return t.a.find(x=>x!==ME.id)||t.a[0]}
+function dmVisible(t){const h=(t.hidden||{})[ME.id]||0;return t.msgs.filter(m=>m.at>h)}
+function dmUnread(t){const r=(t.read||{})[ME.id]||0;return dmVisible(t).filter(m=>m.from!==ME.id&&m.at>r).length}
+function dmThreads(){return Object.values(D.dms||{}).filter(t=>t.a.includes(ME.id)&&dmVisible(t).length).sort((a,b)=>b.upd-a.upd)}
+function dmUnreadTotal(){return dmThreads().reduce((n,t)=>n+dmUnread(t),0)}
+function canDM(id){return ME&&ME.kind==="acct"&&id!==ME.id&&!!D.users[id]&&(D.rules.dms||isOwner()||ownerLinked(id))}
+function canCall(id){return ME&&ME.kind==="acct"&&id!==ME.id&&!!D.users[id]&&(D.rules.calls||isOwner()||ownerLinked(id))}
+function fmtT(t){const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString([],{month:"short",day:"numeric"})+" "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function dmPreview(m){if(!m)return"";const mine=m.from===ME.id;if(m.kind==="call")return (mine?"You called · ":"Incoming · ")+m.text;if(m.kind)return m.text;return (mine?"You: ":"")+m.text}
+function openDM(to){if(!ME||ME.kind!=="acct")return;dmWith=to||null;$("#mDM").hidden=false;renderDM(true)}
+function closeDM(){$("#mDM").hidden=true;dmWith=null}
+function renderDM(scrollEnd){const box=$("#dmBody");if(!box||$("#mDM").hidden)return;
+  if(!dmWith){
+    const threads=dmThreads(),q=dmQ.trim().toLowerCase();
+    const found=q?Object.values(D.users).filter(u=>u.id!==ME.id&&(u.name.toLowerCase().includes(q)||u.username.includes(q))&&canDM(u.id)).slice(0,20):[];
+    const keepFocus=document.activeElement&&document.activeElement.id==="dmQ",pos=keepFocus?document.activeElement.selectionStart:0;
+    box.innerHTML=`<div class="dmHead"><h2 style="margin:0;flex:1">Messages</h2><button class="btn small" id="dmClose">Close</button></div>
+      <input type="search" id="dmQ" placeholder="New message: search a name or username" value="${esc(dmQ)}">
+      <div class="dmList">${q?(found.map(u=>`<button class="dmRow" data-dmto="${u.id}"><span class="avw">${avs(u.id,u.name,hueOf(u.id))}${presDot(u.id)}</span><span class="pn"><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></span></button>`).join("")||'<p class="empty">Nobody found.</p>')
+        :(threads.map(t=>{const o=dmOther(t),u=D.users[o]||{name:"Deleted account",username:""},v=dmVisible(t),last=v[v.length-1],n=dmUnread(t);
+          return `<button class="dmRow" data-dmto="${esc(o)}"><span class="avw">${avs(o,u.name,hueOf(o))}${presDot(o)}</span><span class="pn"><b>${esc(u.name)}</b><small>${esc(dmPreview(last))}</small></span><span class="note" style="font-size:12px">${last?fmtT(last.at):""}</span>${n?`<span class="ub">${n}</span>`:""}</button>`}).join("")||'<p class="empty">No messages yet. Search for someone above, or open anyone\'s profile and tap Message.</p>')}</div>`;
+    const qi=$("#dmQ");qi.oninput=()=>{dmQ=qi.value;renderDM()};if(keepFocus){qi.focus();try{qi.setSelectionRange(pos,pos)}catch(e){}}
+    $("#dmClose").onclick=closeDM;$$("#dmBody [data-dmto]").forEach(b=>b.onclick=()=>{dmWith=b.dataset.dmto;dmQ="";renderDM(true)});return}
+  const o=dmWith,u=D.users[o]||{name:"Deleted account",username:""},t=(D.dms||{})[dmKeyOf(ME.id,o)],msgs=t?dmVisible(t):[];
+  const old=$("#dmMsgs"),atEnd=!old||old.scrollHeight-old.scrollTop-old.clientHeight<60,draft=$("#dmText")?$("#dmText").value:"",hadFocus=document.activeElement&&document.activeElement.id==="dmText";
+  const call=canCall(o),busy=inMeet;
+  let lastDay="";
+  const items=msgs.map(m=>{const day=new Date(m.at).toDateString(),sep=day!==lastDay?`<div class="dmDay">${new Date(m.at).toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})}</div>`:"";lastDay=day;
+    if(m.kind){const ic=m.kind==="call"?(m.text.startsWith("Video")?"🎥":"📞"):m.kind==="ended"?"✓":"✕";const lbl=m.kind==="call"?(m.from===ME.id?"You called":u.name+" called")+" · "+m.text.toLowerCase():m.text;
+      return sep+`<div class="cl"><span>${ic} ${esc(lbl)} · ${fmtT(m.at)}</span>${call&&m.kind!=="call"?`<button data-callback="${m.text.startsWith("Video")?1:0}">Call back</button>`:""}</div>`}
+    return sep+`<div class="bub${m.from===ME.id?" me":""}">${esc(m.text)}<time>${fmtT(m.at)}</time></div>`}).join("");
+  box.innerHTML=`<div class="dmHead"><button class="btn small" id="dmBack" aria-label="Back to messages">‹ Back</button><span class="avw">${avs(o,u.name,hueOf(o))}${presDot(o)}</span><span class="pn"><b>${esc(u.name)}</b><small class="note">@${esc(u.username)}${presText(o)}</small></span>
+      ${call?`<button class="btn callBtn" id="dmAudio" title="Audio call"${busy?" disabled":""}>${ICO_PHONE}</button><button class="btn callBtn" id="dmVideo" title="Video call"${busy?" disabled":""}>${ICO_VIDEO}</button>`:""}</div>
+    <div class="dmMsgs" id="dmMsgs">${items||`<p class="empty">Say hi to ${esc(u.name)}.${call?" You can also start a call with the buttons above.":""}</p>`}</div>
+    ${canDM(o)?`<form class="dmForm" id="dmForm"><textarea id="dmText" rows="1" maxlength="2000" placeholder="Message ${esc(u.name)}"></textarea><button class="btn primary">Send</button></form>`:'<p class="note">Messaging is turned off.</p>'}
+    ${msgs.length?'<button class="btn small" id="dmClear" style="justify-self:start">Clear this chat for me</button>':""}`;
+  const ml=$("#dmMsgs");if(scrollEnd||atEnd)ml.scrollTop=ml.scrollHeight;
+  const ta=$("#dmText");if(ta){ta.value=draft;if(hadFocus||scrollEnd)ta.focus();
+    ta.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#dmForm").requestSubmit()}};
+    $("#dmForm").onsubmit=e=>{e.preventDefault();const v=ta.value.trim();if(!v)return;ta.value="";act("dmSend",{to:o,text:v}).then(()=>renderDM(true)).catch(()=>{ta.value=v})}}
+  $("#dmBack").onclick=()=>{dmWith=null;renderDM()};
+  if($("#dmAudio"))$("#dmAudio").onclick=()=>startCall(o,false);
+  if($("#dmVideo"))$("#dmVideo").onclick=()=>startCall(o,true);
+  $$("#dmBody [data-callback]").forEach(b=>b.onclick=()=>startCall(o,b.dataset.callback==="1"));
+  if($("#dmClear"))$("#dmClear").onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to clear (only for you)";return}act("dmClear",{to:o}).then(()=>renderDM()).catch(()=>{})};
+  if(t&&dmUnread(t))api("dmRead",{to:o}).catch(()=>{})}
+$("#dmBtn").onclick=()=>openDM();
+$("#mDM").addEventListener("click",e=>{if(e.target.id==="mDM")closeDM()});
+
+/* calls */
+async function startCall(to,video){if(!canCall(to))return toast("Calls are turned off.");if(inMeet)return toast("Leave your meeting first.");
+  try{const r=await act("call",{to,video});await refreshState();closeDM();enterCall(r.id,video)}catch(e){}}
+async function enterCall(id,video){lastCallMid=id;goLobby(id);if(lobbyMid!==id)return;
+  $("#startNoCam").checked=!video;$("#startMuted").checked=false;if($("#companion"))$("#companion").checked=false;
+  if(hasMedia)await askAccess();if(lobbyMid!==id||inMeet)return;
+  if(!stream){toast("Allow your microphone, or tap Join without devices");return}
+  await join(true);try{callCheck()}catch(e){}}
+function callOver(mm){const c=mm.call||{},o=c.from===ME.id?c.to:c.from,u=D.users[o]||{name:"They"};
+  const msg=c.state==="declined"?(c.from===ME.id?u.name+" declined the call":"Call declined"):c.state==="missed"?"No answer":c.state==="cancelled"?"Call cancelled":"Call ended";
+  stopRing();$("#callWait")&&$("#callWait").remove();goHome();toast(msg);if(o&&D.users[o])openDM(o)}
+function stopRing(){if(ringAudio){try{ringAudio.stop()}catch(e){}ringAudio=null}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function playRing(){stopRing();try{const ac=new (window.AudioContext||window.webkitAudioContext)();let on=true;const beep=()=>{if(!on)return;[0,.45].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=d?480:440;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.03);g.gain.setValueAtTime(.18,t+.35);g.gain.linearRampToValueAtTime(0,t+.4);o.start(t);o.stop(t+.42)});setTimeout(beep,2200)};beep();
+    ringAudio={stop(){on=false;ac.close().catch(()=>{})}}}catch(e){}try{navigator.vibrate&&navigator.vibrate([600,400,600,400,600,400,600])}catch(e){}}
+function callCheck(){if(!ME||ME.kind!=="acct")return;const now=Date.now();
+  // incoming
+  const inc=Object.values(D.meetings||{}).find(m=>m.call&&!m.ended&&m.call.to===ME.id&&m.call.state==="ringing"&&now-m.call.at<45000);
+  const pop=$("#callPop");
+  if(inc&&!inMeet&&!(myStatus()==="offline"&&!ownerLinked(inc.call.from))){
+    if(!pop||pop.dataset.mid!==inc.id){pop&&pop.remove();const u=D.users[inc.call.from]||{name:"Someone"},v=inc.call.video,el=document.createElement("div");el.id="callPop";el.dataset.mid=inc.id;
+      el.innerHTML=`<div class="who">${avs(inc.call.from,u.name,hueOf(inc.call.from))}<div><b>${esc(u.name)}</b><div class="note">${v?"Video call":"Audio call"}…</div></div></div>
+        <div class="row">${v?'<button class="btn acc" data-ans="v">Answer with video</button><button class="btn acc" data-ans="a">Audio only</button>':'<button class="btn acc" data-ans="a">Answer</button>'}<button class="btn dec" data-ans="no">Decline</button></div>`;
+      document.body.appendChild(el);playRing();
+      el.querySelectorAll("[data-ans]").forEach(b=>b.onclick=()=>{const a=b.dataset.ans;el.remove();stopRing();
+        if(a==="no"){api("callAnswer",{mid:inc.id,accept:false}).catch(()=>{});return}
+        act("callAnswer",{mid:inc.id,accept:true}).then(()=>{closeDM();$$(".modal").forEach(m=>m.hidden=true);enterCall(inc.id,a==="v")}).catch(()=>{})})}}
+  else if(pop){pop.remove();stopRing()}
+  // outgoing, waiting for them to answer
+  const mm=inMeet&&D.meetings[mid],c=mm&&mm.call;
+  if(c&&c.from===ME.id&&c.state==="ringing"&&!mm.ended){
+    if(!$("#callWait")){const u=D.users[c.to]||{name:"them"},el=document.createElement("div");el.id="callWait";el.innerHTML=`<i class="dot"></i><span>Calling ${esc(u.name)}…</span><button class="btn small dec" style="background:#e5484d;color:#fff;border-color:#e5484d">Hang up</button>`;document.body.appendChild(el);
+      el.querySelector("button").onclick=()=>{el.remove();const id=mm.id;leave(false);goHome();toast("Call cancelled");openDM(c.to)}}
+    if(now-c.at>40000&&!mm._timing){mm._timing=1;api("callEnd",{mid:mm.id,missed:true}).catch(()=>{})}}
+  else{const w=$("#callWait");if(w)w.remove()}}
+setInterval(()=>{try{callCheck()}catch(e){}},2000);
+function dmNotify(){const tot=dmUnreadTotal(),b=$("#dmN");if(b){b.hidden=!tot;b.textContent=tot}const db=$("#dmBtn");if(db)db.hidden=!(ME&&ME.kind==="acct");
+  const latest={};dmThreads().forEach(t=>{const v=dmVisible(t),m=v[v.length-1];if(m)latest[t.id]=m});
+  if(dmSeen===null){dmSeen=latest;return}
+  for(const [k,m] of Object.entries(latest)){const was=dmSeen[k];if(was&&was.id===m.id)continue;if(m.from===ME.id||m.kind)continue;
+    const open=!$("#mDM").hidden&&dmWith===m.from;if(open||inMeet)continue;if(myStatus()==="offline"&&!ownerLinked(m.from))continue;
+    let pop=$("#msgPop");if(pop)pop.remove();pop=document.createElement("div");pop.id="msgPop";const u=D.users[m.from]||{name:"Someone"};
+    pop.innerHTML=`<b>${esc(u.name)}</b><span class="note">${esc(m.text.slice(0,120))}</span><span class="note" style="color:var(--brand);font-weight:700">Tap to reply</span>`;
+    pop.onclick=()=>{pop.remove();openDM(m.from)};document.body.appendChild(pop);setTimeout(()=>pop.remove(),7000)}
+  dmSeen=latest}
+const _leaveC=leave;
+leave=function(sayBye){const mm=inMeet&&D.meetings[mid],c=mm&&mm.call;if(inMeet)lastCallMid=c?mm.id:null;$("#callWait")&&$("#callWait").remove();_leaveC.apply(this,arguments);
+  if(c&&!mm.ended&&[c.from,c.to].includes(ME.id)){mm.ended=true;api("callEnd",{mid:mm.id}).catch(()=>{}).then(()=>api("lk",{op:"end",meetingId:mm.id})).catch(()=>{})}};
+const _onStateD=onState;
+onState=function(){_onStateD.apply(this,arguments);if(!ME){dmSeen=null;return}
+  try{dmNotify()}catch(e){}try{callCheck()}catch(e){}
+  if(!$("#mDM").hidden)renderDM();
+  if(inMeet&&$("#mProfile")&&!$("#mProfile").hidden&&profileId){}};
 
 /* ================= START ================= */
 (async()=>{
