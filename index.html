@@ -360,7 +360,7 @@ select,input[type=text],input[type=password],input[type=email],input[type=search
 #shareCam video{width:100%;height:100%;object-fit:cover}
 #shareCam span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:11px;font-weight:700;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis}
 .compOpt{display:flex;align-items:flex-start;gap:10px;color:var(--ink);font-size:13.5px;line-height:1.4;padding:10px 12px;border:1px dashed var(--line);border-radius:14px}
-.compOpt input{margin-top:3px}
+.compOpt input{margin-top:2px;width:18px;height:18px;min-width:18px;flex:none;accent-color:var(--brand)}
 @media(max-width:600px){.wbmain.board{border-radius:28px}#shareCam{width:26vw;bottom:calc(150px + env(safe-area-inset-bottom,0px))}.wbhint{display:none}}
 
 /* account: photo, email, password */
@@ -399,6 +399,14 @@ select,input[type=text],input[type=password],input[type=email],input[type=search
 .fbprev{white-space:nowrap}
 .fbdot{font-style:normal;background:var(--brand);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px}
 #homeMsgBtn{position:relative}
+/* mic & speaker test */
+.mictest{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--panel2) 45%,transparent)}
+.mtHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mtHead b{font-size:14px;color:var(--ink)}
+.mtStat{font-size:12.5px;font-weight:700;color:var(--mute)}
+.mtStat.ok{color:var(--talk)}.mtStat.warn{color:#f5b301}.mtStat.bad{color:var(--danger)}.mtStat.rec{color:var(--brand)}
+.mictest .meter{height:10px}
+.mictest .note{margin:0}
 </style>
 </head>
 <body>
@@ -499,7 +507,10 @@ select,input[type=text],input[type=password],input[type=email],input[type=search
         <div class="camrow"><label>Camera<select class="camSel" disabled><option>Allow access first</option></select></label><button class="btn small camRefresh" type="button">Refresh</button></div>
         <p class="note">Using OBS, XSplit or another virtual camera? Start its virtual camera first, then tap Refresh. It appears in this list.</p>
         <label>Microphone<select class="micSel" disabled><option>Allow access first</option></select></label>
-        <label>Mic level<div class="meter"><i class="lvl"></i></div></label>
+        <div class="mictest"><div class="mtHead"><b>Mic &amp; speaker test</b><span class="mtStat">Say something…</span></div>
+          <div class="meter"><i class="lvl"></i></div>
+          <div class="row"><button type="button" class="btn small primary mtRec">Record a 5-second test</button><button type="button" class="btn small mtPlay" hidden>Play it again</button><button type="button" class="btn small mtSpk">Test speakers</button></div>
+          <p class="note mtNote">Talk and watch the bar move, or record yourself and listen back. Use headphones to stop echo.</p></div>
         <div class="row"><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="startMuted"> Join muted</label><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="startNoCam"> Join with camera off</label></div>
         <label class="compOpt"><input type="checkbox" id="companion"> <span><b>Screen-sharing device only.</b> Use this on your second device (same account). It joins without camera, mic or sound so it can share your screen while your other device is your camera.</span></label>
         <label id="passBox" hidden>Meeting passcode<input type="text" id="passIn" inputmode="numeric" maxlength="6" autocomplete="off"></label>
@@ -562,7 +573,10 @@ select,input[type=text],input[type=password],input[type=email],input[type=search
         <p class="note">Virtual cameras (OBS, XSplit, NDI and others) show up here once they're started.</p>
         <button class="btn" id="setFx" type="button">Background & effects</button>
         <label>Microphone<select class="micSel"></select></label>
-        <label>Mic level<div class="meter"><i class="lvl"></i></div></label>
+        <div class="mictest"><div class="mtHead"><b>Mic &amp; speaker test</b><span class="mtStat">Say something…</span></div>
+          <div class="meter"><i class="lvl"></i></div>
+          <div class="row"><button type="button" class="btn small primary mtRec">Record a 5-second test</button><button type="button" class="btn small mtPlay" hidden>Play it again</button><button type="button" class="btn small mtSpk">Test speakers</button></div>
+          <p class="note mtNote">Talk and watch the bar move, or record yourself and listen back. Use headphones to stop echo.</p></div>
         <label class="tog" id="aoBox"><input type="checkbox" id="audioOnly"><span>Audio-only: hide other people's video to save data</span></label>
         <label>Speaking sensitivity<input type="range" id="sens" min="1" max="10" value="6"></label>
         <label>Meeting link<div class="linkbox"><input type="text" id="linkOut" readonly><button class="btn" id="copyLink">Copy</button></div></label>
@@ -1821,6 +1835,13 @@ function openOwnerPanel(tab){
       <div class="sec"><b>Announcement</b><p class="note">Shows as a banner at the top of the home screen and in every meeting.</p>
         <textarea id="oAnn" maxlength="200" rows="2" placeholder="e.g. New feature: screen sharing is here!">${esc(R.announcement)}</textarea>
         <div class="row"><button class="btn small primary" id="oAnnPost">Post announcement</button>${R.announcement?'<button class="btn small" id="oAnnClear">Remove it</button>':""}</div></div>
+      <div class="sec" id="mailSec"><b>Website email</b><p class="note">The address wecamIvan sends emails <i>from</i>: welcome emails, forgot-password links, and your replies to customers. Each email goes <i>to</i> the customer's own address. When customers hit Reply, their answer lands in this inbox.</p>
+        ${D.mail&&D.mail.user&&D.mail.hasPass?`<p class="vstat ok"><i></i><span>Sending from <b>${esc(D.mail.user)}</b></span></p>`:`<p class="vstat"><i></i><span>Not set up yet: no emails are being sent</span></p>`}
+        <form id="mailForm" style="display:grid;gap:8px"><label>Gmail address<input type="email" id="mailUser" autocomplete="off" placeholder="wecamivan.app@gmail.com" value="${esc(D.mail&&D.mail.user||"")}"></label>
+          <label>App password <small class="note">(16 letters from Google, not your normal password)</small><input type="password" id="mailPass" autocomplete="new-password" placeholder="${D.mail&&D.mail.hasPass?"Saved. Leave empty to keep it":"xxxx xxxx xxxx xxxx"}"></label>
+          <details class="note"><summary>How to get an app password</summary><ol style="margin:6px 0 0;padding-left:18px"><li>Sign in to that Gmail at myaccount.google.com and open <b>Security</b>.</li><li>Turn on <b>2-Step Verification</b>.</li><li>Search the page for <b>App passwords</b>, name it wecamIvan, tap <b>Create</b>, and copy the 16 letters here.</li></ol></details>
+          <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small" id="mailTest"${D.mail&&D.mail.hasPass?"":" disabled"}>Send me a test email</button>${D.mail&&D.mail.user?'<button type="button" class="btn small danger" id="mailClear">Remove</button>':""}</div>
+          <p class="note" id="mailMsg" hidden></p></form></div>
       <div class="sec"><b>Backup</b><p class="note">Download everything (accounts, follows, meetings, rules, reports, activity) or a list of accounts. Restore puts a backup back, replacing what's here now.</p>
         <div class="row"><button class="btn small" id="oBak">Download backup</button><button class="btn small" id="oCsv">Download accounts list</button><label class="btn small" style="cursor:pointer">Restore from backup<input type="file" id="oRestore" accept=".json,application/json" hidden></label></div>
         ${pendingRestore?`<div class="row"><span class="note">Backup ready: ${Object.keys(pendingRestore.users).length} accounts, ${Object.keys(pendingRestore.meetings).length} meetings.</span><button class="btn small danger" id="oRestoreGo">Replace all data with this backup</button><button class="btn small" id="oRestoreNo">Cancel</button></div>`:""}</div>`;
@@ -1913,6 +1934,11 @@ function openOwnerPanel(tab){
     api("feedbackReply",{id:fm.dataset.fbreply,text:t}).then(r=>{toast(r&&r.emailed?"Reply sent and emailed":r&&r.emailNote?"Reply sent in the app (email failed: "+r.emailNote+")":"Reply sent");openOwnerPanel();setTimeout(()=>{const th=$("#ownerBody .fbthread");if(th)th.scrollTop=th.scrollHeight},20)}).catch(err=>{toast(err.message);btn.disabled=false})};
   const lc=$("#oLogClear");if(lc)lc.onclick=()=>{if(!lc.dataset.sure){lc.dataset.sure=1;lc.textContent="Tap again to clear";return}act("logClear").then(()=>openOwnerPanel()).catch(()=>{})};
   if(ownerTab==="overview"){
+    const mm=(t,bad)=>{const e=$("#mailMsg");e.textContent=t;e.hidden=!t;e.classList.toggle("err",!!bad)};
+    $("#mailForm").onsubmit=e=>{e.preventDefault();const u=$("#mailUser").value.trim(),pw=$("#mailPass").value;if(!u)return mm("Enter the Gmail address.",true);mm("Saving…");
+      api("mailSettings",{user:u,pass:pw}).then(()=>{toast("Website email saved");openOwnerPanel();setTimeout(()=>{const t=$("#mailTest");if(t)t.focus()},50)}).catch(err=>mm(err.message,true))};
+    $("#mailTest").onclick=()=>{mm("Sending a test email…");api("mailTest").then(r=>mm("Sent to "+(r&&r.to||"you")+". Check the inbox (and spam).")).catch(err=>mm(err.message,true))};
+    if($("#mailClear"))$("#mailClear").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to remove";return}act("mailSettings",{clear:true}).then(()=>{toast("Website email removed");openOwnerPanel()}).catch(()=>{})};
     $("#oMaint").onchange=e=>{const on=e.target.checked;act("maintenance",{on}).then(()=>{toast(on?"Maintenance mode on":"wecamIvan is open again");openOwnerPanel()}).catch(()=>openOwnerPanel())};
     $("#oAnnPost").onclick=()=>{const t=$("#oAnn").value.trim();if(!t)return toast("Type the announcement first");act("announcement",{text:t}).then(()=>{toast("Announcement posted");openOwnerPanel()}).catch(()=>{})};
     $("#oBak").onclick=()=>{downloadText("wecamIvan-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(D,null,1),"application/json")};
@@ -2108,6 +2134,7 @@ function loop(){
   let lvl=0;
   if(analyser&&micOn){analyser.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];lvl=Math.min(1,Math.sqrt(s/buf.length)*6)}
   $$(".lvl").forEach(i=>i.style.width=(lvl*100).toFixed(0)+"%");
+  micTestTick(lvl);
   if(inMeet&&!room){
     const now=performance.now(),thr=.55-$("#sens").value*.05;
     if(lvl>thr)lastLoud=now;
@@ -2221,6 +2248,47 @@ function fbOnState(){
   if(!$("#mMsg").hidden){const th=(D.feedback||[]).filter(f=>f.uid===ME.id).sort((a,b)=>b.updated-a.updated)[0];if(th){const el=$("#msgThread"),h=fbMsgs(th,"user");if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h;el.scrollTop=el.scrollHeight}if(th.readUser===false)api("feedbackRead",{id:th.id,as:"user"}).catch(()=>{})}}
   if(!$("#mOwner").hidden&&ownerTab==="responses"){const ri=$("#fbReplyIn");if(!ri||(!ri.value&&document.activeElement!==ri))openOwnerPanel()}
 }
+/* ================= MIC & SPEAKER TEST ================= */
+let mtHeardAt=0,mtShownAt=0,mtRec=null,mtUrl=null,mtAudio=null;
+function micTestTick(lvl){
+  const now=performance.now();if(lvl>.08)mtHeardAt=now;if(now-mtShownAt<250)return;mtShownAt=now;
+  const at=stream?.getAudioTracks()[0];let t,c;
+  if(mtRec){t="Recording… talk now";c="rec"}
+  else if(!stream){t="Allow access to test your mic";c=""}
+  else if(!at||at.readyState==="ended"){t="No microphone found";c="bad"}
+  else if(!micOn&&inMeet){t="You're muted. Unmute to talk, or record a test";c="warn"}
+  else if(now-mtHeardAt<1500){t="✓ Your mic is working";c="ok"}
+  else if(mtHeardAt&&now-mtHeardAt<15000){t="✓ Mic working. Waiting for you to talk";c="ok"}
+  else{t="Say something. The bar should move";c=""}
+  $$(".mtStat").forEach(e=>{if(e.textContent!==t)e.textContent=t;e.className="mtStat "+c});
+}
+function mtMsg(t){$$(".mtNote").forEach(e=>e.textContent=t)}
+async function mtRecord(){
+  if(mtRec)return;const at=stream?.getAudioTracks()[0];
+  if(!at||at.readyState==="ended")return mtMsg(stream?"No microphone found. Plug one in, then pick it in the Microphone list.":"Tap Allow first so wecamIvan can use your microphone.");
+  if(!window.MediaRecorder)return mtMsg("This browser can't record a test. Watch the bar instead: it moves when your mic hears you.");
+  const tr=at.clone();tr.enabled=true;const chunks=[];
+  let rec;try{rec=new MediaRecorder(new MediaStream([tr]))}catch(e){tr.stop();return mtMsg("Couldn't start the test recording.")}
+  mtRec=rec;if(mtAudio)mtAudio.pause();
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{tr.stop();mtRec=null;$$(".mtRec").forEach(b=>{b.disabled=false;b.textContent="Record a 5-second test"});
+    if(!chunks.length)return mtMsg("Nothing was recorded. Check that the right microphone is picked.");
+    if(mtUrl)URL.revokeObjectURL(mtUrl);mtUrl=URL.createObjectURL(new Blob(chunks,{type:chunks[0].type||"audio/webm"}));
+    $$(".mtPlay").forEach(b=>b.hidden=false);mtPlay()};
+  rec.start();let left=5;$$(".mtRec").forEach(b=>{b.disabled=true;b.textContent="Recording… "+left});mtMsg("Say something like “Testing, one, two, three.”");
+  const iv=setInterval(()=>{left--;$$(".mtRec").forEach(b=>b.textContent="Recording… "+Math.max(left,0));if(left<=0){clearInterval(iv);try{if(rec.state!=="inactive")rec.stop()}catch(e){}}},1000);
+}
+function mtPlay(){if(!mtUrl)return;if(mtAudio)mtAudio.pause();mtAudio=new Audio(mtUrl);mtMsg("Playing back your test… Do you hear yourself clearly?");
+  mtAudio.onended=()=>mtMsg("Done. If it sounded quiet or muffled, pick another microphone from the list or move closer.");
+  mtAudio.play().catch(()=>mtMsg("Couldn't play the recording. Tap Play it again."))}
+function mtSpeakers(){
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();const t0=audioCtx.currentTime;
+    [523.25,659.25,783.99].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+i*.22);g.gain.linearRampToValueAtTime(.25,t0+i*.22+.03);g.gain.exponentialRampToValueAtTime(.001,t0+i*.22+.5);o.connect(g).connect(audioCtx.destination);o.start(t0+i*.22);o.stop(t0+i*.22+.55)});
+    mtMsg("You should hear three rising notes. No sound? Turn your volume up or check your headphones.")}
+  catch(e){mtMsg("Couldn't play a test sound in this browser.")}
+}
+document.addEventListener("click",e=>{if(e.target.closest(".mtRec"))mtRecord();else if(e.target.closest(".mtPlay"))mtPlay();else if(e.target.closest(".mtSpk"))mtSpeakers()});
 /* ================= START ================= */
 (async()=>{
   if(!sb||!LK){show("auth");drawHero();authErr("wecamIvan couldn't load its tools. Check your internet connection and reload the page.");return}
