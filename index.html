@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1013">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="wecamIvan">
+<title>wecamIvan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday app, dark meeting room
+   IDEA a TV studio: one big stage, guests popping into the corners
+   PICTURE the live stage itself; home is a contact book of people you follow
+   COLOUR near-black ground, white ink, coral brand #ff5a36, speaking green #4be38a
+   TYPE Outfit throughout
+   LAYOUT top bar, stage, toolbar; home two columns, one on phones */
+:root{--bg:#0e1013;--panel:#171a1f;--panel2:#20242b;--line:#2c313a;--ink:#f3f4f6;--mute:#9aa1ad;--brand:#ff5a36;--talk:#4be38a;--danger:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.02em;white-space:nowrap}
+.logo b{color:var(--brand)}
+.logo small{font-size:.45em;font-weight:600;color:var(--mute);margin-left:3px;letter-spacing:0}
+.screen{height:100%;overflow:auto;padding:max(3vh,16px) max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px;align-content:start}
+label{display:grid;gap:6px;font-size:13px;color:var(--mute)}
+select,input[type=text],input[type=password],input[type=search]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+input[type=range]{accent-color:var(--brand);width:100%}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:600;background:var(--panel2);white-space:nowrap}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.small{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn.danger{background:#3a1d1f;color:#ff9a9a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.err{color:#ff8b8b;font-size:14px;margin:0}
+.note{font-size:13px;color:var(--mute);margin:0}
+.meter{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--talk);transition:width .08s}
+
+/* auth */
+.authGrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;min-height:calc(100% - 80px)}
+.hero{position:relative;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#15181d}
+.tabs{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:12px}
+.tabs button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--mute)}
+.tabs button.sel{background:var(--panel);color:var(--ink)}
+
+/* home */
+.homeGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.list{display:grid;gap:4px}
+.person{display:flex;align-items:center;gap:12px;padding:8px;border-radius:10px;border:0;background:none;text-align:left;width:100%}
+.person:hover{background:var(--panel2)}
+.avs{width:38px;height:38px;border-radius:50%;background:hsl(var(--h) 55% 52%);display:grid;place-items:center;font-weight:600;font-size:14px;color:#fff;flex:none}
+.pn{flex:1;display:grid;line-height:1.25}
+.pn small{color:var(--mute)}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:#163322;color:var(--talk);white-space:nowrap}
+.mtg{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--panel2)}
+.mtg b{font-size:16px}
+.linkbox{display:flex;gap:8px}
+.linkbox input{font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--mute)}
+.seg button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mute);font-size:14px;padding:10px 8px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.modal .card{width:min(460px,100%);max-height:90vh;overflow:auto}
+.profileTop{display:flex;gap:14px;align-items:center}
+.profileTop .avs{width:64px;height:64px;font-size:22px}
+.checks{display:grid;gap:2px;max-height:300px;overflow:auto}
+.checks label{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;padding:6px;border-radius:8px}
+.checks input{width:20px;height:20px;accent-color:var(--brand)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:500;z-index:30;max-width:90vw;text-align:center}
+
+/* lobby */
+.lobbyGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.preview{position:relative;aspect-ratio:16/9;background:var(--panel);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.preview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.gate{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--panel)}
+.gate p{color:var(--mute);max-width:380px;margin:8px auto 16px}
+
+/* meeting */
+#meet{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(2vw,16px);border-bottom:1px solid var(--line)}
+.top .who{flex:1;text-align:center;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .who b{color:var(--ink);font-weight:600}
+.mt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+.pill{background:var(--panel2);border:0;border-radius:99px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.stage{position:relative;overflow:hidden}
+.main{position:absolute;inset:12px}
+.main .tile{width:100%;height:100%;border-radius:18px}
+.float{position:absolute;width:clamp(130px,21vw,300px);aspect-ratio:16/9;opacity:0;transform:scale(.85);transition:opacity .2s ease-out,transform .2s ease-out;pointer-events:none;z-index:2}
+.float.show{opacity:1;transform:none;transition:opacity .18s ease-out,transform .18s ease-out}
+.float.leaving{transition:opacity .45s ease-in,transform .45s ease-in}
+.float .tile{width:100%;height:100%;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.f0{top:24px;left:24px}.f1{top:24px;right:24px}.f2{bottom:24px;left:24px}.f3{bottom:24px;right:24px}
+.gallery{position:absolute;inset:0;overflow:auto;padding:12px;display:grid;gap:6px;justify-content:center;align-content:center}
+.gallery .tile{border-radius:8px}
+.tile{position:relative;container-type:size;background:hsl(var(--h) 28% 20%);border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile video.mirror{transform:scaleX(-1)}
+.tile.camoff video{display:none}
+.av{width:34cqmin;aspect-ratio:1;border-radius:50%;background:hsl(var(--h) 55% 52%);display:grid;place-items:center;font-weight:600;font-size:13cqmin;color:#fff}
+.nm{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);display:flex;align-items:center;gap:6px;font-size:13px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.nm span{overflow:hidden;text-overflow:ellipsis}
+.nm em{font-style:normal;color:var(--brand);font-size:11px;font-weight:600}
+@container (max-width:120px){.nm{display:none}}
+.tile.talk::after{content:"";position:absolute;inset:0;border:3px solid var(--talk);border-radius:inherit;pointer-events:none}
+.bars{display:none;gap:2px;align-items:end;height:12px}
+.tile.talk .bars{display:flex}
+.bars i{width:3px;background:var(--talk);border-radius:1px;animation:eq .5s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-delay:.15s}.bars i:nth-child(3){animation-delay:.3s}
+@keyframes eq{from{height:3px}to{height:12px}}
+.muted-ic{color:var(--danger);font-size:12px}
+.bar{display:flex;align-items:center;gap:8px;padding:10px max(2vw,16px) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
+.self{width:120px;aspect-ratio:16/9;border-radius:10px;margin-right:auto}
+.self .nm{font-size:11px;left:4px;bottom:4px;padding:1px 6px}
+.tb{display:grid;justify-items:center;gap:2px;min-width:62px;padding:8px 10px;border:0;border-radius:12px;background:var(--panel2);font-size:12px}
+.tb svg{width:22px;height:22px}
+.tb.off{background:#3a1d1f;color:#ff9a9a}
+.tb.on{background:#2b1712;color:#ffb39f}
+.tb.leave{background:var(--danger);color:#fff;margin-left:auto}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(380px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:5;display:flex;flex-direction:column}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.drawer header button{background:none;border:0;font-size:22px;color:var(--mute)}
+.dbody{padding:16px;overflow:auto;display:grid;gap:14px;align-content:start}
+.prow{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px}
+.prow .avs{width:30px;height:30px;font-size:12px}
+.prow .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .n small{color:var(--mute);margin-left:4px}
+.prow.talk .n{color:var(--talk)}
+.tb{position:relative}
+.dotN{position:absolute;top:2px;right:6px;background:var(--brand);color:#fff;border-radius:99px;font-size:11px;font-weight:600;padding:0 6px;line-height:18px}
+.chatLog{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{background:var(--panel2);border-radius:12px;padding:8px 12px;max-width:88%;align-self:flex-start;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:#2b1712}
+.msg.priv{border:1px dashed var(--brand)}
+.msg small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
+.msg small b{color:var(--brand);font-weight:600}
+.chatForm{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);display:grid;gap:8px}
+.about{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:2px}
+.ownerBtn{background:none;border:0;padding:0;color:var(--ink);font-weight:600;text-decoration:underline dotted;text-underline-offset:3px}
+.tile.screen{background:#000}
+.tile.screen video{object-fit:contain}
+.sec{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.urow{display:flex;align-items:center;gap:10px;padding:4px 0}
+.urow .avs{width:30px;height:30px;font-size:12px}
+.ostats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:var(--panel2);border-radius:12px;padding:12px;display:grid;gap:2px}
+.stat b{font-size:26px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.otabs{border-bottom:1px solid var(--line);padding-bottom:10px}
+#mOwner .card{width:min(640px,100%)}
+.tog{display:flex!important;align-items:center;gap:10px;color:var(--ink)!important;font-size:15px!important;padding:4px 0}
+.tog input{width:22px;height:22px;accent-color:var(--brand);flex:none}
+textarea,input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%;color:var(--ink);font-family:inherit}
+.vf{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2f7cf6;color:#fff;font-size:10px;font-weight:700;vertical-align:1px;margin-left:2px}
+.annc{display:flex;gap:10px;align-items:center;background:#3b2a0c;color:#ffcf6b;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.annc b{flex:none}
+.stage .annc{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;max-width:min(640px,calc(100% - 24px));box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.fxcard{width:min(620px,100%)!important;display:flex!important;flex-direction:column}
+.fxcard>*{flex:none}
+.fxprev{position:relative;aspect-ratio:16/9;height:min(32vh,320px);max-width:100%;margin:0 auto;background:#000;border-radius:12px;overflow:hidden}
+.fxprev video{width:100%;height:100%;object-fit:cover;display:block}
+.fxprev video.mirror{transform:scaleX(-1)}
+#fxStatus{margin:0}
+#fxStatus.err{color:#ff8b8b}
+.fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.fxt{position:relative;display:grid;gap:4px;padding:0;border:0;background:none;color:var(--ink);font-size:12px;text-align:center;cursor:pointer}
+.fxt img,.fxt .fxi{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:22px;color:var(--mute);background:var(--panel2)}
+.fxt.sel img,.fxt.sel .fxi{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.fxi.blurred{background:radial-gradient(circle at 50% 60%,#8a93a6 0 22%,transparent 23%),linear-gradient(135deg,#4a5568,#2d3748);filter:blur(1.5px)}
+.fxi.blurred2{background:radial-gradient(circle at 50% 60%,#8a93a6 0 22%,transparent 23%),linear-gradient(135deg,#4a5568,#2d3748);filter:blur(4px)}
+.fxdel{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;display:grid;place-items:center;font-size:15px;line-height:1}
+.fxup{cursor:pointer}
+.fxrow{display:grid;gap:6px;font-size:14px;color:var(--ink)}
+.fxrow input[type=color]{width:64px;height:36px;border:0;background:none;padding:0}
+.fxchips button{font-size:14px;padding:7px 12px}
+.camrow{display:flex;gap:8px;align-items:end}
+.camrow label{flex:1}
+.pollopt{position:relative;display:flex;justify-content:space-between;gap:8px;width:100%;margin:4px 0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);overflow:hidden;text-align:left;font-size:14px}
+.pollopt span{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--brand) 28%,transparent);z-index:0}
+.pollopt em,.pollopt i{position:relative;z-index:1;font-style:normal}.pollopt i{color:var(--mute);font-size:12px;white-space:nowrap}
+.pollopt.sel{border-color:var(--brand)}
+#pollForm{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.chatTools{display:flex;gap:6px;flex-wrap:wrap}
+.prow{flex-wrap:wrap}
+.pact{display:flex;flex-wrap:wrap;gap:6px;width:100%;padding-left:38px}
+.pact:empty{display:none}
+.wsec{border:1px dashed var(--brand);border-radius:12px;padding:10px;display:grid;gap:6px}
+#hostTools{flex-wrap:wrap}
+#waitBox{position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;background:var(--bg);padding:24px}
+#waitBox h2{font-size:24px}
+.react{position:absolute;bottom:18%;left:50%;font-size:clamp(28px,22cqmin,64px);animation:rise 2.4s ease-out forwards;pointer-events:none;z-index:3}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0) scale(.6)}15%{opacity:1;transform:translate(-50%,-10%) scale(1)}100%{opacity:0;transform:translate(-50%,-170%)}}
+@media(prefers-reduced-motion:reduce){.react{animation:none;opacity:1}}
+#reactPop{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;gap:4px;flex-wrap:wrap;width:max-content;max-width:90vw;z-index:8;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#reactPop button{border:0;background:var(--panel2);border-radius:10px;font-size:22px;padding:6px 9px}
+#reactPop button.hand{font-size:14px;font-weight:600;padding:6px 12px}
+.bar{position:relative}
+.hand-ic{font-size:13px}
+.msg .mact{display:flex;gap:10px;margin-top:4px}
+.msg .mact button{background:none;border:0;padding:0;color:var(--mute);font-size:12px;text-decoration:underline}
+.msg.gone{opacity:.6;font-style:italic}
+.msg em.ed{font-style:normal;color:var(--mute);font-size:11px;margin-left:6px}
+.rgroup{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:12px}
+.rgroup h3{margin:0 0 4px;font-size:15px}
+.logrow{display:flex;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
+.logrow time{color:var(--mute);white-space:nowrap;flex:none}
+.rep{background:var(--panel2);border-radius:12px;padding:12px;display:grid;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;color:var(--ink)}
+.chips button.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.vswitch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel2);padding:4px;border-radius:12px}
+.vswitch button{border:0;background:none;padding:10px 8px;border-radius:9px;font-weight:600;color:var(--mute)}
+.vswitch button.sel{background:var(--brand);color:#fff}
+.vstat{font-size:13px;display:flex;align-items:center;gap:8px}
+.vstat i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.vstat.ok i{background:var(--talk)}.vstat.bad i{background:var(--danger)}
+.badge.gold{background:#3b2a0c;color:#ffcf6b}
+.pill.warn{background:#3a1d1f;color:#ff9a9a}
+@media(max-width:800px){.authGrid,.homeGrid,.lobbyGrid{grid-template-columns:minmax(0,1fr)}.hero{display:none}}
+@media(max-width:600px){.self{width:80px}.tb{min-width:48px;padding:6px}.tb span{display:none}.f0,.f1{top:12px}.f2,.f3{bottom:12px}.f0,.f2{left:12px}.f1,.f3{right:12px}.float{width:38vw}.top .who,.mt{display:none}}
+@media(prefers-reduced-motion:reduce){.float,.float.show,.float.leaving{transition:none}.bars i{animation:none;height:10px}}
+/* ================= wecamIvan "STAGE" LOOK =================
+   VOICE everyday app, after-dark theatre
+   IDEA a lit stage: the speaker stands in a warm spotlight, other voices float in as moons, the crowd is a honeycomb
+   PICTURE the stage itself; gallery = hexagon honeycomb
+   COLOUR espresso-black ground, cream ink, ember coral #ff5a36, mint voice glow #7af0c1
+   TYPE Syne (display) + Manrope (text)
+   LAYOUT full-bleed stage, floating title chips on top, floating round dock at the bottom */
+:root{--bg:#120e0d;--panel:#1c1614;--panel2:#2a211e;--line:#3b302c;--ink:#f7efe4;--mute:#b5a698;--brand:#ff5a36;--talk:#7af0c1;--danger:#ff4d5e;--hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+body{font-family:Manrope,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(1100px 700px at 78% -12%,#3d1a10 0,transparent 62%),radial-gradient(900px 620px at -12% 112%,#0f2c25 0,transparent 58%),var(--bg);background-attachment:fixed}
+.logo{font-family:Syne,Manrope,sans-serif;font-weight:800;letter-spacing:-.04em}
+.logo small{font-family:Manrope,sans-serif}
+h1{font-family:Syne,Manrope,sans-serif;font-weight:700;letter-spacing:-.035em;font-size:clamp(34px,4.6vw,54px)}
+h2{font-family:Syne,Manrope,sans-serif;font-weight:700;letter-spacing:-.02em}
+.btn{border-radius:999px;padding:11px 20px}
+.btn.small{border-radius:999px;padding:7px 14px}
+.btn.primary{background:var(--brand);box-shadow:0 6px 20px -6px rgba(255,90,54,.7)}
+.card{border-radius:26px;background:color-mix(in srgb,var(--panel) 86%,transparent);border-color:color-mix(in srgb,var(--line) 70%,transparent);backdrop-filter:blur(10px)}
+select,input[type=text],input[type=password],input[type=search],input[type=number],textarea{border-radius:14px}
+.tabs{border-radius:999px}.tabs button{border-radius:999px}
+.preview{border-radius:28px}
+.hero{border-radius:32px;background:radial-gradient(ellipse 70% 60% at 50% 55%,#3a2018 0,#161110 75%)}
+.mtg{border-radius:18px}
+.person{border-radius:16px}
+.toast{border-radius:999px;background:var(--ink);color:var(--bg)}
+
+/* ---------- meeting: full-bleed stage ---------- */
+#meet{display:block;position:relative;background:#0d0a09}
+#meet .top{position:absolute;top:0;left:0;right:0;z-index:7;border:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(2vw,16px) 18px;background:linear-gradient(#0d0a09 0,rgba(13,10,9,.75) 55%,transparent)}
+#meet .top .pill{background:rgba(42,33,30,.8);backdrop-filter:blur(8px)}
+#meet .top .who{font-size:14px}
+.stage{position:absolute;inset:0;background:radial-gradient(ellipse 58% 52% at 50% 46%,#3a2219 0,#1a1210 55%,#0d0a09 100%)}
+.stage::before{content:"";position:absolute;left:50%;top:-10%;width:70%;height:120%;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0,transparent 160deg,rgba(255,214,170,.07) 175deg,rgba(255,214,170,.07) 185deg,transparent 200deg);pointer-events:none}
+.main{inset:calc(70px + env(safe-area-inset-top,0px)) max(3vw,16px) calc(110px + env(safe-area-inset-bottom,0px))}
+.main .tile{border-radius:40px;box-shadow:0 40px 90px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
+.tile{background:radial-gradient(circle at 50% 38%,hsl(var(--h) 35% 26%),hsl(var(--h) 30% 12%))}
+.av{box-shadow:0 0 0 6px hsl(var(--h) 55% 52% / .18),0 0 0 14px hsl(var(--h) 55% 52% / .08)}
+.nm{border-radius:999px;background:rgba(13,10,9,.62);backdrop-filter:blur(6px);padding:3px 11px;left:14px;bottom:14px}
+.nm em{color:var(--brand)}
+.tile.talk::after{border:0;box-shadow:inset 0 0 0 3px var(--talk),0 0 46px 6px rgba(122,240,193,.32);animation:voice 1.6s ease-in-out infinite}
+@keyframes voice{50%{box-shadow:inset 0 0 0 3px var(--talk),0 0 70px 14px rgba(122,240,193,.14)}}
+/* overlapping voices float in as round moons */
+.float{width:clamp(108px,13vw,184px);aspect-ratio:1}
+.float .tile{border-radius:50%;box-shadow:0 20px 50px -10px rgba(0,0,0,.7)}
+.float .nm{left:50%;transform:translateX(-50%);bottom:9%;max-width:84%;padding:2px 9px;font-size:12px}
+.float.show{animation:bob 5.5s ease-in-out infinite}
+.f1.show{animation-delay:-1.4s}.f2.show{animation-delay:-2.8s}.f3.show{animation-delay:-4.1s}
+@keyframes bob{50%{translate:0 -8px}}
+.f0,.f1{top:calc(84px + env(safe-area-inset-top,0px))}
+.f2,.f3{bottom:calc(126px + env(safe-area-inset-bottom,0px))}
+.f0,.f2{left:max(4vw,20px)}.f1,.f3{right:max(4vw,20px)}
+/* honeycomb gallery */
+.gallery{display:block;inset:calc(66px + env(safe-area-inset-top,0px)) 0 calc(100px + env(safe-area-inset-bottom,0px));padding:0}
+.gallery .tile{position:absolute;border-radius:0;clip-path:var(--hex)}
+.gallery .tile.talk::after{box-shadow:none;animation:none;background:var(--talk);clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% 5%,5% 27.5%,5% 72.5%,50% 95%,95% 72.5%,95% 27.5%,50% 5%)}
+.gallery .tile .nm{left:50%;transform:translateX(-50%);bottom:15%;max-width:70%;font-size:11.5px;padding:2px 8px}
+.gallery .av{width:30cqmin;box-shadow:none}
+.gsize{position:absolute;left:0;width:1px;pointer-events:none}
+/* the dock */
+.bar{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:7;border:0;padding:8px;gap:6px;flex-wrap:nowrap;justify-content:flex-start;width:max-content;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none;background:rgba(28,22,20,.86);backdrop-filter:blur(16px);border-radius:999px;box-shadow:0 20px 50px -12px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+.bar::-webkit-scrollbar{display:none}
+.self{width:52px;height:52px;flex:none;aspect-ratio:auto;border-radius:50%;margin-right:4px}
+.self .nm{display:none}
+.tb{position:relative;flex:none;width:52px;height:52px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--ink);transition:background .15s,transform .15s}
+.tb:hover{background:#3a2e2a;transform:translateY(-2px)}
+.tb svg{width:22px;height:22px}
+.tb span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tb.off{background:#4b1d22;color:#ff9aa4}
+.tb.on{background:#4a2417;color:#ffb39f}
+.tb.leave{background:var(--danger);color:#fff;margin-left:8px;width:64px;border-radius:999px}
+.dotN{top:0;right:0}
+.tipbox{position:fixed;z-index:30;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap}
+#reactPop{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:50%;border-radius:999px;padding:8px 10px;z-index:9}
+#reactPop button{border-radius:999px}
+/* panels float beside the stage */
+.drawer{top:calc(70px + env(safe-area-inset-top,0px));bottom:calc(100px + env(safe-area-inset-bottom,0px));right:12px;width:min(380px,calc(100% - 24px));border:1px solid var(--line);border-radius:28px;background:rgba(28,22,20,.94);backdrop-filter:blur(16px);overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.8)}
+.stage .annc{top:calc(70px + env(safe-area-inset-top,0px));border-radius:999px}
+#waitBox{background:radial-gradient(ellipse 60% 50% at 50% 45%,#3a2219,#0d0a09 80%)}
+.msg{border-radius:18px}.msg.mine{background:#3a1d14}
+.modal{backdrop-filter:blur(6px)}
+@media(max-width:600px){
+  .tb{width:44px;height:44px}.tb svg{width:20px;height:20px}.self{width:44px;height:44px}.tb.leave{width:52px}
+  .bar{gap:4px;padding:6px}
+  .main{inset:calc(60px + env(safe-area-inset-top,0px)) 10px calc(90px + env(safe-area-inset-bottom,0px))}
+  .main .tile{border-radius:28px}
+  .float{width:30vw}
+  .f0,.f1{top:calc(74px + env(safe-area-inset-top,0px))}.f2,.f3{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  .drawer{right:0;width:100%;border-radius:24px 24px 0 0;top:auto;height:70%;bottom:0;z-index:8}
+}
+.tile video{border-radius:inherit}
+.main .nm{left:50%;transform:translateX(-50%)}
+@media(max-width:600px){
+  #copyLink2,#clock{display:none}
+  #meet .top{gap:8px}
+  .bar{flex-wrap:wrap;justify-content:center;width:calc(100% - 20px);border-radius:30px;overflow:visible}
+  .main{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .gallery{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+  .f2,.f3{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+  #reactPop{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){.float.show,.tile.talk::after{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="boot" style="position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:var(--bg)"><div style="text-align:center"><div class="logo" style="font-size:34px">we<b>Cam</b><small>Ivan</small></div><p class="note" style="margin-top:10px">Loading…</p></div></div>
+<!-- ========== SIGN IN ========== -->
+<section id="auth" class="screen" hidden>
+  <div class="wrap">
+    <div class="head"><div class="logo">we<b>Cam</b><small>Ivan</small></div></div>
+    <div class="authGrid">
+      <div class="hero"><svg id="heroArt" viewBox="0 0 400 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice"></svg></div>
+      <div class="card" id="authCard">
+        <div>
+          <h1>Meet face to face</h1>
+          <p class="note">Video meetings for up to 200 people.</p>
+        </div>
+        <div id="lastBox" hidden><button class="btn primary" id="contLast" style="width:100%"></button></div>
+        <div class="tabs"><button data-tab="login" class="sel">Log in</button><button data-tab="signup">Create account</button><button data-tab="guest">Guest</button></div>
+        <form id="fLogin" class="card" style="padding:0;border:0">
+          <label>Username<input type="text" id="liUser" autocomplete="username" autocapitalize="off"></label>
+          <label>Password<input type="password" id="liPass" autocomplete="current-password"></label>
+          <button class="btn primary">Log in</button>
+        </form>
+        <form id="fSignup" class="card" style="padding:0;border:0" hidden>
+          <label>Display name<input type="text" id="suName" maxlength="30"></label>
+          <label>Username<input type="text" id="suUser" maxlength="20" autocapitalize="off" placeholder="letters, numbers, _"></label>
+          <label>Password<input type="password" id="suPass" autocomplete="new-password"></label>
+          <button class="btn primary">Create account</button>
+          <p class="note">With an account you can follow people and be invited to their meetings.</p>
+        </form>
+        <form id="fGuest" class="card" style="padding:0;border:0" hidden>
+          <label>Your name (everyone in the meeting sees this)<input type="text" id="gName" maxlength="30"></label>
+          <button class="btn primary">Continue as guest</button>
+          <p class="note">Guests can join and host meetings by link, but can't follow anyone.</p>
+        </form>
+        <p class="err" id="authErr" hidden></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== HOME ========== -->
+<section id="home" class="screen" hidden>
+  <div class="wrap">
+    <div class="head">
+      <div class="logo">we<b>Cam</b><small>Ivan</small></div>
+      <div class="row"><span id="meLabel" class="note"></span><button class="btn small" id="homeSet">Settings</button><button class="btn small" id="logout">Log out</button></div>
+    </div>
+    <div class="annc" hidden><b>Announcement</b><span></span></div>
+    <h1 id="hello">Hi</h1>
+    <p class="sub">Start a meeting, share the link, or tap someone you follow to see if they've invited you.</p>
+    <div class="homeGrid">
+      <div style="display:grid;gap:20px">
+        <div class="card">
+          <h2>Meetings</h2>
+          <div class="row"><button class="btn primary" id="newMtg">New meeting</button></div>
+          <div class="linkbox"><input type="text" id="joinLink" placeholder="Paste a meeting link"><button class="btn" id="joinLinkBtn">Join</button></div>
+          <div class="list" id="myMtgs"></div>
+        </div>
+      </div>
+      <div class="card" id="peopleCard">
+        <h2>People</h2>
+        <div class="seg" id="peopleSeg"><button data-s="following" class="sel">Following</button><button data-s="followers">Followers</button><button data-s="find">Find people</button></div>
+        <input type="search" id="findQ" placeholder="Search by name or username" hidden>
+        <div class="list" id="peopleList"></div>
+      </div>
+      <div class="card" id="guestCard" hidden>
+        <h2>People</h2>
+        <p class="note">You're a guest. Create an account to follow people and get invited straight into their meetings.</p>
+        <button class="btn" id="toSignup">Create an account</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== DEVICE CHECK ========== -->
+<section id="lobby" class="screen" hidden>
+  <div class="wrap">
+    <div class="head"><div class="logo">we<b>Cam</b><small>Ivan</small></div><button class="btn small" id="lobbyBack">Back</button></div>
+    <h1 id="lobbyTitle">Get ready to join</h1>
+    <p class="sub" id="lobbySub"></p>
+    <div class="lobbyGrid">
+      <div class="preview">
+        <video id="pv" autoplay playsinline muted></video>
+        <div class="gate" id="gate">
+          <div>
+            <div class="logo" style="font-size:28px">we<b>Cam</b><small>Ivan</small></div>
+            <p id="gateMsg">wecamIvan needs your permission to use your cameras and microphones.</p>
+            <button class="btn primary" id="allow">Allow camera &amp; microphone</button>
+            <p class="err" id="gateErr" hidden></p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="camrow"><label>Camera<select class="camSel" disabled><option>Allow access first</option></select></label><button class="btn small camRefresh" type="button">Refresh</button></div>
+        <p class="note">Using OBS, XSplit or another virtual camera? Start its virtual camera first, then tap Refresh. It appears in this list.</p>
+        <label>Microphone<select class="micSel" disabled><option>Allow access first</option></select></label>
+        <label>Mic level<div class="meter"><i class="lvl"></i></div></label>
+        <div class="row"><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="startMuted"> Join muted</label><label style="display:flex;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="startNoCam"> Join with camera off</label></div>
+        <label id="passBox" hidden>Meeting passcode<input type="text" id="passIn" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+        <button class="btn" id="lobbyFx" disabled>Background & effects</button>
+        <p class="err" id="joinErr" hidden></p>
+        <button class="btn primary" id="join" disabled>Join meeting</button>
+        <button class="btn" id="joinNoDev">Join without camera or mic</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MEETING ========== -->
+<div id="lkAudio" hidden></div>
+<section id="meet" class="screen" hidden>
+  <div id="reactPop" hidden></div>
+  <div class="top">
+    <div class="logo">we<b>Cam</b><small>Ivan</small></div>
+    <span class="mt" id="mTitle"></span>
+    <div class="who" id="who"></div>
+    <button class="pill" id="copyLink2">Copy link</button>
+    <span class="pill" id="limit" hidden></span>
+    <span class="pill" id="clock">00:00</span>
+    <span class="pill" id="count"></span>
+  </div>
+  <div class="stage" id="stage">
+    <div id="waitBox" hidden><div><div class="logo" style="font-size:28px">we<b>Cam</b><small>Ivan</small></div><h2>Waiting to be let in</h2><p class="note" id="waitMsg">The host will let you in shortly. Stay on this screen.</p></div></div>
+    <div class="annc" hidden><b>Announcement</b><span></span></div>
+    <div id="speakerView">
+      <div class="main" id="mainSlot"></div>
+      <div class="float f0"></div><div class="float f1"></div><div class="float f2"></div><div class="float f3"></div>
+    </div>
+    <div class="gallery" id="gallery" hidden></div>
+    <aside class="drawer" id="people" hidden>
+      <header>People in this meeting <button data-close="people" aria-label="Close">×</button></header>
+      <div class="dbody">
+        <input type="search" id="search" placeholder="Search people">
+        <div id="hostTools" class="row" hidden></div>
+        <div id="waitSec"></div>
+        <div id="plist"></div>
+      </div>
+    </aside>
+    <aside class="drawer" id="chat" hidden>
+      <header>Chat <button data-close="chat" aria-label="Close">×</button></header>
+      <div class="chatLog" id="chatLog"><p class="empty" id="chatEmpty">No messages yet. Pick “Everyone” or one person, then type.</p></div>
+      <form class="chatForm" id="chatForm">
+        <label>Send to<select id="chatTo"></select></label>
+        <div class="linkbox"><input type="text" id="chatText" maxlength="500" placeholder="Type a message" autocomplete="off"><button class="btn primary">Send</button></div>
+        <div class="chatTools"><label class="btn small" id="fileBtn" style="cursor:pointer">📎 Send a file<input type="file" id="chatFile" hidden></label><button type="button" class="btn small" id="pollBtn">📊 Start a poll</button></div>
+        <div id="pollForm" hidden><input type="text" id="pollQ" maxlength="140" placeholder="Question"><input class="popt" type="text" maxlength="60" placeholder="Answer 1"><input class="popt" type="text" maxlength="60" placeholder="Answer 2"><input class="popt" type="text" maxlength="60" placeholder="Answer 3 (optional)"><input class="popt" type="text" maxlength="60" placeholder="Answer 4 (optional)"><div class="row"><button type="button" class="btn small primary" id="pollSend">Post poll</button><button type="button" class="btn small" id="pollCancel">Cancel</button></div></div>
+        <p class="note" id="chatHint">Everyone in the meeting will see this.</p>
+      </form>
+    </aside>
+    <aside class="drawer" id="settings" hidden>
+      <header>Settings <button data-close="settings" aria-label="Close">×</button></header>
+      <div class="dbody">
+        <div class="camrow"><label>Camera<select class="camSel"></select></label><button class="btn small camRefresh" type="button">Refresh</button></div>
+        <p class="note">Virtual cameras (OBS, XSplit, NDI and others) show up here once they're started.</p>
+        <button class="btn" id="setFx" type="button">Background & effects</button>
+        <label>Microphone<select class="micSel"></select></label>
+        <label>Mic level<div class="meter"><i class="lvl"></i></div></label>
+        <label class="tog" id="aoBox"><input type="checkbox" id="audioOnly"><span>Audio-only: hide other people's video to save data</span></label>
+        <label>Speaking sensitivity<input type="range" id="sens" min="1" max="10" value="6"></label>
+        <label>Meeting link<div class="linkbox"><input type="text" id="linkOut" readonly><button class="btn" id="copyLink">Copy</button></div></label>
+        <label>Preview with demo people (only you see them): <b id="demoOut" style="color:var(--ink)">0</b><input type="range" id="demoN" min="0" max="199" step="1" value="0"></label>
+        <button class="btn" id="burst">Make 4 demo people talk at once</button>
+        <p class="note">New cameras and mics show up here automatically when plugged in.</p>
+        <div class="about" data-about></div>
+      </div>
+    </aside>
+  </div>
+  <div class="bar">
+    <div class="tile self" id="selfTile"></div>
+    <button class="tb" id="bMic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 4l16 16" hidden/></svg><span>Mute</span></button>
+    <button class="tb" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/><path class="slash" d="M3 3l18 18" hidden/></svg><span>Stop video</span></button>
+    <button class="tb" id="bShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 13V8M9 10.5l3-3 3 3"/></svg><span>Share screen</span></button>
+    <button class="tb" id="bReact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg><span>React</span></button>
+    <button class="tb" id="bFx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/><path d="M3 5l1.5 1.5M21 5l-1.5 1.5M3 13h2M19 13h2"/></svg><span>Effects</span></button>
+    <button class="tb" id="bView"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span>Gallery</span></button>
+    <button class="tb" id="bPeople"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 2 5 5"/></svg><span>People</span><b class="dotN" id="peopleN" hidden></b></button>
+    <button class="tb" id="bChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Chat</span><b class="dotN" id="chatN" hidden></b></button>
+    <button class="tb" id="bFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path class="fsIn" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fsOut" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" hidden/></svg><span>Full screen</span></button>
+    <button class="tb" id="bSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></button>
+    <button class="tb leave" id="bLeave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 17l5-5-5-5M21 12H9M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/></svg><span>Leave</span></button>
+  </div>
+</section>
+
+<!-- ========== MODALS ========== -->
+<div class="modal" id="mProfile" hidden><div class="card" id="profileBody"></div></div>
+<div class="modal" id="mCreate" hidden><div class="card" id="createBody"></div></div>
+<div class="modal" id="mHomeSet" hidden><div class="card"><h2>Settings</h2><div id="homeSetAcct" class="note"></div><div class="about" data-about></div><button class="btn" id="homeSetClose">Close</button></div></div>
+<div class="modal" id="mOwner" hidden><div class="card" id="ownerBody"></div></div>
+<div class="modal" id="mFx" hidden><div class="card fxcard"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Background & effects</h2><button class="btn small" id="fxDone2" aria-label="Close">Done</button></div>
+  <div class="fxprev"><video id="fxPrev" autoplay playsinline muted></video></div><p class="note" id="fxStatus"></p>
+  <div id="fxBody"></div>
+  <div class="row" style="justify-content:space-between"><button class="btn small" id="fxReset">Reset all effects</button><button class="btn primary" id="fxDone">Done</button></div></div></div>
+<div class="modal" id="mReport" hidden><div class="card"><h2 id="repT">Report someone</h2><p class="note">Your report goes to the owner of wecamIvan. The person isn't told who reported them.</p>
+  <div class="chips" id="repReasons"></div><label>What happened? (optional)<textarea id="repText" rows="3" maxlength="500"></textarea></label>
+  <div class="row"><button class="btn primary" id="repSend">Send report</button><button class="btn" id="repCancel">Cancel</button></div></div></div>
+<div class="modal" id="mNotice" hidden><div class="card"><h2 id="noticeT"></h2><p class="note" id="noticeB"></p><button class="btn primary" id="noticeOk">Back to home</button></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=(n=10)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>"abcdefghijkmnpqrstuvwxyz23456789"[b%32]).join("");
+const initials=n=>String(n).trim().split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase()||"?";
+const hueOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+function show(id){const bt=$("#boot");if(bt)bt.remove();["auth","home","lobby","meet"].forEach(s=>$("#"+s).hidden=s!==id)}
+
+/* ================= STORAGE (shared by every tab in this browser) ================= */
+const DBK="wecam.db.v2";
+const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,audioOnly:true};
+function norm(d){if(!d)return d;d.users=d.users||{};d.follows=d.follows||[];d.meetings=d.meetings||{};d.me=d.me||{};d.owner=d.owner||{hash:null,linked:[]};d.video={mode:"cloud",cloudUrl:"",selfUrl:"",agoraAppId:"",...(d.video||{})};d.rules={...DEFAULT_RULES,...(d.rules||{})};d.reports=d.reports||[];d.log=d.log||[];d.owner.linked=d.owner.linked||[];d.appBans=d.appBans||{};return d}
+function loadDB(){return D}
+function seedDB(){
+  const demo=[["Ava Nguyen","ava"],["Liam Patel","liam"],["Sofia Garcia","sofia"],["Omar Haddad","omar"],["Grace Okafor","grace"],["Hiro Sato","hiro"],["Elena Rossi","elena"],["Malik Tremblay","malik"]];
+  const users={};demo.forEach(([name,u])=>{users["u_"+u]={id:"u_"+u,name,username:u,demo:true}});
+  return norm({users,follows:[],meetings:{}});
+}
+let D=norm({users:{},follows:[],meetings:{}});
+function save(){}
+function mutate(){console.warn("mutate is not used in the live version")}
+
+addEventListener("storage",e=>{if(false){D=loadDB()||D;checkBan();if(!ME)return;applyRules();if(!$("#mHomeSet").hidden||inMeet)renderAbout();if(!$("#home").hidden)renderHome();if(!$("#mProfile").hidden&&profileId)openProfile(profileId)}});
+
+async function hash(s){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("wecam:"+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+  catch(e){let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return "x"+h}
+}
+const GUEST_LIMIT=60*60*1000;
+const isOver=m=>!m||m.ended||(m.expires&&Date.now()>=m.expires);
+const fmtLeft=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const following=id=>D.follows.filter(f=>f[0]===id).map(f=>f[1]);
+const followers=id=>D.follows.filter(f=>f[1]===id).map(f=>f[0]);
+const isFollowing=(a,b)=>D.follows.some(f=>f[0]===a&&f[1]===b);
+function toggleFollow(target){return act("follow",{target})}
+
+/* ================= LIVE CONNECTION: Supabase (accounts + data) and LiveKit (video + chat) ================= */
+const CONFIG={SUPABASE_URL:"https://gkmvkwjgirrkphqojafi.supabase.co",SUPABASE_KEY:"sb_publishable__oKEU0nLKT30gHwKrGxITA_vGrKwMFf",LIVEKIT_URL:"wss://wecamivan-7cwv7im7.livekit.cloud"};
+const LK=window.LivekitClient||null;
+const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+const emailFor=un=>un.toLowerCase()+"@users.wecamivan.app";
+let room=null,camPub=null,micPub=null,screenPub=null,leaving=false,waitPoll=null,lastStateAt=0;
+async function api(action,args){
+  if(!sb)throw new Error("wecamIvan couldn't load its tools. Check your internet connection and reload.");
+  const {data}=await sb.auth.getSession();const tok=data&&data.session?data.session.access_token:CONFIG.SUPABASE_KEY;
+  let r;try{r=await fetch(CONFIG.SUPABASE_URL+"/functions/v1/api",{method:"POST",headers:{"Content-Type":"application/json",apikey:CONFIG.SUPABASE_KEY,Authorization:"Bearer "+tok},body:JSON.stringify({action,args:args||{}})})}
+  catch(e){throw new Error("Couldn't reach the wecamIvan server. Check your internet connection.")}
+  let j;try{j=await r.json()}catch(e){throw new Error(r.status===404?"The wecamIvan server function isn't set up yet (Supabase Edge Function named api).":"The wecamIvan server didn't answer properly ("+r.status+").")}
+  if(!j.ok)throw new Error(j.error||j.msg||j.message||"Something went wrong.");
+  if(j.state){D=norm(j.state);lastStateAt=Date.now();onState()}
+  return j.res;
+}
+function act(action,args){return api(action,args).catch(e=>{toast(e.message);throw e})}
+let refreshing=false;
+function refreshState(){if(refreshing)return;refreshing=true;api("get").catch(()=>{}).finally(()=>refreshing=false)}
+function onState(){
+  if(!ME)return;
+  if(ME.kind==="acct"&&D.me&&!D.me.id){if(inMeet)leave(true);ME=null;$$(".modal").forEach(m=>m.hidden=true);notice("Signed out","Your account was removed or your sign-in expired.",()=>showAuth());return}
+  checkBan();if(!ME)return;
+  applyRules();if(!$("#home").hidden)renderHome();if(!$("#mProfile").hidden&&profileId)openProfile(profileId);if(!$("#mHomeSet").hidden||inMeet)renderAbout();
+}
+if(sb){try{sb.channel("wecam-changes").on("postgres_changes",{event:"*",schema:"public",table:"app_version"},()=>refreshState()).subscribe()}catch(e){}}
+setInterval(()=>{if(ME&&Date.now()-lastStateAt>20000)refreshState()},5000);
+
+/* LiveKit room */
+const pmeta=p=>{try{return JSON.parse(p.metadata||"{}")}catch(e){return {}}};
+function lkAdd(p){
+  if(!p||p.identity===TAB)return;const md=pmeta(p),S=LK.Track.Source;
+  const cam=p.getTrackPublication(S.Camera),mic=p.getTrackPublication(S.Microphone),scr=p.getTrackPublication(S.ScreenShare);
+  addPeer(p.identity,{who:md.who||p.identity.split("~")[0],name:p.name||"Someone",guest:!!md.guest,owner:!!md.owner,mic:!!mic&&!mic.isMuted,cam:!!cam&&!cam.isMuted,sharing:!!scr});
+  const pp=parts.get(p.identity);pp.lkCam=cam&&cam.videoTrack||null;pp.lkScreen=scr&&scr.videoTrack||null;
+}
+function lkDetachStale(){for(const p of parts.values())[p.lkCam,p.lkScreen].forEach(t=>{if(t&&t.attachedElements)t.attachedElements.filter(e=>!e.isConnected).forEach(e=>{try{t.detach(e)}catch(_){}})})}
+function wireRoom(r){
+  const E=LK.RoomEvent,S=LK.Track.Source;
+  r.on(E.ParticipantConnected,p=>{lkAdd(p);if(!waiting){toast(clean(p.name||"Someone")+" joined");chime(true);send({t:"state",to:p.identity,info:myInfo()})}refreshTiles()});
+  r.on(E.ParticipantDisconnected,p=>{const n=parts.get(p.identity)?.name;$$("#lkAudio [data-id]").filter(a=>a.dataset.id===p.identity).forEach(a=>a.remove());dropPeer(p.identity);if(n){toast(clean(n)+" left");chime(false)}});
+  r.on(E.TrackSubscribed,(track,pub,p)=>{lkAdd(p);if(track.kind==="audio"){const el=track.attach();el.dataset.id=p.identity;$("#lkAudio").appendChild(el)}refreshTiles()});
+  r.on(E.TrackUnsubscribed,(track,pub,p)=>{if(track.kind==="audio")track.detach().forEach(e=>e.remove());lkAdd(p);refreshTiles()});
+  r.on(E.TrackPublished,(pub,p)=>{lkAdd(p);refreshTiles()});
+  r.on(E.TrackUnpublished,(pub,p)=>{lkAdd(p);refreshTiles()});
+  const muted=(on)=>(pub,p)=>{
+    if(p===r.localParticipant){
+      if(pub.source===S.Microphone&&on&&micOn){micOn=false;stream?.getAudioTracks().forEach(t=>t.enabled=false);hostMuted=!D.rules.selfUnmute&&!hostLike();syncButtons();broadcastState();toast("The host muted you."+(hostMuted?" Raise your hand to ask to talk.":" You can unmute yourself."))}
+      if(pub.source===S.Camera&&on&&camOn){camOn=false;stream?.getVideoTracks().forEach(t=>t.enabled=false);syncButtons();broadcastState();toast("The host stopped your video")}
+      return}
+    lkAdd(p);refreshTiles()};
+  r.on(E.TrackMuted,muted(true));r.on(E.TrackUnmuted,muted(false));
+  r.on(E.ActiveSpeakersChanged,sp=>{const now=performance.now(),ids=new Set(sp.map(p=>p.identity));
+    for(const k of [...speaking.keys()])if(!k.startsWith("demo_")&&!ids.has(k))speaking.delete(k);
+    ids.forEach(id=>{if(!speaking.has(id))speaking.set(id,{start:now,end:Infinity})});render()});
+  r.on(E.DataReceived,(payload,p,kind,topic)=>{if(!p||(topic&&topic!=="wecam"))return;let m;try{m=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}
+    const md=pmeta(p);m.from=p.identity;m.who=md.who||p.identity.split("~")[0];m.o=!!md.owner;m.to=m.to?TAB:undefined;
+    if(m.info){m.info={...m.info,who:m.who,owner:m.o,guest:!!md.guest,name:p.name||m.info.name}}
+    onMsg(m)});
+  r.on(E.ParticipantPermissionsChanged,(prev,p)=>{if(p!==r.localParticipant)return;const pm=p.permissions||{};
+    if(waiting&&pm.canSubscribe){stopWaiting();goLive();toast("You're in the meeting")}
+    else if(!waiting){lkSwap("audio");lkSwap("video")}});
+  r.on(E.LocalTrackUnpublished,pub=>{if(pub===camPub)camPub=null;if(pub===micPub)micPub=null;if(pub===screenPub)screenPub=null});
+  r.on(E.Disconnected,reason=>{if(!inMeet||leaving)return;const R=LK.DisconnectReason||{};const was=waiting;leave(false);
+    if(reason===R.PARTICIPANT_REMOVED)notice(was?"You weren't let in":"You were removed",was?"The host didn't admit you to this meeting.":"The host removed you from this meeting.");
+    else if(reason===R.ROOM_DELETED)notice("Meeting ended","This meeting was ended for everyone.");
+    else if(reason===R.DUPLICATE_IDENTITY)notice("You joined somewhere else","This meeting is open in another window.");
+    else notice("You were disconnected","The connection to the meeting was lost. Check your internet and join again.")});
+  if(r.registerByteStreamHandler)try{r.registerByteStreamHandler("wecam-file",async(reader,info)=>{
+    try{const chunks=await reader.readAll();const ri=reader.info||{};const blob=new Blob(chunks,{type:ri.mimeType||"application/octet-stream"});
+      if(!D.rules.files&&!(parts.get(info.identity)?.owner))return;
+      const data=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(blob)});
+      const name=parts.get(info.identity)?.name||"Someone",priv=(ri.attributes||{}).priv==="1";
+      addFileMsg(name,{name:String(ri.name||"file").slice(0,120),size:blob.size,data},priv,false,null,uid(8),info.identity);
+      if($("#chat").hidden){unread++;$("#chatN").textContent=unread;$("#chatN").hidden=false;toast(clean(name)+" sent a file")}}catch(e){}
+  })}catch(e){}
+}
+function lkCamTrack(){return fxVideoTrack||camTrack()}
+let swapChain=Promise.resolve();
+function lkSwap(kind){
+  if(!room||waiting||room.state!=="connected")return;
+  swapChain=swapChain.then(async()=>{
+    const lp=room.localParticipant,S=LK.Track.Source,src=kind==="video"?S.Camera:S.Microphone;
+    const want=kind==="video"?lkCamTrack():outAudio(),pub=lp.getTrackPublication(src);
+    if(pub&&pub.track&&pub.track.mediaStreamTrack===want)return;
+    if(pub&&pub.track){try{await lp.unpublishTrack(pub.track,false)}catch(e){}}
+    if(!want)return;
+    const np=await lp.publishTrack(want,{source:src,simulcast:kind==="video",name:kind==="video"?"camera":"microphone"});
+    if(kind==="video"){camPub=np;if(!camOn)await np.mute()}else{micPub=np;if(!micOn)await np.mute()}
+  }).catch(e=>console.warn("publish",e));
+  return swapChain;
+}
+async function goLive(){await lkSwap("video");await lkSwap("audio");send({t:"state",info:myInfo()})}
+function startHostPolls(){clearInterval(waitPoll);waitPoll=setInterval(()=>{if(!inMeet||!hostLike()||waiting)return;if(!(D.rules.waiting||meetingRec().waiting)){if(waitList.size){waitList.clear();updateWaitUI()}return}
+  api("lk",{op:"listWaiting",meetingId:mid}).then(r=>{const seen=new Set();(r&&r.waiting||[]).forEach(w=>{seen.add(w.identity);if(!waitList.has(w.identity)){toast(clean(w.name)+" is waiting to join");chime(true)}waitList.set(w.identity,{name:w.name,who:w.who,guest:w.guest,at:Date.now()})});
+    for(const k of [...waitList.keys()])if(!seen.has(k))waitList.delete(k);updateWaitUI()}).catch(()=>{})},3000)}
+function lk(op,args){return act("lk",{op,meetingId:mid,...(args||{})})}
+
+/* ================= IDENTITY (per tab, so two tabs can be two people) ================= */
+let TAB=uid(8);
+let ME=null;
+function setMe(m){ME=m;if(m.kind==="guest")try{localStorage.setItem("wecam.guestName",m.name)}catch(e){}}
+const pendingMid=(location.hash.match(/m=([a-z0-9]+)/)||[])[1]||null;
+const pendingPass=(location.hash.match(/p=([0-9]+)/)||[])[1]||"";
+function meetingLink(id){const m=D.meetings[id];return location.href.split("#")[0]+"#m="+id+(m&&m.passcode&&m.passcode!==true?"&p="+m.passcode:"")}
+
+function afterAuth(){if(pendingMid&&!sessionStorage.getItem("wecam.used."+pendingMid)){sessionStorage.setItem("wecam.used."+pendingMid,1);goLobby(pendingMid,pendingPass)}else goHome()}
+
+/* auth screen */
+function showAuth(tab){
+  show("auth");selTab(tab||"login");$("#authErr").hidden=true;
+  $("#lastBox").hidden=true;
+  if(pendingMid&&D.meetings[pendingMid])$("#authCard h1").textContent="Join “"+D.meetings[pendingMid].title+"”";
+  drawHero();applyRules();
+}
+function selTab(t){$$(".tabs button").forEach(b=>b.classList.toggle("sel",b.dataset.tab===t));$("#fLogin").hidden=t!=="login";$("#fSignup").hidden=t!=="signup";$("#fGuest").hidden=t!=="guest";$("#authErr").hidden=true}
+$$(".tabs button").forEach(b=>b.onclick=()=>selTab(b.dataset.tab));
+function authErr(t){$("#authErr").textContent=t;$("#authErr").hidden=false}
+$("#contLast").onclick=()=>{};
+function authBusy(on){$$("#authCard button").forEach(b=>b.disabled=on)}
+async function finishSignIn(user){
+  await api("get");
+  if(user.is_anonymous){setMe({kind:"guest",id:user.id,name:(user.user_metadata&&user.user_metadata.name)||localStorage.getItem("wecam.guestName")||"Guest"})}
+  else{if(!D.users[user.id]){try{await api("register",{})}catch(e){await sb.auth.signOut();throw e}}setMe({kind:"acct",id:user.id,name:D.users[user.id]?.name||"Me"})}
+  if(D.appBans[user.id]&&!isOwner()){await sb.auth.signOut();ME=null;throw new Error("This account has been banned from wecamIvan.")}
+  afterAuth();
+}
+$("#fLogin").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
+  const un=$("#liUser").value.trim().toLowerCase(),pw=$("#liPass").value;if(!un||!pw)return authErr("Enter your username and password.");
+  authBusy(true);try{const {data,error}=await sb.auth.signInWithPassword({email:emailFor(un),password:pw});if(error)throw new Error(/confirm/i.test(error.message)?"This account isn't confirmed. In Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email).":"Wrong username or password.");await finishSignIn(data.user)}
+  catch(err){authErr(err.message)}finally{authBusy(false)}};
+$("#fSignup").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
+  const name=$("#suName").value.trim(),un=$("#suUser").value.trim().toLowerCase(),pw=$("#suPass").value;
+  if(!name)return authErr("Enter a display name.");
+  if(!/^[a-z0-9_]{3,20}$/.test(un))return authErr("Usernames are 3–20 letters, numbers or _.");
+  if(pw.length<6)return authErr("Use a password of at least 6 characters.");
+  authBusy(true);try{await api("checkUsername",{username:un});
+    const {data,error}=await sb.auth.signUp({email:emailFor(un),password:pw,options:{data:{name,username:un}}});
+    if(error)throw new Error(/registered/i.test(error.message)?"That username is taken.":error.message);
+    if(!data.session)throw new Error("Almost there: in Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email), then log in.");
+    await api("register",{name,username:un});await finishSignIn(data.user)}
+  catch(err){authErr(err.message)}finally{authBusy(false)}};
+$("#fGuest").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
+  if(!D.rules.guests)return authErr("Guest access is turned off right now. Log in or create an account.");
+  const name=$("#gName").value.trim();if(!name)return authErr("Enter a name so people know who joined.");
+  authBusy(true);try{const {data,error}=await sb.auth.signInAnonymously({options:{data:{name}}});if(error)throw new Error(/anonymous/i.test(error.message)?"Guest sign-in is turned off in Supabase. Turn on Allow anonymous sign-ins (Authentication, Sign In / Providers).":error.message);
+    try{localStorage.setItem("wecam.guestName",name)}catch(_){}await finishSignIn(data.user)}
+  catch(err){authErr(err.message)}finally{authBusy(false)}};
+
+function drawHero(){
+  const hues=[18,200,320,140,40,260,90,350,180,30],K=2/Math.sqrt(3),w=74,h=w*K;let s=`<defs><radialGradient id="hg" cx="50%" cy="48%" r="60%"><stop offset="0" stop-color="#4a2a1e"/><stop offset="1" stop-color="#161110"/></radialGradient></defs><rect width="400" height="300" fill="url(#hg)"/>`;
+  const hex=(cx,cy,ww)=>{const hh=ww*K;return `${cx},${cy-hh/2} ${cx+ww/2},${cy-hh/4} ${cx+ww/2},${cy+hh/4} ${cx},${cy+hh/2} ${cx-ww/2},${cy+hh/4} ${cx-ww/2},${cy-hh/4}`};
+  let i=0;for(let r=0;r<4;r++)for(let c=0;c<5;c++){const cx=40+c*(w+6)+(r%2?(w+6)/2:0),cy=40+r*(h*.75+5),hu=hues[(i++)%hues.length],talk=r===1&&c===2;
+    s+=`<polygon points="${hex(cx,cy,w)}" fill="hsl(${hu} 32% 20%)" ${talk?'stroke="#7af0c1" stroke-width="3"':""} opacity="${talk?1:.9}"/><circle cx="${cx}" cy="${cy-6}" r="12" fill="hsl(${hu} 55% 52%)"/><path d="M${cx-18} ${cy+22}c3-12 10-16 18-16s15 4 18 16z" fill="hsl(${hu} 55% 52%)"/>`}
+  [[330,62,30,200],[62,236,26,320]].forEach(([x,y,rr,hu])=>{s+=`<circle cx="${x}" cy="${y}" r="${rr+6}" fill="none" stroke="#7af0c1" stroke-width="2" opacity=".8"/><circle cx="${x}" cy="${y}" r="${rr}" fill="hsl(${hu} 40% 26%)"/><circle cx="${x}" cy="${y-5}" r="${rr*.38}" fill="hsl(${hu} 55% 55%)"/>`});
+  $("#heroArt").innerHTML=s;
+}
+
+/* ================= HOME ================= */
+let peopleTab="following";
+function goHome(){if(!ME)return showAuth();D=loadDB()||D;if(D.rules.maintenance&&!isOwner())return maintenanceStop();history.replaceState(null,"",location.pathname+location.search);show("home");renderHome()}
+function renderHome(){
+  D=loadDB()||D;applyRules();const acct=ME.kind==="acct",u=D.users[ME.id];
+  $("#hello").textContent="Hi, "+ME.name.split(" ")[0];
+  $("#meLabel").textContent=(isOwner()?"OWNER · CEO · ":"")+(acct&&u?"@"+u.username:"Guest");
+  $("#peopleCard").hidden=!acct;$("#guestCard").hidden=acct;
+  const mine=Object.values(D.meetings).filter(m=>m.hostId===ME.id&&!isOver(m)).sort((a,b)=>b.created-a.created);
+  $("#myMtgs").innerHTML=mine.length?mine.map(m=>`<div class="mtg"><b>${esc(m.title)}</b><span class="note">${m.expires?"Guest meeting · ends at "+new Date(m.expires).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):m.invited.length+" invited"} · started ${new Date(m.created).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}</span><div class="row"><button class="btn small primary" data-start="${m.id}">Enter</button><button class="btn small" data-copy="${m.id}">Copy link</button><button class="btn small danger" data-end="${m.id}">End</button></div></div>`).join(""):`<p class="empty">No meetings running. Start one and send the link.</p>`;
+  if(acct)renderPeople();
+}
+$("#myMtgs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.start)goLobby(b.dataset.start);
+  if(b.dataset.copy)copy(meetingLink(b.dataset.copy));
+  if(b.dataset.end){b.disabled=true;endMeeting(b.dataset.end).then(renderHome)}};
+function endMeeting(id){return act("lk",{op:"end",meetingId:id}).catch(()=>{})}
+$$("#peopleSeg button").forEach(b=>b.onclick=()=>{peopleTab=b.dataset.s;$$("#peopleSeg button").forEach(x=>x.classList.toggle("sel",x===b));$("#findQ").hidden=peopleTab!=="find";renderPeople()});
+$("#findQ").oninput=renderPeople;
+function invitesFrom(hostId){return Object.values(D.meetings).filter(m=>m.hostId===hostId&&!isOver(m)&&m.invited.includes(ME.id))}
+function renderPeople(){
+  let ids;
+  if(peopleTab==="following")ids=following(ME.id);
+  else if(peopleTab==="followers")ids=followers(ME.id);
+  else{const q=$("#findQ").value.trim().toLowerCase();ids=Object.values(D.users).filter(u=>u.id!==ME.id&&(!q||u.name.toLowerCase().includes(q)||u.username.includes(q))).map(u=>u.id)}
+  const list=ids.map(id=>D.users[id]).filter(Boolean);
+  $("#peopleList").innerHTML=list.length?list.map(u=>`<button class="person" data-p="${u.id}"><span class="avs" style="--h:${hueOf(u.id)}">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${u.demo?" · demo":""}</small></span>${invitesFrom(u.id).length?'<span class="badge">Live</span>':""}</button>`).join("")
+    :`<p class="empty">${peopleTab==="following"?"You're not following anyone yet. Try Find people.":peopleTab==="followers"?"No followers yet. Share your username so people can find you.":"Nobody found."}</p>`;
+}
+$("#peopleList").onclick=e=>{const b=e.target.closest("[data-p]");if(b)openProfile(b.dataset.p)};
+
+let profileId=null;
+function openProfile(id){
+  D=loadDB()||D;profileId=id;const u=D.users[id];if(!u)return;
+  const f=isFollowing(ME.id,id),inv=invitesFrom(id),canFollow=ME.kind==="acct"&&id!==ME.id;
+  $("#profileBody").innerHTML=`<div class="profileTop"><span class="avs" style="--h:${hueOf(id)}">${esc(initials(u.name))}</span><div><h2 style="margin:0">${esc(u.name)}${vmark(id)}</h2><span class="note">@${esc(u.username)}</span></div></div>
+    <p class="note">${followers(id).length} followers · ${following(id).length} following${isFollowing(id,ME.id)?" · follows you":""}</p>
+    ${canFollow?`<button class="btn ${f?"":"primary"}" id="pFollow">${f?"Following ✓ (tap to unfollow)":"Follow"}</button>`:""}
+    ${inv.map(m=>`<button class="btn primary" data-join="${m.id}">Join meeting · ${esc(m.title)}</button>`).join("")}
+    <button class="btn" id="pClose">Close</button>`;
+  $("#mProfile").hidden=false;
+  const pf=$("#pFollow");if(pf)pf.onclick=()=>{pf.disabled=true;toggleFollow(id).then(()=>{openProfile(id);if(!$("#home").hidden)renderPeople();if(inMeet)renderPlist()}).catch(()=>{pf.disabled=false})};
+  $("#pClose").onclick=()=>{$("#mProfile").hidden=true;profileId=null};
+  $$("#profileBody [data-join]").forEach(b=>b.onclick=()=>{$("#mProfile").hidden=true;goLobby(b.dataset.join)});
+}
+$("#mProfile").onclick=e=>{if(e.target.id==="mProfile"){$("#mProfile").hidden=true;profileId=null}};
+
+/* create meeting */
+$("#newMtg").onclick=()=>{
+  D=loadDB()||D;if(ME.kind==="guest"&&!D.rules.guestCreate&&!isOwner())return toast("The owner has turned off meeting creation for guests. Create an account to host.");const acct=ME.kind==="acct";
+  const pool=acct?[...new Set([...following(ME.id),...followers(ME.id)])].map(id=>D.users[id]).filter(Boolean):[];
+  $("#createBody").innerHTML=`<h2>New meeting</h2>
+    <label>Meeting name<input type="text" id="cTitle" maxlength="50" value="${esc(ME.name.split(" ")[0])}'s meeting"></label>
+    ${acct?`<div><div class="row" style="justify-content:space-between"><b>Invite people you follow or who follow you</b>${pool.length?'<button class="btn small" id="cAll">Select all</button>':""}</div>
+      <p class="note">Only the people you pick will see “Join meeting” when they tap your name.</p></div>
+      <div class="checks">${pool.length?pool.map(u=>`<label><input type="checkbox" value="${u.id}"><span class="avs" style="--h:${hueOf(u.id)};width:30px;height:30px;font-size:12px">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}<small>${isFollowing(ME.id,u.id)&&isFollowing(u.id,ME.id)?"you follow each other":isFollowing(ME.id,u.id)?"you follow":"follows you"}</small></span></label>`).join(""):'<p class="empty">No one to pick yet. Follow people first, or just send the link.</p>'}</div>`
+    :`<p class="note">As a guest you invite people by sending the link. Guest meetings last ${fmtDur(D.rules.guestMin)}. Create an account for meetings with no time limit.</p>`}
+    <div class="row"><button class="btn primary" id="cGo">Create meeting</button><button class="btn" id="cCancel">Cancel</button></div>`;
+  $("#mCreate").hidden=false;
+  const ca=$("#cAll");if(ca)ca.onclick=()=>$$("#createBody .checks input").forEach(c=>c.checked=true);
+  $("#cCancel").onclick=()=>$("#mCreate").hidden=true;
+  $("#cGo").onclick=()=>{
+    const title=$("#cTitle").value.trim()||"Meeting",invited=$$("#createBody .checks input:checked").map(c=>c.value);$("#cGo").disabled=true;
+    act("createMeeting",{title,invited,hostName:ME.name}).then(r=>{const id=r.id;
+    $("#createBody").innerHTML=`<h2>“${esc(title)}” is ready</h2><p class="note">${D.meetings[id].passcode?"Passcode: <b>"+D.meetings[id].passcode+"</b> (it's built into the link). ":""}Send this link to anyone you want in the meeting.${ME.kind==="guest"&&!isOwner()?" It ends automatically "+fmtDur(D.rules.guestMin)+" from now.":""}${invited.length?" The "+invited.length+" people you picked can also join by tapping your name.":""}</p>
+      <div class="linkbox"><input type="text" readonly value="${esc(meetingLink(id))}"><button class="btn" id="cCopy">Copy</button></div>
+      <div class="row"><button class="btn primary" id="cStart">Start now</button><button class="btn" id="cLater">Later</button></div>`;
+    $("#cCopy").onclick=()=>copy(meetingLink(id));
+    $("#cStart").onclick=()=>{$("#mCreate").hidden=true;goLobby(id)};
+    $("#cLater").onclick=()=>{$("#mCreate").hidden=true;renderHome()};
+    }).catch(()=>{const g=$("#cGo");if(g)g.disabled=false});
+  };
+};
+$("#joinLinkBtn").onclick=()=>{const v=$("#joinLink").value,m=(v.match(/m=([a-z0-9]+)/)||[])[1]||v.trim(),pc=(v.match(/p=([0-9]+)/)||[])[1]||"";if(m)goLobby(m,pc)};
+$("#logout").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}ME=null;showAuth()};
+$("#toSignup").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}ME=null;showAuth("signup")};
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){const i=$("#linkOut")||document.createElement("input");i.value=t;i.select();try{document.execCommand("copy");toast("Link copied")}catch(_){toast(t)}}}
+
+/* ================= DEVICES ================= */
+let stream=null,audioCtx=null,analyser=null,buf=null,micOn=true,camOn=true;
+const hasMedia=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+let lobbyMid=null;
+function goLobby(mid,pass){
+  D=loadDB()||D;if(D.rules.maintenance&&!isOwner())return maintenanceStop();const m=D.meetings[mid];
+  if(!m)return notice("Meeting not found","That link doesn't match a meeting. Check the link with the person who sent it.");
+  if(m.ended)return notice("This meeting has ended","The host ended it.");
+  if(isOver(m))return notice("This meeting has ended","Guest meetings have a time limit set by the owner.");
+  if(m.banned.includes(ME.id)&&!isOwner())return notice("You can't rejoin","The host removed you from this meeting.");
+  if(m.locked&&m.hostId!==ME.id&&!isOwner())return notice("This meeting is locked","The host isn't letting anyone else in right now.");
+  lobbyMid=mid;const needPass=!!m.passcode&&m.hostId!==ME.id&&!isOwner()&&!(m.invited||[]).includes(ME.id);$("#passBox").hidden=!needPass;$("#passIn").value=pass||"";$("#joinErr").hidden=true;show("lobby");
+  $("#lobbyTitle").textContent=m.title;$("#lobbySub").textContent=(isOwner()&&m.hostId!==ME.id?"Owner access. ":"")+(m.hostId===ME.id?"You're the host. ":"Hosted by "+m.hostName+". ")+"Joining as "+ME.name+"."+(m.expires?" Guest meeting: ends in "+fmtLeft(m.expires-Date.now())+".":"");
+  stopStream();$("#gate").hidden=false;$("#join").disabled=true;$("#gateErr").hidden=true;
+  $("#gateMsg").textContent=hasMedia?"wecamIvan needs your permission to use your cameras and microphones.":"This browser can't reach cameras here. Open wecamIvan in Chrome, Edge, Firefox or Safari.";
+  $("#allow").disabled=!hasMedia;
+  $$(".camSel,.micSel").forEach(s=>{s.innerHTML="<option>Allow access first</option>";s.disabled=true});
+}
+$("#lobbyBack").onclick=()=>{stopStream();goHome()};
+async function askAccess(){
+  $("#gateErr").hidden=true;stopStream();
+  try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true})}
+  catch(e){
+    try{if(e.name==="NotFoundError"||e.name==="OverconstrainedError")stream=await navigator.mediaDevices.getUserMedia({audio:true}).catch(()=>navigator.mediaDevices.getUserMedia({video:true}));else throw e}
+    catch(e2){const n=e2.name||e.name;$("#gateErr").textContent=n==="NotAllowedError"?"Access was blocked. Click the camera icon in your browser's address bar, choose Allow, then try again.":n==="NotFoundError"?"No camera or microphone found. Plug one in and try again, or join without them.":"Couldn't start your devices ("+n+"). Another app may be using them.";$("#gateErr").hidden=false;return}
+  }
+  $("#gate").hidden=true;applyQuality(true);viewStream=new MediaStream(stream.getVideoTracks());attachLocal();setupAudio();applyFx();await listDevices();$("#join").disabled=false;$("#lobbyFx").disabled=false;
+}
+function stopStream(){stopAllFx();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}analyser=null;viewStream=new MediaStream()}
+async function listDevices(){
+  if(!hasMedia)return;const devs=await navigator.mediaDevices.enumerateDevices();
+  const cams=devs.filter(d=>d.kind==="videoinput"),mics=devs.filter(d=>d.kind==="audioinput");
+  const cv=stream?.getVideoTracks()[0]?.getSettings().deviceId,ca=stream?.getAudioTracks()[0]?.getSettings().deviceId;
+  const VIRT=/obs|xsplit|virtual|vcam|ndi|manycam|snap camera|camo\b|droidcam|iriun|epoccam|mmhmm|streamlabs|vmix|elgato/i;
+  const fill=(sel,list,cur,w)=>{sel.innerHTML=list.length?list.map((d,i)=>`<option value="${esc(d.deviceId)}"${d.deviceId===cur?" selected":""}>${esc((d.label||w+" "+(i+1))+(w==="Camera"&&VIRT.test(d.label)?" · virtual camera":""))}</option>`).join(""):`<option value="">No ${w.toLowerCase()} found</option>`;sel.disabled=!list.length||!stream};
+  $$(".camSel").forEach(s=>fill(s,cams,cv,"Camera"));$$(".micSel").forEach(s=>fill(s,mics,ca,"Microphone"));
+}
+if(hasMedia)navigator.mediaDevices.addEventListener("devicechange",()=>{if(stream)listDevices()});
+async function switchDevice(kind,id){
+  if(!id||!stream)return;
+  try{
+    const ns=await navigator.mediaDevices.getUserMedia({[kind]:{deviceId:{exact:id}}});
+    const nt=kind==="video"?ns.getVideoTracks()[0]:ns.getAudioTracks()[0];
+    (kind==="video"?stream.getVideoTracks():stream.getAudioTracks()).forEach(t=>{t.stop();stream.removeTrack(t)});
+    stream.addTrack(nt);nt.enabled=kind==="video"?camOn:micOn;
+    for(const pc of Object.values(pcs)){const s=pc.getSenders().find(s=>s.track&&s.track.kind===kind)||pc.getTransceivers().find(t=>t.receiver.track.kind===kind)?.sender;if(s&&!(kind==="video"&&(screenTrack||fxVideoTrack))&&!(kind==="audio"&&fxAudioTrack))s.replaceTrack(nt).catch(()=>{})}
+    if(kind==="video"){if(fxRun&&fxSrc){fxSrc.srcObject=new MediaStream([nt]);fxSrc.play().catch(()=>{})}else{viewStream=new MediaStream([nt])}}
+    if(kind==="audio"){setupAudio();if(fxAudioTrack)startAudioFx();else applyMicConstraints()}
+    attachLocal();if(inMeet)buildSelf();
+  }catch(e){toast("Couldn't switch to that "+(kind==="video"?"camera":"microphone")+". It may be in use by another app.")}
+  listDevices();
+}
+document.addEventListener("change",e=>{if(e.target.matches(".camSel"))switchDevice("video",e.target.value);if(e.target.matches(".micSel"))switchDevice("audio",e.target.value)});
+function attachLocal(){$$("video.local").forEach(v=>{v.srcObject=viewStream;v.classList.toggle("mirror",FX.mirror);v.play().catch(()=>{})});const fp=$("#fxPrev");if(fp){fp.srcObject=viewStream;fp.classList.toggle("mirror",FX.mirror)}const pv=$("#pv");pv.style.transform=FX.mirror?"":"none";pv.srcObject=viewStream;pv.play().catch(()=>{})}
+function setupAudio(){
+  const at=stream?.getAudioTracks()[0];if(!at){analyser=null;return}
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();
+    const src=audioCtx.createMediaStreamSource(new MediaStream([at]));analyser=audioCtx.createAnalyser();analyser.fftSize=512;buf=new Float32Array(512);src.connect(analyser)}catch(e){analyser=null}
+}
+$("#allow").onclick=askAccess;
+{let tip=null;const showTip=b=>{const t=b.querySelector("span")?.textContent;if(!t)return;if(!tip){tip=document.createElement("div");tip.className="tipbox";document.body.appendChild(tip)}tip.textContent=t;const r=b.getBoundingClientRect();tip.style.left=(r.left+r.width/2)+"px";tip.style.top=(r.top-8)+"px";tip.hidden=false};
+ const hideTip=()=>{if(tip)tip.hidden=true};
+ document.addEventListener("pointerover",e=>{const b=e.target.closest(".bar .tb");if(b&&e.pointerType!=="touch")showTip(b);else if(!e.target.closest(".bar"))hideTip()});
+ document.addEventListener("focusin",e=>{const b=e.target.closest(".bar .tb");if(b)showTip(b);else hideTip()});
+ document.addEventListener("pointerdown",hideTip);}
+document.addEventListener("click",async e=>{const b=e.target.closest(".camRefresh");if(!b)return;if(!stream)return toast("Allow your camera and microphone first");await listDevices();toast("Camera list updated")});
+$("#lobbyFx").onclick=()=>openFx();
+$("#setFx").onclick=()=>openFx();
+$("#bFx").onclick=()=>openFx();
+$("#fxDone").onclick=$("#fxDone2").onclick=()=>{$("#mFx").hidden=true;if(monitorOn){monitorOn=false;applyFx()}};
+$("#mFx").onclick=e=>{if(e.target.id==="mFx")$("#fxDone").click()};
+$("#fxReset").onclick=()=>{FX={...FX_DEFAULT};monitorOn=false;bgImgId=null;applyFx();openFx();toast("Effects reset")};
+
+/* ================= MEETING ================= */
+let inMeet=false,mid=null,M=null,ch=null,view="speaker",mainId=null,startT=0,clockTimer=null,simTimer=null;
+const parts=new Map(); // key -> {key,who,name,h,mic,cam,me,demo,guest,stream}
+const pcs={},audioEls={};
+const speaking=new Map(); // key -> {start,end}
+const slots=[null,null,null,null];
+let galleryEls={};
+const isHost=()=>M&&M.hostId===ME.id;
+const ownerLinked=id=>(D.owner.linked||[]).includes(id);
+const isCohost=id=>!!(mid&&(D.meetings[mid]?.cohosts||[]).includes(id));
+const hostLike=()=>!!M&&(isHost()||isOwner()||isCohost(ME.id));
+const decider=()=>[...parts.values()].filter(p=>!p.demo).map(p=>p.key).sort()[0]===TAB;
+function logEvent(){}
+function clean(t){const R=D.rules;if(!R.badWords||!t)return t;const w=String(R.badList||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));if(!w.length)return t;return String(t).replace(new RegExp("\\b("+w.join("|")+")\\b","gi"),m=>"*".repeat(m.length))}
+function chime(up){if(!D.rules.chimes)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(up?660:520,t);o.frequency.linearRampToValueAtTime(up?880:390,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.32)}catch(e){}}
+let waiting=false,knockTimer=null,handUp=false,hostMuted=false,pinKey=null;const waitList=new Map();
+function startWaiting(){waiting=true;$("#waitBox").hidden=false;$("#waitMsg").textContent="The host will let you in shortly. Stay on this screen."}
+function stopWaiting(){waiting=false;clearInterval(knockTimer);knockTimer=null;$("#waitBox").hidden=true}
+function updateWaitUI(){const n=waitList.size,b=$("#peopleN");b.hidden=!n||!hostLike();b.textContent=n;if(!$("#people").hidden)renderPlist()}
+const QUALITY={"360":[640,360],"720":[1280,720],"1080":[1920,1080]};
+let lastQ=null;function applyQuality(force){const q=D.rules.quality;if(q===lastQ&&!force)return;lastQ=q;const t=stream?.getVideoTracks()[0],d=QUALITY[q]||QUALITY["720"];if(t&&t.applyConstraints)t.applyConstraints({width:{ideal:d[0]},height:{ideal:d[1]}}).catch(()=>{})}
+function myInfo(){return {hand:handUp,owner:isOwner(),who:ME.id,name:ME.name,guest:ME.kind==="guest",mic:micOn,cam:!!screenTrack||(camOn&&!!stream?.getVideoTracks().length),sharing:!!screenTrack}}
+function send(o){if(!room||room.state!=="connected"||waiting)return;try{const data=new TextEncoder().encode(JSON.stringify(o));const opt={reliable:true,topic:"wecam"};if(o.to)opt.destinationIdentities=[o.to];room.localParticipant.publishData(data,opt).catch(()=>{})}catch(e){}}
+
+async function join(withDevices){
+  M=D.meetings[lobbyMid];
+  if(!M)return notice("Meeting not found","That meeting doesn't exist any more.");
+  if(isOver(M))return notice("This meeting has ended",M.expires&&Date.now()>=M.expires?"It reached its time limit.":"The host ended it.");
+  if(!LK)return notice("Video tools didn't load","Check your internet connection and reload wecamIvan.");
+  if(!withDevices)stopStream();
+  $("#joinErr").hidden=true;$("#join").disabled=true;$("#joinNoDev").disabled=true;
+  let tk;try{tk=await api("lk",{op:"token",meetingId:lobbyMid,name:ME.name,passcode:$("#passBox").hidden?"":$("#passIn").value.trim()})}
+  catch(e){$("#joinErr").textContent=e.message;$("#joinErr").hidden=false;$("#join").disabled=!stream;$("#joinNoDev").disabled=false;return}
+  finally{$("#joinNoDev").disabled=false}
+  TAB=tk.identity;
+  micOn=!$("#startMuted").checked&&!!stream?.getAudioTracks().length;camOn=!$("#startNoCam").checked&&!!stream?.getVideoTracks().length;
+  const boss=M.hostId===ME.id||isOwner();
+  if(D.rules.muteOnEntry&&!boss)micOn=false;
+  if(D.rules.camRequired&&!boss&&stream?.getVideoTracks().length)camOn=true;
+  hostMuted=false;handUp=false;pinKey=null;leaving=false;
+  stream?.getAudioTracks().forEach(t=>t.enabled=micOn);stream?.getVideoTracks().forEach(t=>t.enabled=camOn);if(fxAudioTrack)fxAudioTrack.enabled=micOn;
+  mid=M.id;inMeet=true;warned=false;parts.clear();resetChat();speaking.clear();slots.fill(null);
+  parts.set(TAB,{key:TAB,...myInfo(),me:true,h:hueOf(ME.id)});
+  mainId=TAB;show("meet");
+  history.replaceState(null,"","#m="+mid);
+  $("#mTitle").textContent=M.title;$("#linkOut").value=meetingLink(mid);
+  $("#demoN").value=0;$("#demoOut").textContent=0;
+  buildSelf();syncButtons();audioCtx&&audioCtx.resume();
+  room=new LK.Room({adaptiveStream:true,dynacast:true});wireRoom(room);
+  try{await room.connect(tk.url||CONFIG.LIVEKIT_URL,tk.token)}
+  catch(e){leave(false);notice("Couldn't connect to the video service",String(e&&e.message||e));return}
+  room.remoteParticipants.forEach(p=>lkAdd(p));
+  if(tk.waiting)startWaiting();else await goLive();
+  startHostPolls();
+  startT=Date.now();clockTimer=setInterval(tickClock,1000);tickClock();
+  simTimer=setInterval(simTick,400);
+  setView("speaker");listDevices();applyRules();refreshTiles();
+}
+$("#join").onclick=()=>{join(true)};
+$("#joinNoDev").onclick=()=>join(false);
+let warned=false;
+function tickClock(){
+  if(waitList.size){let ch2=false;for(const [k,v] of waitList)if(Date.now()-v.at>10000){waitList.delete(k);ch2=true}if(ch2)updateWaitUI()}
+  {const mm=D.meetings[mid];if(mm&&mm.ended&&inMeet){leave(false);notice("Meeting ended","This meeting was ended for everyone.");return}}
+  const s=Math.floor((Date.now()-startT)/1000);$("#clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+  const L=$("#limit");L.hidden=!M.expires;if(!M.expires)return;
+  const left=M.expires-Date.now();L.textContent="Ends in "+fmtLeft(left);L.classList.toggle("warn",left<5*60000);
+  if(left<5*60000&&!warned){warned=true;toast("This meeting ends in 5 minutes")}
+  if(left<=0){if(isHost())endMeeting(mid);leave(false);notice("Time's up","This meeting reached the time limit set by the owner of wecamIvan.")}
+}
+
+/* --- peer connections between people (WebRTC) --- */
+let screenStream=null,screenTrack=null,blank=null;
+function blankTrack(){if(!blank||blank.readyState==="ended"){const c=document.createElement("canvas");c.width=640;c.height=360;const x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,640,360);blank=c.captureStream(1).getVideoTracks()[0]}return blank}
+function outVideo(){return screenTrack||fxVideoTrack||stream?.getVideoTracks()[0]||blankTrack()}
+function addLocalTracks(pc,offerer){
+  const out=new MediaStream();
+  const a=outAudio();if(a)pc.addTrack(a,out);else if(offerer)pc.addTransceiver("audio",{direction:"recvonly"});
+  pc.addTrack(outVideo(),out);
+}
+function setVideoSenders(){lkSwap("video")}
+/* ================= EFFECTS: background, appearance, voice (all processed on the person's own device) ================= */
+const FXK="wecam.fx",BGK="wecam.bgs";
+const FX_DEFAULT={bg:"none",bgId:null,bgColor:"#24324a",touch:0,low:false,bright:100,contrast:100,sat:100,filter:"none",mirror:true,voice:"none",gain:100,ns:true,ec:true,agc:true};
+let FX={...FX_DEFAULT};try{FX={...FX_DEFAULT,...JSON.parse(localStorage.getItem(FXK)||"{}")}}catch(e){}
+let userBgs=[];try{userBgs=JSON.parse(localStorage.getItem(BGK)||"[]")}catch(e){}
+function saveFx(){try{localStorage.setItem(FXK,JSON.stringify(FX))}catch(e){}}
+function saveBgs(){try{localStorage.setItem(BGK,JSON.stringify(userBgs));return true}catch(e){toast("No room to keep more photos on this device. Delete one first.");return false}}
+const PRESETS=[["sunset","Sunset"],["ocean","Ocean"],["night","Night sky"],["office","Office"],["studio","Studio"],["brand","wecamIvan"]];
+const presetCache={};
+function presetBg(id){
+  if(presetCache[id])return presetCache[id];
+  const c=document.createElement("canvas");c.width=1280;c.height=720;const x=c.getContext("2d");
+  const grad=(stops,y0=0,y1=720)=>{const g=x.createLinearGradient(0,y0,0,y1);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g};
+  let sd=42;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+  if(id==="sunset"){x.fillStyle=grad(["#2b1d4e","#b4436c","#f6a35e","#ffd88a"]);x.fillRect(0,0,1280,720);x.fillStyle="#ffe3a3";x.beginPath();x.arc(900,470,120,0,7);x.fill();x.fillStyle="#3a2348";x.beginPath();x.moveTo(0,560);x.bezierCurveTo(300,470,520,600,800,540);x.bezierCurveTo(1000,500,1150,560,1280,520);x.lineTo(1280,720);x.lineTo(0,720);x.fill();x.fillStyle="#24163a";x.beginPath();x.moveTo(0,640);x.bezierCurveTo(400,580,800,700,1280,620);x.lineTo(1280,720);x.lineTo(0,720);x.fill()}
+  if(id==="ocean"){x.fillStyle=grad(["#7cc6ef","#cdeaf7"],0,400);x.fillRect(0,0,1280,400);x.fillStyle=grad(["#1b7fb5","#0c4f7a"],400,720);x.fillRect(0,400,1280,320);x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=3;for(let i=0;i<14;i++){const y=430+i*22;x.beginPath();for(let k=0;k<=1280;k+=40)x.lineTo(k,y+Math.sin(k/60+i)*5);x.stroke()}x.fillStyle="#fff";[[200,120],[260,110],[320,125],[900,90],[960,80]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,34,0,7);x.fill()})}
+  if(id==="night"){x.fillStyle=grad(["#04081a","#16234d","#2d3f7a"]);x.fillRect(0,0,1280,720);for(let i=0;i<220;i++){x.fillStyle=`rgba(255,255,255,${.3+r()*.7})`;x.beginPath();x.arc(r()*1280,r()*560,r()*1.8+.3,0,7);x.fill()}x.fillStyle="#f4f1de";x.beginPath();x.arc(1050,150,60,0,7);x.fill();x.fillStyle="#16234d";x.beginPath();x.arc(1075,135,52,0,7);x.fill();x.fillStyle="#0a1028";x.fillRect(0,640,1280,80)}
+  if(id==="office"){x.fillStyle="#d9d2c5";x.fillRect(0,0,1280,720);x.fillStyle="#bfe1f2";x.fillRect(780,90,380,300);x.strokeStyle="#f5f1ea";x.lineWidth=14;x.strokeRect(780,90,380,300);x.beginPath();x.moveTo(970,90);x.lineTo(970,390);x.moveTo(780,240);x.lineTo(1160,240);x.stroke();x.fillStyle="#8a6a4a";x.fillRect(90,330,420,18);x.fillRect(90,200,420,18);[["#c0392b",110,140],["#2e6e9e",150,150],["#e1b12c",190,130],["#27ae60",120,270],["#8e44ad",165,280],["#d35400",210,265]].forEach(([c,a,b])=>{x.fillStyle=c;x.fillRect(a,b,34,(b<200?200:330)-b)});x.fillStyle="#9c6b3f";x.fillRect(1080,560,90,110);x.fillStyle="#2f7a3a";for(let i=0;i<9;i++){x.beginPath();x.ellipse(1125+Math.cos(i)*40,520-i*12,22,50,i*.7,0,7);x.fill()}x.fillStyle="#b9ae9c";x.fillRect(0,670,1280,50)}
+  if(id==="studio"){const g=x.createRadialGradient(640,300,40,640,360,760);g.addColorStop(0,"#5a6270");g.addColorStop(1,"#14171c");x.fillStyle=g;x.fillRect(0,0,1280,720)}
+  if(id==="brand"){x.fillStyle=grad(["#ff5a36","#c2301f","#5b1a2e"]);x.fillRect(0,0,1280,720);x.globalAlpha=.12;x.fillStyle="#fff";x.font="700 220px Outfit,system-ui,sans-serif";x.fillText("wecam",80,620);x.globalAlpha=1}
+  return presetCache[id]=c.toDataURL("image/jpeg",.88);
+}
+const bgData=id=>id&&id.startsWith("u_")?userBgs.find(b=>b.id===id)?.data:presetBg(id);
+
+/* --- video --- */
+let fxVideoTrack=null,fxRun=false,fxSrc=null,fxCanvas=null,fxCtx=null,smallC=null,smallX=null,maskC=null,maskX=null,maskData=null,personC=null,personX=null;
+let segm=null,segReady=false,segLoading=null,bgImg=null,bgImgId=null,invertMask=false,frameN=0,viewStream=new MediaStream();
+const camTrack=()=>stream?.getVideoTracks()[0]||null;
+const needSeg=()=>FX.bg!=="none";
+const needVideoFx=()=>needSeg()||FX.touch>0||FX.low||FX.bright!==100||FX.contrast!==100||FX.sat!==100||FX.filter!=="none";
+function currentVideo(){return fxVideoTrack||camTrack()}
+function lookFilter(){
+  const f=[];const b=FX.bright+(FX.low?30:0);if(b!==100)f.push(`brightness(${b/100})`);if(FX.contrast!==100)f.push(`contrast(${FX.contrast/100})`);if(FX.sat!==100)f.push(`saturate(${FX.sat/100})`);
+  f.push({bw:"grayscale(1)",warm:"sepia(.25) saturate(1.25) hue-rotate(-8deg)",cool:"hue-rotate(12deg) saturate(.9) brightness(1.03)",vintage:"sepia(.55) contrast(.92) brightness(1.04)",vivid:"saturate(1.6) contrast(1.08)"}[FX.filter]||"");
+  return f.filter(Boolean).join(" ")||"none";
+}
+function refreshView(){
+  viewStream=new MediaStream(currentVideo()?[currentVideo()]:[]);
+  attachLocal();
+  if(!screenTrack)setVideoSenders(outVideo());
+  if(inMeet){buildSelf();refreshTiles()}
+}
+function startVideoFx(){
+  const ct=camTrack();
+  if(!needVideoFx()||!ct){stopVideoFx();return}
+  if(!fxRun){
+    fxSrc=document.createElement("video");fxSrc.muted=true;fxSrc.playsInline=true;fxSrc.srcObject=new MediaStream([ct]);fxSrc.play().catch(()=>{});
+    fxCanvas=document.createElement("canvas");const s=ct.getSettings();fxCanvas.width=Math.min(1280,s.width||1280);fxCanvas.height=Math.round(fxCanvas.width*((s.height||720)/(s.width||1280)));fxCtx=fxCanvas.getContext("2d");
+    personC=document.createElement("canvas");personX=personC.getContext("2d");smallC=document.createElement("canvas");smallX=smallC.getContext("2d",{willReadFrequently:true});maskC=document.createElement("canvas");maskX=maskC.getContext("2d");
+    fxVideoTrack=fxCanvas.captureStream(30).getVideoTracks()[0];fxVideoTrack.enabled=true;fxRun=true;frameN=0;
+    scheduleFx();refreshView();
+  }
+  if(needSeg())ensureSegmenter();
+  if(FX.bg==="image"&&bgImgId!==FX.bgId){const d=bgData(FX.bgId);bgImgId=FX.bgId;bgImg=null;if(d){const im=new Image();im.onload=()=>{if(bgImgId===FX.bgId)bgImg=im};im.src=d}}
+}
+function stopVideoFx(){
+  if(!fxRun)return;fxRun=false;
+  try{fxVideoTrack.stop()}catch(e){}fxVideoTrack=null;if(fxSrc){fxSrc.srcObject=null;fxSrc=null}
+  refreshView();
+}
+function scheduleFx(){
+  if(!fxRun)return;const v=fxSrc;
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>{try{drawFx()}catch(e){}scheduleFx()});
+  else setTimeout(()=>{try{drawFx()}catch(e){}scheduleFx()},33);
+}
+function sizeTo(c,w,h){if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
+function drawFx(){
+  const v=fxSrc;if(!v||v.readyState<2||!v.videoWidth)return;
+  const W=Math.min(D.rules.quality==="1080"?1920:1280,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth);sizeTo(fxCanvas,W,H);
+  const x=fxCtx,look=lookFilter();frameN++;
+  if(needSeg()&&segReady){
+    const sw=256,sh=Math.max(64,Math.round(256*H/W));sizeTo(smallC,sw,sh);smallX.drawImage(v,0,0,sw,sh);
+    segm.segmentForVideo(smallC,performance.now(),res=>{
+      const m=res&&res.confidenceMasks&&res.confidenceMasks[0];if(!m)return;
+      const mw=m.width,mh=m.height,a=m.getAsFloat32Array();sizeTo(maskC,mw,mh);
+      if(!maskData||maskData.width!==mw||maskData.height!==mh)maskData=maskX.createImageData(mw,mh);
+      if(frameN%45===1){let c=0,cn=0,e=0,en=0;for(let yy=0;yy<mh;yy+=4)for(let xx=0;xx<mw;xx+=4){const p=a[yy*mw+xx];if(xx>mw*.35&&xx<mw*.65&&yy>mh*.3){c+=p;cn++}else if(xx<mw*.1||xx>mw*.9){e+=p;en++}}invertMask=cn&&en?c/cn<e/en:false}
+      const d=maskData.data;for(let i=0;i<a.length;i++){let p=invertMask?1-a[i]:a[i];p=p<.3?0:p>.7?1:(p-.3)/.4;d[i*4]=d[i*4+1]=d[i*4+2]=255;d[i*4+3]=p*255}
+      maskX.putImageData(maskData,0,0);
+    });
+    // background
+    x.save();
+    if(FX.bg==="blur"||FX.bg==="blur2"){x.filter=`blur(${Math.round((FX.bg==="blur2"?26:11)*W/1280)}px)`;x.drawImage(v,-20,-20,W+40,H+40);x.filter="none"}
+    else if(FX.bg==="color"){x.fillStyle=FX.bgColor;x.fillRect(0,0,W,H)}
+    else if(FX.bg==="image"&&bgImg){const s=Math.max(W/bgImg.width,H/bgImg.height),iw=bgImg.width*s,ih=bgImg.height*s;x.drawImage(bgImg,(W-iw)/2,(H-ih)/2,iw,ih)}
+    else{x.filter="blur(12px)";x.drawImage(v,0,0,W,H);x.filter="none"}
+    x.restore();
+    // person cut out with soft edges
+    sizeTo(personC,W,H);personX.globalCompositeOperation="source-over";personX.filter=look;personX.drawImage(v,0,0,W,H);personX.filter="none";touchUp(personX,v,W,H);
+    personX.globalCompositeOperation="destination-in";personX.filter=`blur(${Math.max(1,Math.round(3*W/1280))}px)`;personX.drawImage(maskC,0,0,W,H);personX.filter="none";personX.globalCompositeOperation="source-over";
+    x.drawImage(personC,0,0);
+  }else{
+    x.filter=look;x.drawImage(v,0,0,W,H);x.filter="none";touchUp(x,v,W,H);
+  }
+}
+function touchUp(x,v,W,H){if(FX.touch<=0)return;x.save();x.globalAlpha=Math.min(.55,FX.touch/100*.55);x.filter=`blur(${Math.max(2,Math.round(4*W/1280))}px) brightness(1.05)`;x.drawImage(v,0,0,W,H);x.restore()}
+const TV="0.10.14";
+function ensureSegmenter(){
+  if(segReady||segLoading)return segLoading;
+  if(window.__wecamSeg){segm=window.__wecamSeg;segReady=true;return}
+  fxNote("Loading background tools (first time only)…");
+  segLoading=(async()=>{
+    const mod=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${TV}/vision_bundle.mjs`);
+    const files=await mod.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${TV}/wasm`);
+    const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite",delegate:d},runningMode:"VIDEO",outputCategoryMask:false,outputConfidenceMasks:true});
+    try{segm=await mod.ImageSegmenter.createFromOptions(files,opts("GPU"))}catch(e){segm=await mod.ImageSegmenter.createFromOptions(files,opts("CPU"))}
+    segReady=true;fxNote("");
+  })().catch(()=>{segLoading=null;fxNote("Couldn't load the background tools. Check your internet connection and try again.",true)});
+  return segLoading;
+}
+
+/* --- voice --- */
+let fxAudioTrack=null,fxDest=null,fxNodes=[],fxSrcNode=null,monitorOn=false,pitchLoaded=null;
+const micTrack=()=>stream?.getAudioTracks()[0]||null;
+const needAudioFx=()=>FX.voice!=="none"||FX.gain!==100||monitorOn;
+function outAudio(){return fxAudioTrack||micTrack()}
+function setAudioSenders(){lkSwap("audio")}
+const PITCH_CODE=`class P extends AudioWorkletProcessor{constructor(){super();this.n=sampleRate|0;this.b=new Float32Array(this.n);this.w=0;this.ph=0;this.r=1;this.win=Math.round(sampleRate*.06);this.port.onmessage=e=>{this.r=e.data}}
+rd(p){const n=this.n;p=(p%n+n)%n;const i=p|0,f=p-i;return this.b[i]*(1-f)+this.b[(i+1)%n]*f}
+process(inp,out){const i=inp[0]&&inp[0][0],o=out[0];if(!i){return true}const W=this.win;for(let k=0;k<i.length;k++){this.b[this.w]=i[k];this.ph+=(1-this.r)/W;if(this.ph>=1)this.ph-=1;if(this.ph<0)this.ph+=1;const p2=(this.ph+.5)%1;const s=this.rd(this.w-this.ph*W)*(1-Math.abs(2*this.ph-1))+this.rd(this.w-p2*W)*(1-Math.abs(2*p2-1));for(let c=0;c<o.length;c++)o[c][k]=s;this.w=(this.w+1)%this.n}return true}}
+registerProcessor("wecam-pitch",P);`;
+async function voiceChain(kind){
+  const A=audioCtx,g=n=>{const x=A.createGain();x.gain.value=n;fxNodes.push(x);return x};
+  if(kind==="deep"||kind==="high"||kind==="chipmunk"){
+    try{if(!pitchLoaded)pitchLoaded=A.audioWorklet.addModule(URL.createObjectURL(new Blob([PITCH_CODE],{type:"application/javascript"})));await pitchLoaded;
+      const p=new AudioWorkletNode(A,"wecam-pitch");p.port.postMessage({deep:.78,high:1.3,chipmunk:1.75}[kind]);fxNodes.push(p);return {i:p,o:p}}
+    catch(e){ // backup for browsers or file:// pages where the audio worklet can't load
+      try{const sp=A.createScriptProcessor(1024,1,1),n=A.sampleRate|0,buf=new Float32Array(n),W=Math.round(A.sampleRate*.06),r={deep:.78,high:1.3,chipmunk:1.75}[kind];let w=0,ph=0;
+        const rd=q=>{q=(q%n+n)%n;const i=q|0,f=q-i;return buf[i]*(1-f)+buf[(i+1)%n]*f};
+        sp.onaudioprocess=ev=>{const I=ev.inputBuffer.getChannelData(0),O=ev.outputBuffer.getChannelData(0);for(let k=0;k<I.length;k++){buf[w]=I[k];ph+=(1-r)/W;if(ph>=1)ph-=1;if(ph<0)ph+=1;const p2=(ph+.5)%1;O[k]=rd(w-ph*W)*(1-Math.abs(2*ph-1))+rd(w-p2*W)*(1-Math.abs(2*p2-1));w=(w+1)%n}};
+        fxNodes.push(sp);return {i:sp,o:sp}}
+      catch(e2){fxNote("Voice pitch effects aren't supported in this browser.",true);const t=g(1);return {i:t,o:t}}}
+  }
+  if(kind==="robot"){const m=g(0),o=A.createOscillator();o.frequency.value=55;o.connect(m.gain);o.start();fxNodes.push(o);const out=g(2);m.connect(out);return {i:m,o:out}}
+  if(kind==="radio"){const hp=A.createBiquadFilter();hp.type="highpass";hp.frequency.value=500;const lp=A.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3000;const ws=A.createWaveShaper();const c=new Float32Array(256);for(let i=0;i<256;i++){const t=i/128-1;c[i]=Math.tanh(2.2*t)}ws.curve=c;fxNodes.push(hp,lp,ws);hp.connect(lp);lp.connect(ws);const out=g(1.2);ws.connect(out);return {i:hp,o:out}}
+  if(kind==="echo"){const inp=g(1),out=g(1),d=A.createDelay(1);d.delayTime.value=.28;const fb=g(.38),wet=g(.5);fxNodes.push(d);inp.connect(out);inp.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(out);return {i:inp,o:out}}
+  const t=g(1);return {i:t,o:t};
+}
+function applyMicConstraints(){const t=micTrack();if(t&&t.applyConstraints)t.applyConstraints({noiseSuppression:FX.ns,echoCancellation:FX.ec,autoGainControl:FX.agc}).catch(()=>{})}
+let audioBuild=0;
+async function startAudioFx(){
+  applyMicConstraints();
+  const mt=micTrack();
+  if(!needAudioFx()||!mt){stopAudioFx();return}
+  const my=++audioBuild;
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume()}catch(e){return}
+  fxNodes.forEach(n=>{try{n.disconnect();n.stop&&n.stop()}catch(e){}});fxNodes=[];try{fxSrcNode&&fxSrcNode.disconnect()}catch(e){}
+  const chain=await voiceChain(FX.voice);if(my!==audioBuild)return;
+  fxSrcNode=audioCtx.createMediaStreamSource(new MediaStream([mt]));
+  const vol=audioCtx.createGain();vol.gain.value=FX.gain/100;fxNodes.push(vol);
+  fxSrcNode.connect(chain.i);chain.o.connect(vol);
+  const fresh=!fxDest;if(fresh){fxDest=audioCtx.createMediaStreamDestination();fxAudioTrack=fxDest.stream.getAudioTracks()[0]}
+  vol.connect(fxDest);
+  if(monitorOn){const mon=audioCtx.createGain();mon.gain.value=.9;fxNodes.push(mon);vol.connect(mon);mon.connect(audioCtx.destination)}
+  fxAudioTrack.enabled=micOn;if(fresh)setAudioSenders(fxAudioTrack);
+}
+function stopAudioFx(){
+  audioBuild++;fxNodes.forEach(n=>{try{n.disconnect();n.stop&&n.stop()}catch(e){}});fxNodes=[];try{fxSrcNode&&fxSrcNode.disconnect()}catch(e){}fxSrcNode=null;
+  if(fxAudioTrack){try{fxAudioTrack.stop()}catch(e){}fxAudioTrack=null;fxDest=null;setAudioSenders(micTrack())}
+}
+function applyFx(){saveFx();startVideoFx();startAudioFx();attachLocal()}
+function stopAllFx(){monitorOn=false;stopVideoFx();stopAudioFx()}
+
+/* --- effects panel --- */
+let fxTab="bg";
+function fxNote(t,bad){const e=$("#fxStatus");if(!e)return;e.textContent=t||"Effects run on your own device. Your photos are never uploaded.";e.classList.toggle("err",!!bad)}
+function openFx(tab){
+  if(!stream)return toast("Allow your camera and microphone first");
+  if(tab)fxTab=tab;
+  const T=(k,l)=>`<button type="button" data-fxtab="${k}" class="${fxTab===k?"sel":""}">${l}</button>`;
+  const tile=(sel,attrs,inner,label)=>`<button type="button" class="fxt${sel?" sel":""}" ${attrs}>${inner}<span>${label}</span></button>`;
+  let b="";
+  if(fxTab==="bg"){
+    b=`<div class="fxgrid">
+      ${tile(FX.bg==="none",'data-bg="none"','<i class="fxi">∅</i>',"None")}
+      ${tile(FX.bg==="blur",'data-bg="blur"','<i class="fxi blurred"></i>',"Light blur")}
+      ${tile(FX.bg==="blur2",'data-bg="blur2"','<i class="fxi blurred2"></i>',"Strong blur")}
+      ${tile(FX.bg==="color",'data-bg="color"',`<i class="fxi" style="background:${esc(FX.bgColor)}"></i>`,"Colour")}
+      ${PRESETS.map(([id,l])=>tile(FX.bg==="image"&&FX.bgId===id,`data-bgimg="${id}"`,`<img alt="" src="${presetBg(id)}">`,l)).join("")}
+      ${userBgs.map((u,i)=>tile(FX.bg==="image"&&FX.bgId===u.id,`data-bgimg="${u.id}"`,`<img alt="" src="${u.data}"><b class="fxdel" data-bgdel="${u.id}" title="Delete this photo">×</b>`,"My photo "+(i+1))).join("")}
+      <label class="fxt fxup"><input type="file" accept="image/*" id="fxUpload" hidden><i class="fxi">＋</i><span>Upload photo</span></label>
+    </div>
+    ${FX.bg==="color"?`<label class="fxrow">Background colour<input type="color" id="fxColor" value="${esc(FX.bgColor)}"></label>`:""}`;
+  }
+  if(fxTab==="look"){
+    const F=[["none","Natural"],["bw","Black & white"],["warm","Warm"],["cool","Cool"],["vintage","Vintage"],["vivid","Vivid"]];
+    b=`<div class="seg fxchips">${F.map(([k,l])=>`<button type="button" data-filter="${k}" class="${FX.filter===k?"sel":""}">${l}</button>`).join("")}</div>
+      <label class="fxrow">Touch up my appearance<input type="range" min="0" max="100" value="${FX.touch}" data-fxr="touch"></label>
+      <label class="tog"><input type="checkbox" data-fxc="low"${FX.low?" checked":""}><span>Fix low light</span></label>
+      <label class="fxrow">Brightness<input type="range" min="50" max="160" value="${FX.bright}" data-fxr="bright"></label>
+      <label class="fxrow">Contrast<input type="range" min="50" max="160" value="${FX.contrast}" data-fxr="contrast"></label>
+      <label class="fxrow">Colour<input type="range" min="0" max="200" value="${FX.sat}" data-fxr="sat"></label>
+      <label class="tog"><input type="checkbox" data-fxc="mirror"${FX.mirror?" checked":""}><span>Mirror my video (only on my screen)</span></label>`;
+  }
+  if(fxTab==="voice"){
+    const V=[["none","Normal"],["deep","Deeper"],["high","Higher"],["chipmunk","Chipmunk"],["robot","Robot"],["radio","Radio"],["echo","Echo"]];
+    b=`<div class="seg fxchips">${V.map(([k,l])=>`<button type="button" data-voice="${k}" class="${FX.voice===k?"sel":""}">${l}</button>`).join("")}</div>
+      <label class="fxrow">Microphone volume: <b id="fxGainOut">${FX.gain}%</b><input type="range" min="0" max="200" step="5" value="${FX.gain}" data-fxr="gain"></label>
+      <label class="tog"><input type="checkbox" data-fxc="ns"${FX.ns?" checked":""}><span>Remove background noise</span></label>
+      <label class="tog"><input type="checkbox" data-fxc="ec"${FX.ec?" checked":""}><span>Stop echo</span></label>
+      <label class="tog"><input type="checkbox" data-fxc="agc"${FX.agc?" checked":""}><span>Keep my volume steady</span></label>
+      <label class="tog"><input type="checkbox" id="fxMonitor"${monitorOn?" checked":""}><span>Hear myself (use headphones)</span></label>`;
+  }
+  $("#fxBody").innerHTML=`<div class="seg" id="fxTabs">${T("bg","Background")}${T("look","Appearance")}${T("voice","Voice")}</div>${b}`;
+  $("#mFx").hidden=false;fxNote(segLoading&&!segReady?"Loading background tools (first time only)…":"");
+  const pv=$("#fxPrev");pv.srcObject=viewStream;pv.classList.toggle("mirror",FX.mirror);pv.play().catch(()=>{});
+}
+$("#fxBody")&&0;
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#mFx"))return;
+  const del=e.target.closest("[data-bgdel]");if(del){e.preventDefault();e.stopPropagation();const id=del.dataset.bgdel;userBgs=userBgs.filter(u=>u.id!==id);saveBgs();if(FX.bgId===id){FX.bg="none";FX.bgId=null}applyFx();openFx();return}
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fxtab)return openFx(d.fxtab);
+  if(d.bg){FX.bg=d.bg;applyFx();openFx()}
+  if(d.bgimg){FX.bg="image";FX.bgId=d.bgimg;bgImgId=null;applyFx();openFx()}
+  if(d.filter){FX.filter=d.filter;applyFx();openFx()}
+  if(d.voice){FX.voice=d.voice;applyFx();openFx()}
+});
+document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#mFx"))return;
+  if(t.dataset.fxr){FX[t.dataset.fxr]=+t.value;if(t.dataset.fxr==="gain")$("#fxGainOut").textContent=t.value+"%";applyFx()}
+  if(t.id==="fxColor"){FX.bgColor=t.value;applyFx()}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#mFx"))return;
+  if(t.dataset.fxc){FX[t.dataset.fxc]=t.checked;applyFx();if(t.dataset.fxc==="mirror")openFx()}
+  if(t.id==="fxMonitor"){monitorOn=t.checked;applyFx()}
+  if(t.id==="fxUpload"&&t.files[0]){const f=t.files[0];if(!f.type.startsWith("image/"))return toast("Choose a photo file");
+    const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=1280;c.height=720;const x=c.getContext("2d"),s=Math.max(1280/im.width,720/im.height);x.drawImage(im,(1280-im.width*s)/2,(720-im.height*s)/2,im.width*s,im.height*s);URL.revokeObjectURL(url);
+      const id="u_"+uid(6);userBgs.push({id,data:c.toDataURL("image/jpeg",.82)});if(userBgs.length>8)userBgs.shift();saveBgs();FX.bg="image";FX.bgId=id;bgImgId=null;applyFx();openFx();toast("Photo added as your background")};
+    im.onerror=()=>{URL.revokeObjectURL(url);toast("That photo couldn't be opened. Try a JPG or PNG.")};im.src=url}});
+
+async function setRemote(pc,sdp){await pc.setRemoteDescription(sdp);for(const c of pc._q.splice(0))await pc.addIceCandidate(c).catch(()=>{})}
+function makePC(key,offerer){
+  const pc=new RTCPeerConnection();pcs[key]=pc;pc._q=[];
+  if(offerer)addLocalTracks(pc,true);
+  pc.onicecandidate=e=>{if(e.candidate)send({t:"ice",to:key,c:e.candidate.toJSON()})};
+  pc.ontrack=e=>{const p=parts.get(key);if(!p)return;if(!p.stream)p.stream=new MediaStream();p.stream.getTracks().filter(t=>t.kind===e.track.kind).forEach(t=>p.stream.removeTrack(t));p.stream.addTrack(e.track);
+    if(e.track.kind==="audio"){let a=audioEls[key];if(!a){a=audioEls[key]=new Audio();a.autoplay=true}a.srcObject=p.stream;a.play().catch(()=>{})}
+    refreshTiles()};
+  pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc.connectionState))dropPeer(key)};
+  return pc;
+}
+function addPeer(key,info){if(!parts.has(key))parts.set(key,{key,...info,h:hueOf(info.who)});else Object.assign(parts.get(key),info)}
+function dropPeer(key){
+  if(!parts.has(key))return;parts.delete(key);speaking.delete(key);
+  try{pcs[key]?.close()}catch(e){}delete pcs[key];
+  if(audioEls[key]){audioEls[key].srcObject=null;delete audioEls[key]}
+  if(mainId===key)mainId=TAB;refreshTiles();
+}
+async function onMsg(m){
+  if(!inMeet||m.from===TAB)return;
+  if(waiting&&!["admit","deny","locked","end","full"].includes(m.t))return;
+  const fromHost=!!m.o||m.who===M.hostId||ownerLinked(m.who)||(D.meetings[mid]?.cohosts||[]).includes(m.who);
+  if(m.to&&m.to!==TAB)return;
+  switch(m.t){
+    case "hello":{
+      D=loadDB()||D;if(D.meetings[mid]?.banned.includes(m.info.who)&&!m.info.owner){if(isHost())send({t:"kick",to:m.from});return}
+      {const real=[...parts.values()].filter(p=>!p.demo);if(real.length>=D.rules.maxPeople&&!m.info.owner){if(decider())send({t:"full",to:m.from,max:D.rules.maxPeople});return}}
+      if(D.meetings[mid]?.locked&&!m.info.owner&&m.info.who!==M.hostId){if(decider())send({t:"locked",to:m.from});return}
+      waitList.delete(m.from);updateWaitUI();chime(true);
+      addPeer(m.from,m.info);const pc=makePC(m.from,true);
+      const o=await pc.createOffer();await pc.setLocalDescription(o);
+      send({t:"offer",to:m.from,sdp:pc.localDescription.toJSON(),info:myInfo()});
+      toast(m.info.name+" joined");refreshTiles();break}
+    case "offer":{
+      addPeer(m.from,m.info);const pc=pcs[m.from]||makePC(m.from,false);
+      await setRemote(pc,m.sdp);addLocalTracks(pc,false);const a=await pc.createAnswer();await pc.setLocalDescription(a);
+      send({t:"answer",to:m.from,sdp:pc.localDescription.toJSON()});refreshTiles();break}
+    case "answer":if(pcs[m.from])await setRemote(pcs[m.from],m.sdp).catch(()=>{});break;
+    case "ice":{const pc=pcs[m.from];if(!pc)break;if(pc.remoteDescription)await pc.addIceCandidate(m.c).catch(()=>{});else pc._q.push(m.c);break}
+    case "state":{if(!parts.has(m.from)&&room&&room.remoteParticipants.get(m.from))lkAdd(room.remoteParticipants.get(m.from));const p=parts.get(m.from);if(p){if(m.info.hand&&!p.hand&&hostLike())toast("✋ "+clean(m.info.name)+" raised their hand");Object.assign(p,m.info);if(!p.mic)speaking.delete(m.from);refreshTiles()}break}
+    case "speak":{if(!parts.has(m.from))return;if(m.on)speaking.set(m.from,{start:performance.now(),end:Infinity});else speaking.delete(m.from);render();break}
+    case "chat":{const name=parts.get(m.from)?.name||m.name||"Someone";addChat(name,m.text,!!m.to,false,null,m.id,m.from);
+      if($("#chat").hidden){unread++;$("#chatN").textContent=unread;$("#chatN").hidden=false;toast((m.to?"Private message from ":"Message from ")+name)}break}
+    case "knock":{if(!hostLike())break;D=loadDB()||D;
+      if(D.meetings[mid]?.locked&&!m.info.owner){if(decider())send({t:"locked",to:m.from});break}
+      if(D.meetings[mid]?.banned.includes(m.info.who)&&!m.info.owner){send({t:"deny",to:m.from});break}
+      const isNew=!waitList.has(m.from);waitList.set(m.from,{...m.info,at:Date.now()});if(isNew){toast(clean(m.info.name)+" is waiting to join");chime(true)}updateWaitUI();break}
+    case "admit":if(fromHost&&waiting){stopWaiting();send({t:"hello",info:myInfo()});toast("You're in the meeting")}break;
+    case "deny":if(fromHost){leave(false);notice("You weren't let in","The host didn't admit you to this meeting.")}break;
+    case "locked":leave(false);notice("This meeting is locked","The host isn't letting anyone else in right now.");break;
+    case "react":{const ok=["👍","❤️","😂","👏","🎉","😮"];if(ok.includes(m.e))showReaction(m.from,m.e);break}
+    case "lower":if(fromHost&&handUp){handUp=false;broadcastState();toast("The host lowered your hand")}break;
+    case "camoff":if(fromHost&&camOn){setCam(false,true);toast("The host stopped your video")}break;
+    case "allow":if(fromHost){hostMuted=false;toast("The host is letting you talk. Tap Unmute when you're ready.")}break;
+    case "file":{if(!D.rules.files&&!m.o)break;const name=parts.get(m.from)?.name||m.name||"Someone";addFileMsg(name,m.file||{},!!m.to,false,null,m.id,m.from);if($("#chat").hidden){unread++;$("#chatN").textContent=unread;$("#chatN").hidden=false;toast(clean(name)+" sent a file")}break}
+    case "poll":{if(Array.isArray(m.opts)&&m.opts.length>=2&&m.opts.length<=6){addPoll(m.id,String(m.q).slice(0,140),m.opts.slice(0,6).map(o=>String(o).slice(0,60)),m.name||"Someone",m.from);if($("#chat").hidden){unread++;$("#chatN").textContent=unread;$("#chatN").hidden=false;toast("New poll: "+clean(String(m.q).slice(0,60)))}}break}
+    case "vote":{const pl=polls.get(m.id);if(pl&&!pl.closed&&Number.isInteger(m.v)&&m.v>=0&&m.v<pl.opts.length){pl.votes.set(m.from,m.v);pollCard(m.id)}break}
+    case "pollend":{const pl=polls.get(m.id);if(pl&&(pl.fromKey===m.from||fromHost)){pl.closed=true;pollCard(m.id)}break}
+    case "chatedit":{const c=chatMsgs.get(m.id);if(c&&c.fromKey===m.from){c.textEl.textContent=clean(m.text);if(!c.el.querySelector(".ed")){const e=document.createElement("em");e.className="ed";e.textContent="(edited)";c.head.appendChild(e)}}break}
+    case "chatdel":{const c=chatMsgs.get(m.id);if(c&&(c.fromKey===m.from||fromHost))markDeleted(c);break}
+    case "full":leave(false);notice("This meeting is full","It has reached the limit of "+m.max+" people.");break;
+    case "bye":{const n=parts.get(m.from)?.name;waitList.delete(m.from);updateWaitUI();dropPeer(m.from);if(n){toast(clean(n)+" left");chime(false)}break}
+    case "mute":if(fromHost&&micOn){setMic(false);hostMuted=!D.rules.selfUnmute;toast("The host muted you."+(hostMuted?" Raise your hand to ask to talk.":" You can unmute yourself."))}break;
+    case "kick":if(fromHost){leave(false);notice("You were removed","The host removed you from this meeting.")}break;
+    case "end":if(fromHost){leave(false);notice("Meeting ended","The host ended the meeting for everyone.")}break;
+  }
+}
+function broadcastState(){const me=parts.get(TAB);if(me)Object.assign(me,myInfo());send({t:"state",info:myInfo()});refreshTiles()}
+
+/* --- host powers --- */
+function hostMute(key){const p=parts.get(key);if(!p)return;if(p.demo){p.mic=false;speaking.delete(key);refreshTiles();return}lk("mute",{identity:key,lock:!D.rules.selfUnmute}).then(()=>toast(clean(p.name)+" muted")).catch(()=>{})}
+function hostKick(key){const p=parts.get(key);if(!p)return;if(p.demo){dropPeer(key);renderPlist();return}
+  lk("remove",{identity:key,name:p.name}).then(()=>{dropPeer(key);toast(clean(p.name)+" was removed");renderPlist()}).catch(()=>{})}
+
+
+
+/* --- demo crowd for testing big layouts (local only) --- */
+const FIRST="Ava Liam Noah Emma Olivia Mia Lucas Amir Sofia Ethan Zoe Mateo Aisha Leo Chloe Omar Grace Hiro Isla Kai Nora Ravi Elena Jonah Priya Diego Hannah Yusuf Lily Marco".split(" ");
+const LAST="Nguyen Smith Patel Garcia Chen Brown Kim Silva Ahmed Martin Tremblay Rossi Cohen Okafor Lopez Wilson Singh Moreau Novak Sato".split(" ");
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function setDemo(n){
+  for(const p of [...parts.values()])if(p.demo&&+p.key.slice(5)>=n)dropPeer(p.key);
+  seed=11;for(let i=0;i<n;i++){const name=FIRST[Math.floor(rnd()*30)]+" "+LAST[Math.floor(rnd()*20)],muted=rnd()<.35,h=Math.floor(rnd()*360);const key="demo_"+i;if(!parts.has(key))parts.set(key,{key,who:key,name,h,mic:!muted,cam:false,demo:true})}
+  refreshTiles();
+}
+$("#demoN").oninput=e=>{$("#demoOut").textContent=e.target.value;setDemo(+e.target.value)};
+function simTick(){
+  const now=performance.now();
+  for(const [k,s] of speaking)if(s.end<now)speaking.delete(k);
+  const demos=[...parts.values()].filter(p=>p.demo&&p.mic&&!speaking.has(p.key));
+  if(demos.length){const talking=[...speaking.keys()].filter(k=>k.startsWith("demo_")).length;
+    if((talking===0&&rnd()<.3)||(talking<4&&rnd()<.08)){const p=demos[Math.floor(rnd()*demos.length)];speaking.set(p.key,{start:now,end:now+2200+rnd()*5000})}}
+  render();
+}
+$("#burst").onclick=()=>{const now=performance.now(),c=[...parts.values()].filter(p=>p.demo&&!speaking.has(p.key));if(!c.length)return toast("Add demo people first with the slider");for(let k=0;k<4&&c.length;k++){const p=c.splice(Math.floor(rnd()*c.length),1)[0];p.mic=true;speaking.set(p.key,{start:now+k*250,end:now+3800+rnd()*2500})}render()};
+
+/* --- tiles & layout --- */
+function tile(p,cls=""){
+  const d=document.createElement("div");
+  const lkT=p.me?null:(audioOnly&&!p.sharing?null:(p.sharing?p.lkScreen:p.lkCam));
+  const src=p.me?(screenTrack?screenStream:(stream?viewStream:null)):(lkT||null),scr=p.me?!!screenTrack:!!p.sharing;
+  d.className="tile "+cls+((scr?src:p.cam&&src)?"":" camoff")+(scr?" screen":"");d.style.setProperty("--h",p.h);d.dataset.id=p.key;
+  const host=M&&p.who===M.hostId,own=p.me?isOwner():(!p.demo&&ownerLinked(p.who));
+  d.innerHTML=(src?`<video autoplay playsinline muted class="${p.me&&!scr?"local"+(FX.mirror?" mirror":""):""}"></video>`:"")+`<div class="av">${esc(initials(p.name))}</div><div class="nm"><span class="bars"><i></i><i></i><i></i></span>${p.mic?"":'<b class="muted-ic">✕</b>'}${(p.me?handUp:p.hand)?'<b class="hand-ic">✋</b>':""}<span>${esc(clean(p.name))}${p.me?" (you)":""}${scr?" · screen":""}</span>${own?"<em>OWNER · CEO</em>":host?"<em>HOST</em>":""}</div>`;
+  const v=d.querySelector("video");if(v){if(lkT){try{lkT.attach(v)}catch(e){}}else{v.srcObject=src;v.play().catch(()=>{})}}
+  return d;
+}
+function buildSelf(){const st=$("#selfTile"),me=parts.get(TAB),scr=!!screenTrack;st.className="tile self"+(scr||(camOn&&stream)?"":" camoff")+(scr?" screen":"");st.style.setProperty("--h",me.h);st.dataset.id=TAB;st.innerHTML=`<video autoplay playsinline muted class="${scr?"":"local"+(FX.mirror?" mirror":"")}"></video><div class="av">${esc(initials(ME.name))}</div><div class="nm"><span class="bars"><i></i><i></i><i></i></span><span>${scr?"Your screen":"You"}</span></div>`;const v=st.querySelector("video");v.srcObject=scr?screenStream:viewStream;v.play().catch(()=>{})}
+function refreshTiles(){
+  if(!inMeet)return;
+  $("#count").textContent=parts.size+(parts.size===1?" person":" people");
+  if(!parts.has(mainId))mainId=[...parts.keys()].find(k=>k!==TAB)||TAB;
+  const m=$("#mainSlot");m.innerHTML="";m.appendChild(tile(parts.get(mainId)));
+  slots.forEach((k,i)=>{if(k&&parts.has(k)){const f=$$(".float")[i];f.innerHTML="";f.appendChild(tile(parts.get(k),"talk"))}else if(k)clearSlot(i)});
+  buildSelf();
+  if(view==="gallery")buildGallery();
+  if(!$("#people").hidden)renderPlist();
+  if(!$("#chat").hidden)fillChatTo();
+  render();lkDetachStale();
+}
+function render(){
+  if(!inMeet)return;
+  const now=performance.now();
+  const talkers=[...speaking.entries()].filter(([k,s])=>s.end>now&&s.start<=now&&parts.has(k)).sort((a,b)=>a[1].start-b[1].start).map(([k])=>k);
+  const sharer=[...parts.values()].find(p=>p.sharing&&!p.me);
+  const sw=meetingRec().spotWho,spot=!sharer&&sw?[...parts.values()].find(p=>p.who===sw):null,pin=!sharer&&!spot&&pinKey?parts.get(pinKey):null;
+  if(sharer){if(mainId!==sharer.key)setMain(sharer.key)}
+  else if(spot){if(mainId!==spot.key)setMain(spot.key)}
+  else if(pin){if(mainId!==pin.key)setMain(pin.key)}
+  else if(!talkers.includes(mainId)&&talkers.length)setMain(talkers[0]);
+  const extra=talkers.filter(k=>k!==mainId);
+  slots.forEach((k,i)=>{if(k&&!extra.includes(k))clearSlot(i)});
+  extra.forEach(k=>{if(slots.includes(k))return;const i=slots.indexOf(null);if(i>-1)fillSlot(i,k)});
+  $$("#mainSlot .tile,.float .tile,#selfTile").forEach(t=>t.classList.toggle("talk",talkers.includes(t.dataset.id)));
+  if(view==="gallery")for(const k in galleryEls)galleryEls[k].classList.toggle("talk",talkers.includes(k));
+  const names=talkers.map(k=>parts.get(k)?.name+(k===TAB?" (you)":""));
+  const html=sharer?`<b>${esc(clean(sharer.name))}</b> is sharing their screen`:spot?`Spotlight: <b>${esc(clean(spot.name))}</b>`:screenTrack?"<b>You're sharing your screen</b>":names.length?`<b>${esc(names[0])}</b>${names.length>1?` and ${names.length-1} other${names.length>2?"s":""}`:""} speaking`:mainId&&mainId!==TAB?`Last spoke: <b>${esc(parts.get(mainId)?.name)}</b>`:parts.size>1?"":"Waiting for others to join";
+  if($("#who").innerHTML!==html)$("#who").innerHTML=html;
+}
+function setMain(k){mainId=k;const m=$("#mainSlot");m.innerHTML="";m.appendChild(tile(parts.get(k)));const i=slots.indexOf(k);if(i>-1){slots[i]=null;const f=$$(".float")[i];f.classList.remove("show");f.innerHTML=""}}
+function fillSlot(i,k){const f=$$(".float")[i];slots[i]=k;clearTimeout(f._t);f.classList.remove("leaving");f.innerHTML="";f.appendChild(tile(parts.get(k),"talk"));requestAnimationFrame(()=>f.classList.add("show"))}
+function clearSlot(i){const f=$$(".float")[i];slots[i]=null;f.classList.add("leaving");f.classList.remove("show");f._t=setTimeout(()=>{if(!slots[i]){f.innerHTML="";f.classList.remove("leaving")}},460)}
+function buildGallery(){
+  const g=$("#gallery");g.innerHTML="";galleryEls={};const fr=document.createDocumentFragment();
+  for(const p of parts.values()){const t=tile(p);galleryEls[p.key]=t;fr.appendChild(t)}
+  g.appendChild(fr);layoutGallery();
+}
+function layoutGallery(){
+  const g=$("#gallery");if(g.hidden)return;
+  const tiles=[...g.querySelectorAll(":scope > .tile")],n=Math.max(1,tiles.length),gap=6,K=2/Math.sqrt(3);
+  const W=g.clientWidth-24,H=g.clientHeight-24;let best={w:0,c:1};
+  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),off=r>1?.5:0;
+    const wW=(W-gap*(c-1)-(off?gap/2:0))/(c+off),wH=(H-(r-1)*gap*.87)/(K*(1+(r-1)*.75));
+    const w=Math.min(wW,wH);if(w>best.w)best={w,c}}
+  let w=best.w,c=best.c;if(w<60){w=60;c=Math.max(1,Math.floor((W-30)/(w+gap)))}w=Math.floor(w);
+  const h=w*K,r=Math.ceil(n/c),stepY=h*.75+gap*.87,totW=c*w+(c-1)*gap+(r>1?(w+gap)/2:0),totH=h+(r-1)*stepY;
+  const x0=Math.max(12,(g.clientWidth-totW)/2),y0=Math.max(12,(g.clientHeight-totH)/2);
+  tiles.forEach((t,i)=>{const row=Math.floor(i/c),col=i%c;t.style.left=(x0+col*(w+gap)+(row%2?(w+gap)/2:0))+"px";t.style.top=(y0+row*stepY)+"px";t.style.width=w+"px";t.style.height=h+"px"});
+  let sz=g.querySelector(".gsize");if(!sz){sz=document.createElement("div");sz.className="gsize";g.appendChild(sz)}sz.style.top=(y0+totH+12)+"px";sz.style.height="1px";
+}
+const ro=new ResizeObserver(layoutGallery);ro.observe($("#stage"));
+function setView(v){view=v;$("#speakerView").hidden=v!=="speaker";$("#gallery").hidden=v!=="gallery";$("#bView span").textContent=v==="speaker"?"Gallery":"Speaker";if(v==="gallery")buildGallery();else{$("#gallery").innerHTML="";galleryEls={}}refreshTiles()}
+
+/* --- people drawer: follow, host mute / remove --- */
+function renderPlist(){
+  D=loadDB()||D;renderHostTools();renderWaitSec();
+  const q=$("#search").value.toLowerCase(),own=isOwner(),hl=hostLike(),boss=isHost()||own,R=D.rules,mr=meetingRec();
+  const list=[...parts.values()].filter(p=>p.name.toLowerCase().includes(q)).sort((a,b)=>(b.me-a.me)||((b.hand?1:0)-(a.hand?1:0))||((b.who===M.hostId)-(a.who===M.hostId))||(a.demo-b.demo));
+  $("#plist").innerHTML=list.map(p=>{
+    const acct=!p.demo&&!p.guest&&D.users[p.who]&&p.who!==ME.id,fol=acct&&isFollowing(ME.id,p.who);
+    const ow=p.me?isOwner():(!p.demo&&ownerLinked(p.who)),co=(mr.cohosts||[]).includes(p.who),k=esc(p.key);
+    const tag=[p.hand?"✋ hand raised":"",p.me?"you":"",ow?"OWNER · CEO":"",!ow&&p.who===M.hostId?"host":"",co?"co-host":"",mr.spotWho===p.who?"spotlight":"",pinKey===p.key?"pinned":"",p.guest?"guest":"",p.demo?"demo":""].filter(Boolean).join(" · ");
+    const acts=[];
+    if(ME.kind==="acct"&&acct)acts.push(`<button class="btn small${fol?"":" primary"}" data-fol="${esc(p.who)}">${fol?"Following":"Follow"}</button>`);
+    if(!p.me&&!p.demo&&(R.privateChat||own))acts.push(`<button class="btn small" data-msg="${k}">Message</button>`);
+    acts.push(`<button class="btn small" data-pin="${k}">${pinKey===p.key?"Unpin":"Pin"}</button>`);
+    if(hl&&!p.me){
+      if(p.mic)acts.push(`<button class="btn small" data-mute="${k}">Mute</button>`);
+      else if(!R.selfUnmute&&!p.demo)acts.push(`<button class="btn small" data-allow="${k}">Let them talk</button>`);
+      if(p.cam&&!p.demo)acts.push(`<button class="btn small" data-camoff="${k}">Stop video</button>`);
+      if(p.hand)acts.push(`<button class="btn small" data-lower="${k}">Lower hand</button>`);
+      if(R.spotlight||own)acts.push(mr.spotWho===p.who?`<button class="btn small" data-unspot>Stop spotlight</button>`:`<button class="btn small" data-spot="${esc(p.who)}">Spotlight</button>`);
+      if(boss&&(R.cohosts||own)&&!p.demo&&p.who!==M.hostId)acts.push(co?`<button class="btn small" data-uncohost="${esc(p.who)}">Remove co-host</button>`:`<button class="btn small" data-cohost="${esc(p.who)}">Make co-host</button>`);
+      if(p.who!==M.hostId||own)acts.push(`<button class="btn small danger" data-kick="${k}">Remove</button>`);
+    }
+    if(own&&!p.me&&!p.demo&&!ownerLinked(p.who))acts.push(`<button class="btn small danger" data-ban="${k}">Ban from app</button>`);
+    if(!p.me&&!p.demo&&R.reports)acts.push(`<button class="btn small" data-report="${k}">Report</button>`);
+    return `<div class="prow${speaking.has(p.key)?" talk":""}"><span class="avs" style="--h:${p.h}">${esc(initials(p.name))}</span><span class="n">${esc(clean(p.name))}${p.demo?"":vmark(p.who)}<small>${tag}${p.mic?"":" · muted"}</small></span><div class="pact">${acts.join("")}</div></div>`}).join("");
+}
+$("#plist").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fol){toggleFollow(d.fol).then(renderPlist).catch(()=>{})}
+  if(d.msg){toggleDrawer("chat");$("#chatTo").value=d.msg;chatHint();$("#chatText").focus()}
+  if(d.pin){pinKey=pinKey===d.pin?null:d.pin;if(!pinKey)mainId=TAB;render();renderPlist()}
+  if(d.mute)hostMute(d.mute);
+  if(d.allow){lk("allowTalk",{identity:d.allow}).then(()=>{send({t:"allow",to:d.allow});toast("They can unmute now")}).catch(()=>{})}
+  if(d.camoff){lk("camoff",{identity:d.camoff}).then(()=>toast("Video stopped")).catch(()=>{})}
+  if(d.lower){send({t:"lower",to:d.lower})}
+  if(d.spot){setMeeting({spotWho:d.spot}).then(()=>toast("Spotlight on for everyone"))}
+  if(d.unspot!==undefined&&!d.spot){setMeeting({spotWho:null}).then(()=>toast("Spotlight stopped"))}
+  if(d.cohost){setMeeting({cohosts:[...new Set([...(meetingRec().cohosts||[]),d.cohost])]}).then(()=>toast("Co-host added"))}
+  if(d.uncohost){setMeeting({cohosts:(meetingRec().cohosts||[]).filter(x=>x!==d.uncohost)}).then(()=>toast("Co-host removed"))}
+  if(d.report){const p=parts.get(d.report);if(p)openReport(p)}
+  if(d.ban){const p=parts.get(d.ban);if(p&&d.sure){banUser(p.who,p.name).then(()=>lk("remove",{identity:p.key,name:p.name}).catch(()=>{})).then(()=>{dropPeer(p.key);toast(clean(p.name)+" is banned from wecamIvan");renderPlist()})}else{d.sure=1;b.textContent="Tap again to ban"}return}
+  if(d.kick){const p=parts.get(d.kick);if(p&&d.sure)hostKick(d.kick);else{d.sure=1;b.textContent="Tap again to remove"}}};
+$("#search").oninput=renderPlist;
+
+/* ================= MEETING FEATURES: reactions, hand, pin, spotlight, waiting room, co-hosts, reports, polls, files ================= */
+const REACTS=["👍","❤️","😂","👏","🎉","😮"];
+function showReaction(key,e){
+  const tiles=$$(".tile").filter(t=>t.dataset.id===key&&t.offsetParent);
+  if(!tiles.length){const p=parts.get(key);if(p)toast(clean(p.name)+" "+e);return}
+  tiles.forEach(t=>{const s=document.createElement("span");s.className="react";s.textContent=e;t.appendChild(s);setTimeout(()=>s.remove(),2500)});
+}
+function renderReactPop(){$("#reactPop").innerHTML=REACTS.map(e=>`<button type="button" data-react="${e}" aria-label="React ${e}">${e}</button>`).join("")+`<button type="button" class="hand" data-hand>${handUp?"Lower my hand":"✋ Raise hand"}</button>`}
+$("#bReact").onclick=e=>{e.stopPropagation();const p=$("#reactPop");if(p.hidden){renderReactPop();p.hidden=false}else p.hidden=true};
+$("#reactPop").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.react){send({t:"react",e:b.dataset.react});showReaction(TAB,b.dataset.react);$("#reactPop").hidden=true}
+  if(b.dataset.hand!==undefined){handUp=!handUp;broadcastState();toast(handUp?"Your hand is raised":"Hand lowered");$("#reactPop").hidden=true}};
+document.addEventListener("click",e=>{if(!e.target.closest("#reactPop")&&!e.target.closest("#bReact"))$("#reactPop").hidden=true});
+
+/* host tools + waiting list + people rows */
+function meetingRec(){return D.meetings[mid]||{}}
+function setMeeting(patch){return act("meetingSet",{id:mid,patch}).then(()=>{renderPlist();render()}).catch(()=>{})}
+function renderHostTools(){
+  const el=$("#hostTools"),R=D.rules,own=isOwner(),boss=isHost()||own,hl=hostLike(),mr=meetingRec();
+  el.hidden=!hl;if(!hl){el.innerHTML="";return}
+  el.innerHTML=`<button class="btn small" data-ht="muteall">Mute everyone</button>
+    ${R.lockAllowed||own?`<button class="btn small" data-ht="lock">${mr.locked?"Unlock meeting":"Lock meeting"}</button>`:""}
+    ${(R.hostWaiting&&!R.waiting)||own?`<button class="btn small" data-ht="wait">${mr.waiting?"Turn waiting room off":"Turn waiting room on"}</button>`:""}
+    ${mr.spotWho?`<button class="btn small" data-ht="unspot">Stop spotlight</button>`:""}
+    ${boss?`<button class="btn small danger" data-ht="end">End meeting for all</button>`:""}`;
+}
+$("#hostTools").onclick=e=>{const b=e.target.closest("[data-ht]");if(!b)return;const a=b.dataset.ht;
+  if(a==="muteall"){for(const p of parts.values())if(!p.me)hostMute(p.key);toast("Everyone else is muted")}
+  if(a==="lock"){const l=!meetingRec().locked;setMeeting({locked:l}).then(()=>toast(l?"Meeting locked: nobody new can join":"Meeting unlocked"))}
+  if(a==="wait"){const w=!meetingRec().waiting;setMeeting({waiting:w}).then(()=>toast(w?"Waiting room on: you'll let people in":"Waiting room off"))}
+  if(a==="unspot"){setMeeting({spotWho:null}).then(()=>toast("Spotlight stopped"))}
+  if(a==="end"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to end";return}const id=mid;leave(false);endMeeting(id).then(()=>{goHome();toast("Meeting ended for everyone")})}};
+function renderWaitSec(){
+  const el=$("#waitSec");if(!hostLike()||!waitList.size){el.innerHTML="";return}
+  el.innerHTML=`<div class="wsec"><div class="row" style="justify-content:space-between"><b>Waiting to join (${waitList.size})</b><button class="btn small primary" data-admitall>Admit all</button></div>
+    ${[...waitList.entries()].map(([k,v])=>`<div class="prow"><span class="avs" style="--h:${hueOf(v.who)}">${esc(initials(v.name))}</span><span class="n">${esc(clean(v.name))}<small>${v.guest?"guest":"account"}</small></span><button class="btn small primary" data-admit="${esc(k)}">Admit</button><button class="btn small" data-deny="${esc(k)}">Deny</button></div>`).join("")}</div>`;
+}
+$("#waitSec").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.admitall!==undefined){for(const k of [...waitList.keys()])lk("admit",{identity:k}).catch(()=>{});waitList.clear();updateWaitUI();toast("Everyone waiting was let in")}
+  if(b.dataset.admit){lk("admit",{identity:b.dataset.admit}).catch(()=>{});waitList.delete(b.dataset.admit);updateWaitUI()}
+  if(b.dataset.deny){lk("deny",{identity:b.dataset.deny}).catch(()=>{});waitList.delete(b.dataset.deny);updateWaitUI()}};
+
+/* reports */
+let repTarget=null,repReason="";
+function openReport(p){
+  repTarget={who:p.who,name:p.name,guest:!!p.guest};repReason="";
+  $("#repT").textContent="Report "+clean(p.name);$("#repText").value="";
+  $("#repReasons").innerHTML=["Harassment or bullying","Inappropriate video","Hateful language","Spam","Didn't belong in the meeting","Something else"].map(r=>`<button type="button" data-rr="${r}">${r}</button>`).join("");
+  $("#mReport").hidden=false;
+}
+$("#repReasons").onclick=e=>{const b=e.target.closest("[data-rr]");if(!b)return;repReason=b.dataset.rr;$$("#repReasons button").forEach(x=>x.classList.toggle("sel",x===b))};
+$("#repCancel").onclick=()=>$("#mReport").hidden=true;
+$("#repSend").onclick=()=>{if(!repReason)return toast("Pick a reason first");const t=repTarget;
+  act("report",{target:t,reason:repReason,details:$("#repText").value.trim().slice(0,500),meetingId:M?M.id:null,byName:ME.name}).then(()=>{$("#mReport").hidden=true;toast("Report sent to the owner. Thank you.")}).catch(()=>{})};
+
+/* polls */
+const polls=new Map();
+function pollCard(id){
+  const pl=polls.get(id);if(!pl)return;const counts=pl.opts.map(()=>0);for(const v of pl.votes.values())if(counts[v]!==undefined)counts[v]++;
+  const total=[...pl.votes.values()].length,mine=pl.votes.get(TAB),canEnd=pl.fromKey===TAB||hostLike();
+  pl.el.innerHTML=`<small>${esc(clean(pl.byName))} started a poll${pl.closed?" · closed":""}</small><b style="display:block;margin:4px 0">${esc(clean(pl.q))}</b>
+    ${pl.opts.map((o,i)=>{const pct=total?Math.round(counts[i]/total*100):0;return `<button type="button" class="pollopt${mine===i?" sel":""}" data-vote="${i}" data-poll="${id}"${pl.closed?" disabled":""}><span style="width:${pct}%"></span><em>${esc(clean(o))}</em><i>${counts[i]} · ${pct}%</i></button>`}).join("")}
+    <div class="mact"><span class="note" style="font-size:12px">${total} vote${total===1?"":"s"}</span>${canEnd&&!pl.closed?`<button type="button" data-pollend="${id}">Close poll</button>`:""}</div>`;
+}
+function addPoll(id,q,opts,byName,fromKey){
+  const e=$("#chatEmpty");if(e)e.remove();
+  const el=document.createElement("div");el.className="msg poll";$("#chatLog").appendChild(el);
+  polls.set(id,{q,opts,byName,fromKey,votes:new Map(),closed:false,el});pollCard(id);$("#chatLog").scrollTop=1e9;
+}
+$("#chatLog").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.vote!==undefined){const pl=polls.get(b.dataset.poll);if(!pl||pl.closed)return;pl.votes.set(TAB,+b.dataset.vote);send({t:"vote",id:b.dataset.poll,v:+b.dataset.vote});pollCard(b.dataset.poll)}
+  if(b.dataset.pollend){const pl=polls.get(b.dataset.pollend);if(pl){pl.closed=true;send({t:"pollend",id:b.dataset.pollend});pollCard(b.dataset.pollend)}}
+  if(b.dataset.cedit){const c=chatMsgs.get(b.dataset.cedit);if(!c)return;chatEditing=c;$("#chatText").value=c.raw;$("#chatText").focus();$("#chatHint").textContent="Editing your message. Send to save it, or clear the box to cancel."}
+  if(b.dataset.cdel){const c=chatMsgs.get(b.dataset.cdel);if(!c)return;send(c.to?{t:"chatdel",id:c.id,to:c.to}:{t:"chatdel",id:c.id});markDeleted(c)}});
+function openPollForm(){
+  const f=$("#pollForm");f.hidden=!f.hidden;if(!f.hidden){$("#pollQ").value="";$$("#pollForm .popt").forEach((x,i)=>x.value="");$("#pollQ").focus()}
+}
+function sendPoll(){
+  const q=$("#pollQ").value.trim(),opts=$$("#pollForm .popt").map(x=>x.value.trim()).filter(Boolean);
+  if(!q)return toast("Type a question");if(opts.length<2)return toast("Add at least two answers");
+  const id=uid(8);send({t:"poll",id,q,opts,name:ME.name});addPoll(id,q,opts,ME.name,TAB);$("#pollForm").hidden=true;
+}
+
+/* files in chat */
+function addFileMsg(from,f,priv,mine,toName,id,fromKey){
+  const d=addChat(from,"",priv,mine,toName,id,fromKey,true);if(!d)return;
+  const box=d.textEl;box.textContent="";
+  const safe=typeof f.data==="string"&&f.data.startsWith("data:")&&!/^data:(text\/html|image\/svg|application\/(x-)?javascript)/i.test(f.data);
+  if(safe&&/^data:image\/(png|jpe?g|gif|webp);/i.test(f.data)){const im=document.createElement("img");im.src=f.data;im.alt=f.name;im.style.cssText="max-width:100%;border-radius:8px;display:block;margin-bottom:4px";box.appendChild(im)}
+  const a=document.createElement("a");a.textContent="📎 "+f.name+" ("+Math.max(1,Math.round(f.size/1024))+" KB)";a.style.color="var(--ink)";
+  if(safe){a.href=f.data;a.download=f.name}else a.removeAttribute("href");box.appendChild(a);
+}
+$("#chatFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const R=D.rules,max=(R.fileMB||0)*1048576;
+  if(!R.files&&!isOwner())return toast("The owner has turned off file sharing");if(f.size>max&&!isOwner())return toast("Files can be up to "+R.fileMB+" MB");
+  const to=$("#chatTo").value,p=parts.get(to);
+  if(!room||!room.localParticipant.sendFile)return toast("File sharing needs the latest video tools. Reload wecamIvan.");
+  const opt={topic:"wecam-file",attributes:{priv:to?"1":"0"}};if(to)opt.destinationIdentities=[to];
+  toast("Sending "+f.name+"…");
+  room.localParticipant.sendFile(f,opt).then(()=>{const rd=new FileReader();rd.onload=()=>addFileMsg(ME.name,{name:f.name.slice(0,120),size:f.size,data:rd.result},!!to,true,p?.name,uid(8),TAB);rd.readAsDataURL(f)}).catch(()=>toast("That file couldn't be sent."))};
+
+/* --- screen sharing --- */
+async function startShare(){
+  if(!navigator.mediaDevices?.getDisplayMedia)return toast("Screen sharing from phones isn't supported yet. It works from a computer in Chrome, Edge, Firefox or Safari.");
+  const other=[...parts.values()].find(p=>p.sharing&&!p.me);if(other)return toast(clean(other.name)+" is already sharing. Wait until they stop.");
+  try{screenStream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:15},audio:false})}catch(e){if(e.name!=="NotAllowedError")toast("Couldn't share your screen.");return}
+  if(!inMeet){screenStream.getTracks().forEach(t=>t.stop());screenStream=null;return}
+  screenTrack=screenStream.getVideoTracks()[0];screenTrack.onended=()=>stopShare();
+  if(room&&room.state==="connected"){try{screenPub=await room.localParticipant.publishTrack(screenTrack,{source:LK.Track.Source.ScreenShare,name:"screen"})}catch(e){toast("Screen sharing isn't allowed for you in this meeting.");stopShare(true);return}}
+  syncButtons();broadcastState();toast("You're sharing your screen. Everyone in the meeting can see it.");
+}
+function stopShare(quiet){
+  if(!screenTrack)return;screenTrack.onended=null;const st=screenTrack;
+  if(room&&screenPub){try{room.localParticipant.unpublishTrack(st,true)}catch(e){}}screenPub=null;
+  screenStream.getTracks().forEach(t=>t.stop());screenTrack=null;screenStream=null;syncButtons();
+  if(!quiet){broadcastState();toast("You stopped sharing")}
+}
+$("#bShare").onclick=()=>screenTrack?stopShare():startShare();
+
+/* --- owner (Immanuel Massiah): password, premium panel, linked accounts, app bans --- */
+const DEFAULT_OWNER_PW="1234567890";let ownerTries=0,ownerLockUntil=0;
+function isOwner(){return !!ME&&ME.kind==="acct"&&ownerLinked(ME.id)}
+const TAB_OWNER_KEY="1";
+function banUser(id,name){return act("ban",{who:id,name})}
+function unbanUser(id){return act("unban",{who:id})}
+function checkBan(){
+  if(!ME||!D.appBans[ME.id]||isOwner())return;
+  if(inMeet)leave(true);
+  sb.auth.signOut().catch(()=>{});ME=null;
+  $$(".modal").forEach(m=>m.hidden=true);
+  notice("You've been banned","The owner of wecamIvan banned this account from the app.",()=>showAuth());
+}
+function renderAbout(){
+  const own=isOwner();
+  $$("[data-about]").forEach(el=>{el.innerHTML=`<div class="logo" style="font-size:18px">we<b>Cam</b><small>Ivan</small></div>
+    <span class="note">Owner: <button class="ownerBtn" data-owner>Immanuel Massiah</button></span>
+    ${own?'<div class="row"><span class="badge gold">OWNER · CEO · Premium</span><button class="btn small" data-owner>Open owner panel</button></div><span class="note">Video service: '+vmodeLabel(D.video.mode)+'</span>':""}
+    <span class="note">Video and sound between people travel encrypted (WebRTC DTLS-SRTP).</span>`});
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-owner]"))isOwner()?openOwnerPanel():openOwnerLogin()});
+function ownerModal(html){$("#ownerBody").innerHTML=html;$("#mOwner").hidden=false}
+function closeOwner(){$("#mOwner").hidden=true;renderAbout();if(inMeet&&!$("#people").hidden)renderPlist()}
+function openOwnerLogin(){
+  if(!ME||ME.kind!=="acct")return ownerModal(`<h2>Owner sign-in</h2><p class="note">Log in with your own wecamIvan account first. The owner password then links that account as the owner.</p><button class="btn primary" id="oCancel">OK</button>`),$("#oCancel").onclick=closeOwner;
+  ownerModal(`<h2>Owner sign-in</h2><p class="note">This area is only for the owner of wecamIvan.</p>
+    <form id="oForm" style="display:grid;gap:12px"><label>Owner password<input type="password" id="oPw" autocomplete="current-password"></label>
+    <div class="row"><button class="btn primary">Unlock</button><button type="button" class="btn" id="oCancel">Cancel</button></div><p class="err" id="oErr" hidden></p></form>`);
+  $("#oPw").focus();$("#oCancel").onclick=closeOwner;
+  $("#oForm").onsubmit=async e=>{e.preventDefault();const err=$("#oErr"),pw=$("#oPw").value;err.hidden=true;
+    try{const r=await api("ownerUnlock",{password:pw});
+      if(r.status==="wrong"){err.textContent="Wrong password.";err.hidden=false;return}
+      if(r.status==="needNew")return openSetPassword(true,pw);
+      openOwnerPanel()}catch(x){err.textContent=x.message;err.hidden=false}};
+}
+function openSetPassword(forced,oldPw){
+  ownerModal(`<h2>${forced?"Choose a new owner password":"Change owner password"}</h2>
+    <p class="note">${forced?"For security, replace the starting password before going on.":"Use at least 8 characters."}</p>
+    <form id="pForm" style="display:grid;gap:12px">${forced?"":'<label>Current owner password<input type="password" id="np0" autocomplete="current-password"></label>'}<label>New password<input type="password" id="np1" autocomplete="new-password"></label><label>Type it again<input type="password" id="np2" autocomplete="new-password"></label>
+    <div class="row"><button class="btn primary">Save password</button><button type="button" class="btn" id="pCancel">Cancel</button></div><p class="err" id="pErr" hidden></p></form>`);
+  (forced?$("#np1"):$("#np0")).focus();
+  $("#pCancel").onclick=()=>{if(forced)closeOwner();else openOwnerPanel()};
+  $("#pForm").onsubmit=async e=>{e.preventDefault();const a=$("#np1").value,b=$("#np2").value,err=$("#pErr");
+    const bad=a.length<8?"Use at least 8 characters.":a===DEFAULT_OWNER_PW?"Choose something other than the starting password.":a!==b?"The two passwords don't match.":"";
+    if(bad){err.textContent=bad;err.hidden=false;return}
+    try{const r=await api("ownerSetPassword",{password:forced?oldPw:$("#np0").value,newPassword:a});
+      if(r.status==="wrong"){err.textContent="The current password is wrong.";err.hidden=false;return}
+      toast("Owner password saved");openOwnerPanel()}catch(x){err.textContent=x.message;err.hidden=false}};
+}
+let ownerTab="overview",pendingRestore=null;
+function downloadText(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const RULE_GROUPS=[
+ ["Who can use wecamIvan",[["guests","Guests can join (no account needed)"],["guestCreate","Guests can create meetings"],["signups","New accounts can sign up"]]],
+ ["Meeting security",[["waiting","Waiting room in every meeting (hosts let people in)"],["hostWaiting","Hosts can turn on a waiting room"],["passcode","New meetings get a passcode"],["lockAllowed","Hosts can lock their meetings"],["reports","People can report others to you"]]],
+ ["In meetings",[["muteOnEntry","Everyone joins muted"],["selfUnmute","People can unmute themselves after a host mutes them"],["camRequired","Cameras must stay on"],["cohosts","Hosts can make co-hosts"],["spotlight","Hosts can spotlight someone for everyone"],["reactions","Reactions and raise hand"],["chimes","Sound when people join or leave"],["audioOnly","People can use audio-only mode"]]],
+ ["Chat and sharing",[["chat","Chat"],["chatHostsOnly","Only hosts can send chat messages"],["privateChat","Private messages"],["editMsgs","People can edit and delete their own messages"],["polls","Hosts can run polls"],["files","Sending files in chat"],["screenShare","Screen sharing"],["shareHostsOnly","Only hosts can share their screen"]]],
+ ["Language filter",[["badWords","Hide bad words in names and chat"]]]];
+const RULE_LABELS=[["guests","Guests can join (no account needed)"],["guestCreate","Guests can create meetings"],["signups","New accounts can sign up"],["chat","Chat in meetings"],["privateChat","Private messages to one person"],["screenShare","Screen sharing"]];
+const fmtDur=min=>min%60===0?(min/60)+(min===60?" hour":" hours"):min+" minutes";
+const vmodeLabel=m=>m==="agora"?"Agora":m==="self"?"My LiveKit server":"LiveKit Cloud";
+const vmark=id=>D.users[id]?.verified?' <span class="vf" title="Verified by the owner">✓</span>':"";
+function openOwnerPanel(tab){
+  if(tab)ownerTab=tab;
+  D=loadDB()||D;const R=D.rules;
+  const live=Object.values(D.meetings).filter(m=>!isOver(m)).sort((a,b)=>b.created-a.created);
+  const accts=Object.values(D.users).filter(u=>!u.demo);
+  const tabs=[["overview","Overview"],["meetings","Meetings"],["people","People"],["reports","Reports"+(D.reports.length?" ("+D.reports.length+")":"")],["activity","Activity"],["rules","App rules"],["video","Video service"],["security","Security"]];
+  let body="";
+  if(ownerTab==="overview"){
+    const stats=[[accts.length,"Accounts"],[live.length,"Live meetings"],[live.filter(m=>m.expires).length,"Guest meetings live"],[Object.keys(D.appBans).length,"Banned"],[accts.filter(u=>u.verified).length,"Verified"],[D.follows.length,"Follows"]];
+    body=`<div class="ostats">${stats.map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+      <div class="sec"><b>Maintenance mode</b><p class="note">Closes wecamIvan to everyone except you. People in meetings are sent out, and anyone opening the app sees a "back soon" message.</p>
+        <label class="tog"><input type="checkbox" id="oMaint"${R.maintenance?" checked":""}><span>${R.maintenance?"On: only the owner can use the app":"Off: the app is open"}</span></label></div>
+      <div class="sec"><b>Announcement</b><p class="note">Shows as a banner at the top of the home screen and in every meeting.</p>
+        <textarea id="oAnn" maxlength="200" rows="2" placeholder="e.g. New feature: screen sharing is here!">${esc(R.announcement)}</textarea>
+        <div class="row"><button class="btn small primary" id="oAnnPost">Post announcement</button>${R.announcement?'<button class="btn small" id="oAnnClear">Remove it</button>':""}</div></div>
+      <div class="sec"><b>Backup</b><p class="note">Download everything (accounts, follows, meetings, rules, reports, activity) or a list of accounts. Restore puts a backup back, replacing what's here now.</p>
+        <div class="row"><button class="btn small" id="oBak">Download backup</button><button class="btn small" id="oCsv">Download accounts list</button><label class="btn small" style="cursor:pointer">Restore from backup<input type="file" id="oRestore" accept=".json,application/json" hidden></label></div>
+        ${pendingRestore?`<div class="row"><span class="note">Backup ready: ${Object.keys(pendingRestore.users).length} accounts, ${Object.keys(pendingRestore.meetings).length} meetings.</span><button class="btn small danger" id="oRestoreGo">Replace all data with this backup</button><button class="btn small" id="oRestoreNo">Cancel</button></div>`:""}</div>`;
+  }
+  if(ownerTab==="meetings"){
+    body=`<div class="sec"><div class="row" style="justify-content:space-between"><b>Live meetings (${live.length})</b>${live.length?'<button class="btn small danger" id="oEndAll">End all meetings</button>':""}</div>
+      <p class="note">You can join any meeting, even without an invite, and end any meeting for everyone in it.</p>
+      ${live.map(m=>`<div class="mtg"><b>${esc(m.title)}</b><span class="note">Host: ${esc(m.hostName)}${m.expires?" (guest) · ends "+new Date(m.expires).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""} · started ${new Date(m.created).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})} · ${m.invited.length} invited</span>
+        <span class="note">${[m.locked?"🔒 locked":"",m.waiting?"waiting room on":"",m.passcode?"passcode "+m.passcode:"",(m.cohosts||[]).length?(m.cohosts.length+" co-host"+(m.cohosts.length>1?"s":"")):""].filter(Boolean).join(" · ")||"open meeting"}</span>
+        <div class="row"><button class="btn small primary" data-ojoin="${m.id}">Join</button><button class="btn small" data-ocopy="${m.id}">Copy link</button><button class="btn small" data-olock="${m.id}">${m.locked?"Unlock":"Lock"}</button><button class="btn small" data-owait="${m.id}">${m.waiting?"Waiting room off":"Waiting room on"}</button><button class="btn small danger" data-oend="${m.id}">End for everyone</button></div></div>`).join("")||'<p class="empty">No meetings running right now.</p>'}</div>`;
+  }
+  if(ownerTab==="people"){
+    const bannedGuests=Object.entries(D.appBans).filter(([id])=>!D.users[id]);
+    body=`<div class="sec"><b>All accounts (${accts.length})</b><p class="note">Verify trusted people (they get a blue ✓), ban troublemakers, or delete an account completely.</p>
+      <input type="search" id="uQ" placeholder="Search by name or username"><div id="uList"></div>
+      ${bannedGuests.length?`<b style="font-size:14px">Banned guests</b>`+bannedGuests.map(([id,b])=>`<div class="urow"><span class="pn">${esc(b.name)}<small>guest</small></span><button class="btn small" data-unban="${esc(id)}">Unban</button></div>`).join(""):""}</div>`;
+  }
+  if(ownerTab==="reports"){
+    const fmt=t=>new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    body=`<div class="sec"><b>Reports from people (${D.reports.length})</b><p class="note">Newest first. Banning someone signs them out and stops them using the app.</p>
+      ${D.reports.map(r=>`<div class="rep"><div class="row" style="justify-content:space-between"><b>${esc(r.target.name)}${r.target.guest?" (guest)":""}</b><span class="note">${fmt(r.at)}</span></div>
+        <span class="note">${esc(r.reason)} · reported by ${esc(r.by.name)}${r.meeting?" in “"+esc(r.meeting.title)+"”":""}</span>${r.details?`<p style="margin:0">${esc(r.details)}</p>`:""}
+        <div class="row">${D.appBans[r.target.who]?'<span class="badge">Banned</span>':ownerLinked(r.target.who)?"":`<button class="btn small danger" data-rban="${r.id}">Ban from app</button>`}<button class="btn small" data-rdis="${r.id}">Dismiss</button></div></div>`).join("")||'<p class="empty">No reports. Good news.</p>'}</div>`;
+  }
+  if(ownerTab==="activity"){
+    const fmt=t=>new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    body=`<div class="sec"><div class="row" style="justify-content:space-between"><b>Activity (${D.log.length})</b>${D.log.length?'<button class="btn small" id="oLogClear">Clear log</button>':""}</div><p class="note">What's happened in wecamIvan, newest first. Keeps the last 300 events.</p>
+      <div>${D.log.map(l=>`<div class="logrow"><time>${fmt(l.at)}</time><span>${esc(l.text)}</span></div>`).join("")||'<p class="empty">Nothing yet.</p>'}</div></div>`;
+  }
+  if(ownerTab==="rules"){
+    body=`<div class="sec"><b>App rules</b><p class="note">These apply to everyone except you. Changes reach open screens right away.</p>
+      ${RULE_GROUPS.map(([g,items])=>`<div class="rgroup"><h3>${g}</h3>${items.map(([k,l])=>`<label class="tog"><input type="checkbox" data-rule="${k}"${R[k]?" checked":""}><span>${l}</span></label>`).join("")}
+        ${g==="Language filter"?`<label>Words to hide (separate with commas)<textarea id="rBad" rows="2">${esc(R.badList)}</textarea></label>`:""}
+        ${g==="Chat and sharing"?`<label>Largest file people can send (MB, 1–25)<input type="number" id="rFile" min="1" max="25" value="${R.fileMB}"></label>`:""}</div>`).join("")}
+      <div class="rgroup"><h3>Limits and quality</h3>
+      <label>Guest meeting length (minutes, 10–600)<input type="number" id="rGuestMin" min="10" max="600" step="5" value="${R.guestMin}"></label>
+      <label>Account meeting length (minutes, 0 = no limit)<input type="number" id="rAcctMin" min="0" max="1440" step="5" value="${R.acctMin}"></label>
+      <label>Most people allowed in one meeting (2–200)<input type="number" id="rMax" min="2" max="200" value="${R.maxPeople}"></label>
+      <label>Video quality<select id="rQual"><option value="360"${R.quality==="360"?" selected":""}>Low (360p): best for weak internet</option><option value="720"${R.quality==="720"?" selected":""}>HD (720p): recommended</option><option value="1080"${R.quality==="1080"?" selected":""}>Full HD (1080p): needs fast internet</option></select></label></div>
+      <div class="row"><button class="btn small primary" id="rSave">Save rules</button><button class="btn small" id="rReset">Back to defaults</button></div><p class="err" id="rErr" hidden></p></div>`;
+  }
+  if(ownerTab==="video"){
+    body=`<div class="sec"><b>Video service</b><p class="note">Choose which service carries meeting video. Each free plan resets every month, so switching when one runs out gives you more free minutes: about 5,000 a month on LiveKit Cloud plus 10,000 on Agora. Your own LiveKit server has no minute limit.</p>
+      <div class="vswitch" role="group" aria-label="Video service"><button type="button" data-vmode="cloud">LiveKit Cloud</button><button type="button" data-vmode="self">My LiveKit server</button><button type="button" data-vmode="agora">Agora</button></div>
+      <label>Free time each month for a meeting of this many people<input type="number" id="vPeople" min="2" max="200" value="30"></label>
+      <div class="ostats" id="vHours"></div>
+      <label id="vAgoraBox">Agora App ID<input type="text" id="vAgora" placeholder="32 letters and numbers from the Agora console" autocapitalize="off" spellcheck="false"></label>
+      <label id="vCloudBox">LiveKit Cloud address<input type="text" id="vCloud" placeholder="wss://your-project.livekit.cloud" autocapitalize="off" spellcheck="false"></label>
+      <label id="vSelfBox">My server's address<input type="text" id="vSelf" placeholder="wss://live.wecamivan.com" autocapitalize="off" spellcheck="false"></label>
+      <div class="row"><button type="button" class="btn small primary" id="vSave">Save and switch</button><button type="button" class="btn small" id="vTest">Test connection</button></div>
+      <div class="vstat" id="vStat"><i></i><span></span></div>
+      <p class="note">Hours are per month, shared across all meetings. Meetings already running stay where they are; new meetings use the chosen service. In this prototype, video still runs between tabs on this device; the switch takes effect once wecamIvan is connected to these services. In the live version this choice is saved on the server, and secret keys (LiveKit API secret, Agora App Certificate) stay locked in Supabase, never in the app.</p></div>`;
+  }
+  if(ownerTab==="security"){
+    const linked=D.owner.linked.map(id=>D.users[id]).filter(Boolean);
+    body=`<div class="sec"><b>Linked accounts</b><p class="note">Log in with any linked account and wecamIvan knows you're the owner. The server checks this, so nobody can fake it from their phone.</p>
+      ${linked.map(u=>`<div class="urow"><span class="avs" style="--h:${hueOf(u.id)}">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}<small>@${esc(u.username)}</small></span><button class="btn small" data-unlink="${u.id}">Unlink</button></div>`).join("")||'<p class="empty">No accounts linked yet.</p>'}
+
+      <form id="linkForm" style="display:grid;gap:8px"><span class="note">Link another of your accounts:</span><input type="text" id="lkUser" placeholder="Username" autocapitalize="off"><input type="password" id="lkPw" placeholder="That account's password"><button class="btn">Link account</button><p class="err" id="lkErr" hidden></p></form></div>
+      <div class="sec row"><button class="btn" id="chPw">Change owner password</button></div>`;
+  }
+  ownerModal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Owner · Premium</h2><span class="badge gold">Immanuel Massiah · OWNER · CEO</span></div>
+    <div class="seg otabs">${tabs.map(([k,l])=>`<button type="button" data-otab="${k}" class="${k===ownerTab?"sel":""}">${l}</button>`).join("")}</div>
+    ${body}
+    <div class="row" style="justify-content:flex-end"><button class="btn primary" id="oClose">Close</button></div>`);
+  $$("[data-otab]").forEach(b=>b.onclick=()=>openOwnerPanel(b.dataset.otab));
+  $("#oClose").onclick=closeOwner;
+  const ob=$("#ownerBody");
+  ob.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+    if(d.ojoin){$("#mOwner").hidden=true;if(inMeet)leave(true);goLobby(d.ojoin)}
+    if(d.ocopy)copy(meetingLink(d.ocopy));
+    if(d.oend){if(!d.sure){d.sure=1;b.textContent="Tap again to end";return}endMeeting(d.oend).then(()=>{toast("Meeting ended for everyone");openOwnerPanel()})}
+    if(d.unlink){act("ownerUnlink",{id:d.unlink}).then(()=>openOwnerPanel()).catch(()=>{})}
+    if(d.unban){unbanUser(d.unban).then(()=>{toast("Unbanned");openOwnerPanel()}).catch(()=>{})}
+    if(d.olock){const m=D.meetings[d.olock];act("meetingAdmin",{id:d.olock,patch:{locked:!(m&&m.locked)}}).then(()=>{toast("Updated");openOwnerPanel()}).catch(()=>{})}
+    if(d.owait){const m=D.meetings[d.owait];act("meetingAdmin",{id:d.owait,patch:{waiting:!(m&&m.waiting)}}).then(()=>{toast("Updated");openOwnerPanel()}).catch(()=>{})}
+    if(d.rban){const r=D.reports.find(x=>x.id===d.rban);if(r)banUser(r.target.who,r.target.name).then(()=>{toast(r.target.name+" is banned");openOwnerPanel()}).catch(()=>{})}
+    if(d.rdis){act("reportDismiss",{id:d.rdis}).then(()=>openOwnerPanel()).catch(()=>{})}};
+  const lc=$("#oLogClear");if(lc)lc.onclick=()=>{if(!lc.dataset.sure){lc.dataset.sure=1;lc.textContent="Tap again to clear";return}act("logClear").then(()=>openOwnerPanel()).catch(()=>{})};
+  if(ownerTab==="overview"){
+    $("#oMaint").onchange=e=>{const on=e.target.checked;act("maintenance",{on}).then(()=>{toast(on?"Maintenance mode on":"wecamIvan is open again");openOwnerPanel()}).catch(()=>openOwnerPanel())};
+    $("#oAnnPost").onclick=()=>{const t=$("#oAnn").value.trim();if(!t)return toast("Type the announcement first");act("announcement",{text:t}).then(()=>{toast("Announcement posted");openOwnerPanel()}).catch(()=>{})};
+    $("#oBak").onclick=()=>{downloadText("wecamIvan-backup-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(D,null,1),"application/json")};
+    $("#oCsv").onclick=()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const rows=[["Name","Username","Joined","Followers","Following","Verified","Banned","Demo"]].concat(Object.values(D.users).map(u=>[u.name,u.username,u.created?new Date(u.created).toISOString().slice(0,10):"",followers(u.id).length,following(u.id).length,u.verified?"yes":"",D.appBans[u.id]?"yes":"",u.demo?"yes":""]));downloadText("wecamIvan-accounts.csv",rows.map(r=>r.map(q).join(",")).join("\n"),"text/csv")};
+    $("#oRestore").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){return toast("That file isn't a wecamIvan backup")}if(!j||typeof j!=="object"||typeof j.users!=="object"||typeof j.meetings!=="object"||!Array.isArray(j.follows))return toast("That file isn't a wecamIvan backup");pendingRestore=j;openOwnerPanel()})};
+    const rg=$("#oRestoreGo");if(rg)rg.onclick=()=>{const j=pendingRestore;pendingRestore=null;act("restore",{data:j}).then(()=>{toast("Backup restored");openOwnerPanel()}).catch(()=>openOwnerPanel())};
+    const rn=$("#oRestoreNo");if(rn)rn.onclick=()=>{pendingRestore=null;openOwnerPanel()};
+    const c=$("#oAnnClear");if(c)c.onclick=()=>{act("announcement",{text:""}).then(()=>{toast("Announcement removed");openOwnerPanel()}).catch(()=>{})};
+  }
+  if(ownerTab==="meetings"){const a=$("#oEndAll");if(a)a.onclick=()=>{if(!a.dataset.sure){a.dataset.sure=1;a.textContent="Tap again to end all";return}Promise.all(live.map(m=>endMeeting(m.id))).then(()=>{toast("All meetings ended");openOwnerPanel()})}}
+  if(ownerTab==="people"){
+    const draw=()=>{const q=$("#uQ").value.toLowerCase();
+      const list=Object.values(D.users).filter(u=>!q||u.name.toLowerCase().includes(q)||u.username.includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+      $("#uList").innerHTML=list.map(u=>{const own=ownerLinked(u.id),ban=!!D.appBans[u.id];
+        return `<div class="urow"><span class="avs" style="--h:${hueOf(u.id)}">${esc(initials(u.name))}</span><span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${own?" · owner":""}${u.demo?" · demo":""}${ban?" · banned":""} · ${followers(u.id).length} followers</small></span>
+          ${own?"":`<button class="btn small" data-uren="${u.id}">Rename</button><button class="btn small" data-uver="${u.id}">${u.verified?"Unverify":"Verify"}</button><button class="btn small${ban?"":" danger"}" data-uban="${u.id}">${ban?"Unban":"Ban"}</button><button class="btn small danger" data-udel="${u.id}">Delete</button>`}</div>`}).join("")||'<p class="empty">No accounts found.</p>'};
+    draw();$("#uQ").oninput=draw;
+    $("#uList").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;
+      if(d.uren){const row=b.closest(".urow");if(row.nextElementSibling&&row.nextElementSibling.classList.contains("renf"))return;const u=D.users[d.uren];const f=document.createElement("form");f.className="renf row";f.innerHTML='<input type="text" maxlength="30"><button class="btn small primary">Save name</button>';f.querySelector("input").value=u.name;row.after(f);f.querySelector("input").focus();
+        f.onsubmit=ev=>{ev.preventDefault();const v=f.querySelector("input").value.trim();if(!v)return;act("rename",{id:d.uren,name:v}).then(()=>{toast("Name changed");draw()}).catch(()=>{})};return}
+      if(d.uver){act("verify",{id:d.uver}).then(draw).catch(()=>{})}
+      if(d.uban){const was=!!D.appBans[d.uban];(was?unbanUser(d.uban):banUser(d.uban,D.users[d.uban]?.name)).then(()=>{toast(was?"Unbanned":"Banned from wecamIvan");draw()}).catch(()=>{})}
+      if(d.udel){if(!d.sure){d.sure=1;b.textContent="Tap again to delete";return}deleteAccount(d.udel).then(()=>{toast("Account deleted");draw()}).catch(()=>{})}};
+  }
+  if(ownerTab==="rules"){
+    $("#rSave").onclick=()=>{const gm=+$("#rGuestMin").value,mx=+$("#rMax").value,err=$("#rErr");
+      if(!(gm>=10&&gm<=600))return err.textContent="Guest meeting length must be 10 to 600 minutes.",err.hidden=false;
+      if(!(mx>=2&&mx<=200))return err.textContent="Meeting size must be 2 to 200 people.",err.hidden=false;
+      const am=+$("#rAcctMin").value,fm=+$("#rFile").value;
+      if(!(am>=0&&am<=1440))return err.textContent="Account meeting length must be 0 to 1440 minutes.",err.hidden=false;
+      if(!(fm>=1&&fm<=25))return err.textContent="File size must be 1 to 25 MB.",err.hidden=false;
+      const patch={guestMin:Math.round(gm),maxPeople:Math.round(mx),acctMin:Math.round(am),fileMB:Math.round(fm),quality:$("#rQual").value,badList:$("#rBad").value.slice(0,2000)};$$("[data-rule]").forEach(c=>patch[c.dataset.rule]=c.checked);
+      act("rules",{patch}).then(()=>{toast("Rules saved");openOwnerPanel()}).catch(()=>{})};
+    $("#rReset").onclick=()=>{act("rulesReset").then(()=>{toast("Rules reset");openOwnerPanel()}).catch(()=>{})};
+  }
+  if(ownerTab==="video"){
+    let vmode=D.video.mode;
+    $("#vCloud").value=D.video.cloudUrl||"";$("#vSelf").value=D.video.selfUrl||"";$("#vAgora").value=D.video.agoraAppId||"";
+    const vStat=(cls,txt)=>{const e=$("#vStat");e.className="vstat"+(cls?" "+cls:"");e.querySelector("span").textContent=txt};
+    const showMode=()=>{$$("[data-vmode]").forEach(b=>{b.classList.toggle("sel",b.dataset.vmode===vmode);b.setAttribute("aria-pressed",b.dataset.vmode===vmode)});$("#vCloudBox").hidden=vmode!=="cloud";$("#vSelfBox").hidden=vmode!=="self";$("#vAgoraBox").hidden=vmode!=="agora";$("#vTest").hidden=vmode==="agora"};
+    const activeLabel=()=>{const v=D.video,u=v.mode==="cloud"?v.cloudUrl:v.mode==="self"?v.selfUrl:v.agoraAppId;return "In use: "+vmodeLabel(v.mode)+(u?" ("+(v.mode==="agora"?"App ID …"+u.slice(-4):u)+")":v.mode==="agora"?" (no App ID saved yet)":" (no address saved yet)")};
+    const drawHours=()=>{const n=Math.min(200,Math.max(2,Math.round(+$("#vPeople").value)||30)),h=m=>{const t=Math.floor(m/n);return t>=60?Math.floor(t/60)+" h "+(t%60)+" min":t+" min"};
+      $("#vHours").innerHTML=`<div class="stat"><b>${h(5000)}</b><span>LiveKit Cloud (5,000 min)</span></div><div class="stat"><b>${h(10000)}</b><span>Agora (10,000 min)</span></div><div class="stat"><b>${h(15000)}</b><span>Both, switching when one runs out</span></div><div class="stat"><b>No limit</b><span>My LiveKit server</span></div>`};
+    drawHours();$("#vPeople").oninput=drawHours;
+    showMode();vStat("",activeLabel());
+    $$("[data-vmode]").forEach(b=>b.onclick=()=>{vmode=b.dataset.vmode;showMode();vStat("",vmode===D.video.mode?activeLabel():"Not saved yet. Tap Save and switch.")});
+    const vUrl=()=>(vmode==="cloud"?$("#vCloud"):vmode==="self"?$("#vSelf"):$("#vAgora")).value.trim();
+    const vValid=u=>/^wss?:\/\/[a-z0-9.-]+(:\d+)?(\/\S*)?$/i.test(u);
+    $("#vSave").onclick=()=>{const u=vUrl();
+      if(vmode==="agora"){if(!/^[0-9a-f]{32}$/i.test(u))return vStat("bad","An Agora App ID is 32 letters (a–f) and numbers. Copy it from your project in the Agora console.")}
+      else if(!vValid(u))return vStat("bad","Enter an address starting with wss://, like "+(vmode==="cloud"?"wss://your-project.livekit.cloud":"wss://live.wecamivan.com"));
+      act("video",{mode:vmode,url:u}).then(()=>{vStat("ok",activeLabel());toast("Video switched to "+vmodeLabel(vmode))}).catch(e=>vStat("bad",e.message))};
+    $("#vTest").onclick=async()=>{const u=vUrl();if(!vValid(u))return vStat("bad","Enter a valid wss:// address first.");
+      vStat("","Testing "+u+" …");const http=u.replace(/^ws/i,"http");const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+      try{await fetch(http,{mode:"no-cors",signal:ctl.signal,cache:"no-store"});vStat("ok","Reached "+u+". The server is online.")}
+      catch(e){vStat("bad","Couldn't reach "+u+". Check the address, that the server is on, and its firewall ports.")}
+      finally{clearTimeout(t)}};
+  }
+  if(ownerTab==="security"){
+    $("#linkForm").onsubmit=async e=>{e.preventDefault();const err=$("#lkErr");err.hidden=true;
+      try{await api("ownerLinkOther",{username:$("#lkUser").value.trim(),password:$("#lkPw").value});toast("Account linked as owner");openOwnerPanel()}catch(x){err.textContent=x.message;err.hidden=false}};
+    $("#chPw").onclick=()=>openSetPassword(false);
+
+  }
+}
+function deleteAccount(id){return act("deleteAccount",{id})}
+/* rules applied across the app */
+function applyRules(){
+  const R=D.rules,own=isOwner();
+  $$(".annc").forEach(el=>{el.hidden=!R.announcement;el.querySelector("span").textContent=R.announcement});
+  if(!$("#auth").hidden){$('[data-tab="guest"]').hidden=!R.guests;$('[data-tab="signup"]').hidden=!R.signups}
+  if(inMeet){
+    $("#bChat").hidden=!R.chat&&!own;if($("#bChat").hidden&&!$("#chat").hidden)toggleDrawer("chat");
+    const hl=hostLike();
+    $("#bShare").hidden=(!R.screenShare||(R.shareHostsOnly&&!hl))&&!own;if($("#bShare").hidden&&screenTrack){stopShare();toast("Screen sharing was turned off")}
+    $("#bReact").hidden=!R.reactions&&!own;if($("#bReact").hidden&&handUp){handUp=false;broadcastState()}
+    $("#pollBtn").hidden=!(R.polls||own)||!hl;$("#fileBtn").hidden=!(R.files||own);$("#aoBox").hidden=!R.audioOnly&&!own;if($("#aoBox").hidden&&audioOnly){audioOnly=false;$("#audioOnly").checked=false;refreshTiles()}
+    $("#chatText").disabled=R.chatHostsOnly&&!hl;$("#chatText").placeholder=$("#chatText").disabled?"Only hosts can send messages right now":"Type a message";
+    if(R.camRequired&&!hl&&!camOn&&stream?.getVideoTracks().length){setCam(true);toast("Cameras need to stay on in wecamIvan meetings")}
+    applyQuality();renderHostTools();render();if(!$("#people").hidden)renderPlist();
+    if(!$("#chat").hidden)fillChatTo();
+  }
+  if(R.maintenance&&!own&&ME&&(inMeet||!$("#home").hidden||!$("#lobby").hidden))maintenanceStop();
+}
+function maintenanceStop(){
+  if(inMeet)leave(true);stopStream();show("auth");
+  notice("wecamIvan is down for maintenance","The owner is making improvements. Please try again a little later.",()=>showAuth());
+}
+$("#mReport").onclick=e=>{if(e.target.id==="mReport")$("#mReport").hidden=true};
+$("#mOwner").onclick=e=>{if(e.target.id==="mOwner")closeOwner()};
+$("#homeSet").onclick=()=>{const u=ME.kind==="acct"&&D.users[ME.id];$("#homeSetAcct").textContent=u?"Logged in as "+u.name+" (@"+u.username+")":"Guest: "+ME.name;renderAbout();$("#mHomeSet").hidden=false};
+$("#homeSetClose").onclick=()=>$("#mHomeSet").hidden=true;
+renderAbout();
+
+/* --- chat: everyone, or one person privately --- */
+let unread=0,audioOnly=false;
+function resetChat(){chatMsgs.clear();polls.clear();chatEditing=null;$("#pollForm").hidden=true;$("#chatLog").innerHTML='<p class="empty" id="chatEmpty">No messages yet. Pick “Everyone” or one person, then type.</p>';unread=0;$("#chatN").hidden=true;$("#chatText").value=""}
+function fillChatTo(){
+  const sel=$("#chatTo"),cur=sel.value;
+  const ppl=(D.rules.privateChat||isOwner())?[...parts.values()].filter(p=>!p.me&&!p.demo):[];
+  sel.innerHTML='<option value="">Everyone</option>'+ppl.map(p=>`<option value="${esc(p.key)}">${esc(p.name)} (only them)</option>`).join("");
+  sel.value=ppl.some(p=>p.key===cur)?cur:"";chatHint();
+}
+function chatHint(){const k=$("#chatTo").value,p=parts.get(k);$("#chatHint").textContent=p?"Private: only "+p.name+" will see this.":"Everyone in the meeting will see this."}
+$("#chatTo").onchange=chatHint;
+const chatMsgs=new Map();let chatEditing=null;
+function markDeleted(c){c.el.classList.add("gone");c.textEl.textContent="Message deleted";const a=c.el.querySelector(".mact");if(a)a.remove();chatMsgs.delete(c.id)}
+function addChat(from,text,priv,mine,toName,id,fromKey,isFile){
+  const e=$("#chatEmpty");if(e)e.remove();
+  const d=document.createElement("div");d.className="msg"+(mine?" mine":"")+(priv?" priv":"");
+  const h=document.createElement("small");
+  h.textContent=mine?(priv?"You to "+clean(toName):"You to everyone"):clean(from)+(priv?" to you":"");
+  if(priv){const b=document.createElement("b");b.textContent=" · private";h.appendChild(b)}
+  const t=document.createElement("div");t.textContent=clean(text);
+  d.append(h,t);
+  id=id||uid(8);const rec={id,el:d,textEl:t,head:h,raw:text,fromKey:fromKey||TAB,to:mine&&priv?$("#chatTo").value:null};chatMsgs.set(id,rec);
+  const acts=[];if(mine&&D.rules.editMsgs&&!isFile)acts.push(`<button type="button" data-cedit="${id}">Edit</button>`);if((mine&&D.rules.editMsgs)||hostLike())acts.push(`<button type="button" data-cdel="${id}">Delete</button>`);
+  if(acts.length){const m=document.createElement("div");m.className="mact";m.innerHTML=acts.join("");d.appendChild(m)}
+  const log=$("#chatLog");log.appendChild(d);log.scrollTop=log.scrollHeight;return rec;
+}
+$("#chatForm").onsubmit=e=>{e.preventDefault();
+  const text=$("#chatText").value.trim();
+  if(chatEditing){const c=chatEditing;chatEditing=null;chatHint();if(!text){$("#chatText").value="";return}
+    c.raw=text;c.textEl.textContent=clean(text);if(!c.el.querySelector(".ed")){const x=document.createElement("em");x.className="ed";x.textContent="(edited)";c.head.appendChild(x)}
+    send(c.to?{t:"chatedit",id:c.id,text,to:c.to}:{t:"chatedit",id:c.id,text});$("#chatText").value="";return}
+  if(!text)return;
+  if(D.rules.chatHostsOnly&&!hostLike())return toast("Only hosts can send messages right now");
+  const to=$("#chatTo").value,p=parts.get(to);
+  if(to&&!p){toast("That person left the meeting");fillChatTo();return}
+  const id=uid(8);
+  send(to?{t:"chat",id,to,text,name:ME.name}:{t:"chat",id,text,name:ME.name});
+  addChat(ME.name,text,!!to,true,p?.name,id,TAB);$("#chatText").value="";
+};
+$("#pollBtn").onclick=openPollForm;$("#pollCancel").onclick=()=>$("#pollForm").hidden=true;$("#pollSend").onclick=sendPoll;
+$("#audioOnly").onchange=e=>{audioOnly=e.target.checked;toast(audioOnly?"Audio-only on: other people's video is hidden":"Video back on");refreshTiles()};
+
+/* --- controls --- */
+function setMic(on){const r0=setMic0(on);if(room&&room.state==="connected"&&!waiting){const pub=room.localParticipant.getTrackPublication(LK.Track.Source.Microphone);if(pub){(micOn?pub.unmute():pub.mute()).catch(()=>{})}else if(micOn)lkSwap("audio")}return r0}
+function setMic0(on){if(on&&!stream?.getAudioTracks().length)return toast("No microphone. Leave and rejoin with a mic to talk.");if(on&&hostMuted&&!D.rules.selfUnmute&&!hostLike())return toast("The host needs to let you talk. Raise your hand to ask.");micOn=on;stream?.getAudioTracks().forEach(t=>t.enabled=on);if(fxAudioTrack)fxAudioTrack.enabled=on;if(!on&&speaking.has(TAB)){speaking.delete(TAB);send({t:"speak",on:false})}syncButtons();broadcastState()}
+function setCam(on,force){const r0=setCam0(on,force);if(room&&room.state==="connected"&&!waiting){const pub=room.localParticipant.getTrackPublication(LK.Track.Source.Camera);if(pub){(camOn?pub.unmute():pub.mute()).catch(()=>{})}else if(camOn)lkSwap("video")}return r0}
+function setCam0(on,force){if(on&&!stream?.getVideoTracks().length)return toast("No camera. Leave and rejoin with a camera to be seen.");if(!on&&!force&&inMeet&&D.rules.camRequired&&!hostLike())return toast("Cameras need to stay on in wecamIvan meetings.");camOn=on;stream?.getVideoTracks().forEach(t=>t.enabled=on);syncButtons();broadcastState()}
+function syncButtons(){
+  const bm=$("#bMic"),bc=$("#bCam");
+  bm.classList.toggle("off",!micOn);bm.querySelector(".slash").hidden=micOn;bm.querySelector("span").textContent=micOn?"Mute":"Unmute";
+  bc.classList.toggle("off",!camOn);bc.querySelector(".slash").hidden=camOn;bc.querySelector("span").textContent=camOn?"Stop video":"Start video";
+  const bs=$("#bShare");bs.classList.toggle("on",!!screenTrack);bs.querySelector("span").textContent=screenTrack?"Stop sharing":"Share screen";
+}
+function toggleDrawer(id){const d=$("#"+id),open=d.hidden;$$(".drawer").forEach(x=>x.hidden=true);d.hidden=!open;$("#bPeople").classList.toggle("on",!$("#people").hidden);$("#bSet").classList.toggle("on",!$("#settings").hidden);$("#bChat").classList.toggle("on",!$("#chat").hidden);if(id==="chat"&&open){unread=0;$("#chatN").hidden=true;fillChatTo();setTimeout(()=>$("#chatText").focus(),50)}if(id==="people"&&open)renderPlist();if(id==="settings"&&open){listDevices();renderAbout()}}
+$("#bMic").onclick=()=>setMic(!micOn);
+$("#bCam").onclick=()=>setCam(!camOn);
+$("#bView").onclick=()=>setView(view==="speaker"?"gallery":"speaker");
+$("#bPeople").onclick=()=>toggleDrawer("people");
+$("#bSet").onclick=()=>toggleDrawer("settings");
+$("#bChat").onclick=()=>toggleDrawer("chat");
+$$("[data-close]").forEach(b=>b.onclick=()=>toggleDrawer(b.dataset.close));
+$("#copyLink").onclick=$("#copyLink2").onclick=()=>copy(meetingLink(mid));
+$("#bLeave").onclick=()=>{leave(true);goHome()};
+
+/* full screen */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const canFS=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
+if(!canFS)$("#bFull").hidden=true;
+function toggleFS(){const el=document.documentElement;if(fsEl()){const r=(document.exitFullscreen||document.webkitExitFullscreen).call(document);r&&r.catch&&r.catch(()=>{})}else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);r&&r.catch&&r.catch(()=>toast("Full screen isn't allowed here"))}}
+$("#bFull").onclick=toggleFS;
+function syncFS(){const on=!!fsEl();$("#bFull .fsIn").hidden=on;$("#bFull .fsOut").hidden=!on;$("#bFull span").textContent=on?"Exit full screen":"Full screen";$("#bFull").classList.toggle("on",on);setTimeout(layoutGallery,100)}
+document.addEventListener("fullscreenchange",syncFS);document.addEventListener("webkitfullscreenchange",syncFS);
+document.addEventListener("keydown",e=>{if(inMeet&&e.key.toLowerCase()==="f"&&!/input|select|textarea/i.test(e.target.tagName))toggleFS()});
+
+function leave(sayBye){
+  if(!inMeet)return;stopShare(true);stopWaiting();waitList.clear();handUp=false;hostMuted=false;pinKey=null;chatEditing=null;$("#reactPop").hidden=true;$("#peopleN").hidden=true;inMeet=false;
+  clearInterval(waitPoll);leaving=true;
+  if(room){try{room.disconnect()}catch(e){}room=null}camPub=micPub=screenPub=null;$("#lkAudio").innerHTML="";
+  Object.keys(pcs).forEach(k=>{try{pcs[k].close()}catch(e){}delete pcs[k]});
+  Object.keys(audioEls).forEach(k=>{audioEls[k].srcObject=null;delete audioEls[k]});
+  clearInterval(clockTimer);clearInterval(simTimer);parts.clear();speaking.clear();slots.fill(null);
+  $$(".float").forEach(f=>{f.classList.remove("show","leaving");f.innerHTML=""});
+  $$(".drawer").forEach(d=>d.hidden=true);
+  if(fsEl())toggleFS();$("#limit").hidden=true;
+  stopStream(); // camera light goes off; asks again next time
+}
+addEventListener("pagehide",()=>{if(room)try{room.disconnect()}catch(e){}});
+
+let noticeAfter=null;
+function notice(t,b,after){$("#noticeT").textContent=t;$("#noticeB").textContent=b;noticeAfter=after||null;$("#noticeOk").textContent=after?"OK":"Back to home";$("#mNotice").hidden=false}
+$("#noticeOk").onclick=()=>{$("#mNotice").hidden=true;const f=noticeAfter;noticeAfter=null;(f||goHome)()};
+
+/* --- my speaking detection from the real mic --- */
+let meTalking=false,lastLoud=0;
+function loop(){
+  let lvl=0;
+  if(analyser&&micOn){analyser.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];lvl=Math.min(1,Math.sqrt(s/buf.length)*6)}
+  $$(".lvl").forEach(i=>i.style.width=(lvl*100).toFixed(0)+"%");
+  if(inMeet&&!room){
+    const now=performance.now(),thr=.55-$("#sens").value*.05;
+    if(lvl>thr)lastLoud=now;
+    const talk=micOn&&now-lastLoud<700;
+    if(talk!==meTalking){meTalking=talk;if(talk)speaking.set(TAB,{start:now,end:Infinity});else speaking.delete(TAB);send({t:"speak",on:talk});render()}
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ================= START ================= */
+(async()=>{
+  if(!sb||!LK){show("auth");drawHero();authErr("wecamIvan couldn't load its tools. Check your internet connection and reload the page.");return}
+  try{await api("get")}catch(e){show("auth");drawHero();authErr(e.message);return}
+  const {data}=await sb.auth.getSession();const user=data&&data.session&&data.session.user;
+  if(user){try{await finishSignIn(user);return}catch(e){try{await sb.auth.signOut()}catch(_){}showAuth();authErr(e.message);return}}
+  showAuth();
+})();
+}
+</script>
+</body>
+</html>
