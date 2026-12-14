@@ -692,6 +692,19 @@ html[data-ui-theme] .stage {
 .sh-pentagon { clip-path: polygon(50% 2%, 97% 36%, 79% 95%, 21% 95%, 3% 36%); }
 .sh-arch { border-radius: 50% 50% 12% 12%; }
 
+.colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.colcard{display:grid;gap:6px;padding:8px;border-radius:12px;border:2px solid transparent;background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;touch-action:manipulation}
+.colcard .sw{display:flex;height:26px;border-radius:8px;overflow:hidden}.colcard .sw i{flex:1}
+.colcard small{font-size:12px;line-height:1.2}
+.colcard.on,.logocard.on,.stcard.on{border-color:var(--brand)!important;box-shadow:0 0 0 2px var(--brand)}
+.logocard,.stcard{touch-action:manipulation;cursor:pointer}
+.colcustom{gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}.colcustom label{display:flex;gap:8px;align-items:center;font-size:14px}
+.colcustom input[type=color]{width:44px;height:32px;border:0;background:none;padding:0;cursor:pointer}
+.stBtn{display:inline-flex;align-items:center;gap:7px}.stBtn i{width:10px;height:10px;border-radius:50%;background:#2fd06b;box-shadow:0 0 0 2px rgba(47,208,107,.25)}
+.stBtn.off i{background:#8a8f98;box-shadow:none}
+.person,.urow{position:relative}.pdot{position:absolute;left:38px;top:34px;width:12px;height:12px;border-radius:50%;background:#2fd06b;border:2px solid var(--panel)}
+.pdot.hid{background:#8a8f98}.pst{font-weight:600}.pst.on{color:#2fd06b}.pst.hid{color:var(--mute)}
+#invPop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(90px + env(safe-area-inset-bottom));z-index:9999;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;max-width:320px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -741,7 +754,7 @@ html[data-ui-theme] .stage {
   <div class="wrap">
     <div class="head">
       <div class="logo">we<b>Cam</b><small>Ivan</small></div>
-      <div class="row"><span id="meLabel" class="note"></span><button class="btn small" id="homeSet" style="position:relative">Settings<b class="dotN" id="setN" hidden>1</b></button><button class="btn small" id="logout">Log out</button></div>
+      <div class="row"><span id="meLabel" class="note"></span><button class="btn small stBtn" id="stBtn" hidden title="Online or offline"><i></i><span>Online</span></button><button class="btn small" id="homeSet" style="position:relative">Settings<b class="dotN" id="setN" hidden>1</b></button><button class="btn small" id="logout">Log out</button></div>
     </div>
     <div class="annc" hidden><b>Announcement</b><span></span></div>
     <h1 id="hello">Hi</h1>
@@ -993,7 +1006,7 @@ async function api(action,args){
 }
 function act(action,args){return api(action,args).catch(e=>{toast(e.message);throw e})}
 let refreshing=false;
-function refreshState(){if(refreshing)return;refreshing=true;api("get").catch(()=>{}).finally(()=>refreshing=false)}
+function refreshState(){if(refreshing)return refreshing;refreshing=api("get").catch(()=>{}).finally(()=>{refreshing=false});return refreshing}
 function onState(){
   if(!ME)return;
   if(ME.kind==="acct"&&D.me&&!D.me.id){if(inMeet)leave(true);ME=null;$$(".modal").forEach(m=>m.hidden=true);notice("Signed out","Your account was removed or your sign-in expired.",()=>showAuth());return}
@@ -1177,7 +1190,7 @@ function renderPeople(){
   else if(peopleTab==="followers")ids=followers(ME.id);
   else{const q=$("#findQ").value.trim().toLowerCase();ids=Object.values(D.users).filter(u=>u.id!==ME.id&&(!q||u.name.toLowerCase().includes(q)||u.username.includes(q))).map(u=>u.id)}
   const list=ids.map(id=>D.users[id]).filter(Boolean);
-  $("#peopleList").innerHTML=list.length?list.map(u=>`<button class="person" data-p="${u.id}">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${u.demo?" · demo":""}</small></span>${invitesFrom(u.id).length?'<span class="badge">Live</span>':""}</button>`).join("")
+  $("#peopleList").innerHTML=list.length?list.map(u=>`<button class="person" data-p="${u.id}">${avs(u.id,u.name,hueOf(u.id))}${presDot(u.id)}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${u.demo?" · demo":""}${presText(u.id)}</small></span>${invitesFrom(u.id).length?'<span class="badge">Live</span>':""}</button>`).join("")
     :`<p class="empty">${peopleTab==="following"?"You're not following anyone yet. Try Find people.":peopleTab==="followers"?"No followers yet. Share your username so people can find you.":"Nobody found."}</p>`;
 }
 $("#peopleList").onclick=e=>{const b=e.target.closest("[data-p]");if(b)openProfile(b.dataset.p)};
@@ -1229,7 +1242,7 @@ $("#newMtg").onclick=()=>{
   };
 };
 $("#joinLinkBtn").onclick=()=>{const v=$("#joinLink").value,m=(v.match(/m=([a-z0-9]+)/)||[])[1]||v.trim(),pc=(v.match(/p=([0-9]+)/)||[])[1]||"";if(m)goLobby(m,pc)};
-$("#logout").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}ME=null;showAuth()};
+$("#logout").onclick=async()=>{try{if(ME&&ME.kind==="acct")await api("presence",{status:"gone"})}catch(e){}try{await sb.auth.signOut()}catch(e){}ME=null;showAuth()};
 $("#toSignup").onclick=async()=>{try{await sb.auth.signOut()}catch(e){}ME=null;showAuth("signup")};
 async function copy(t){try{await navigator.clipboard.writeText(t);toast("Link copied")}catch(e){const i=$("#linkOut")||document.createElement("input");i.value=t;i.select();try{document.execCommand("copy");toast("Link copied")}catch(_){toast(t)}}}
 
@@ -2178,7 +2191,7 @@ function openOwnerPanel(tab){
   }
   if(ownerTab==="people"){
     const bannedGuests=Object.entries(D.appBans).filter(([id])=>!D.users[id]);
-    body=`<div class="sec"><b>All accounts (${accts.length})</b><p class="note">Verify trusted people (they get a blue ✓), ban troublemakers, or delete an account completely.</p>
+    body=`<div class="sec"><b>All accounts (${accts.length})</b><p class="note">Verify trusted people (they get a blue ✓), ban troublemakers, or delete an account completely. <b>${onlineCount()}</b> signed in right now${hiddenCount()?` (${hiddenCount()} set to appear offline, which only you can see)`:""}. <b>Message</b> starts a chat with anyone, even people who are offline.</p>
       <input type="search" id="uQ" placeholder="Search by name or username"><div id="uList"></div>
       ${bannedGuests.length?`<b style="font-size:14px">Banned guests</b>`+bannedGuests.map(([id,b])=>`<div class="urow"><span class="pn">${esc(b.name)}<small>guest</small></span><button class="btn small" data-unban="${esc(id)}">Unban</button></div>`).join(""):""}</div>`;
   }
@@ -2282,12 +2295,14 @@ function openOwnerPanel(tab){
     const draw=()=>{const q=$("#uQ").value.toLowerCase();
       const list=Object.values(D.users).filter(u=>!q||u.name.toLowerCase().includes(q)||u.username.includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
       $("#uList").innerHTML=list.map(u=>{const own=ownerLinked(u.id),ban=!!D.appBans[u.id];
-        return `<div class="urow">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${own?" · owner":""}${u.demo?" · demo":""}${ban?" · banned":""} · ${followers(u.id).length} followers</small></span>
-          ${own?"":`<button class="btn small" data-uren="${u.id}">Rename</button><button class="btn small" data-uver="${u.id}">${u.verified?"Unverify":"Verify"}</button><button class="btn small${ban?"":" danger"}" data-uban="${u.id}">${ban?"Unban":"Ban"}</button><button class="btn small danger" data-udel="${u.id}">Delete</button>`}</div>`}).join("")||'<p class="empty">No accounts found.</p>'};
+        return `<div class="urow">${avs(u.id,u.name,hueOf(u.id))}${presDot(u.id)}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${own?" · owner":""}${u.demo?" · demo":""}${ban?" · banned":""} · ${followers(u.id).length} followers${presText(u.id,true)}</small></span>
+          ${own?"":`<button class="btn small" data-umsg="${u.id}">Message</button><button class="btn small" data-uren="${u.id}">Rename</button><button class="btn small" data-uver="${u.id}">${u.verified?"Unverify":"Verify"}</button><button class="btn small${ban?"":" danger"}" data-uban="${u.id}">${ban?"Unban":"Ban"}</button><button class="btn small danger" data-udel="${u.id}">Delete</button>`}</div>`}).join("")||'<p class="empty">No accounts found.</p>'};
     draw();$("#uQ").oninput=draw;
     $("#uList").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;
       if(d.uren){const row=b.closest(".urow");if(row.nextElementSibling&&row.nextElementSibling.classList.contains("renf"))return;const u=D.users[d.uren];const f=document.createElement("form");f.className="renf row";f.innerHTML='<input type="text" maxlength="30"><button class="btn small primary">Save name</button>';f.querySelector("input").value=u.name;row.after(f);f.querySelector("input").focus();
         f.onsubmit=ev=>{ev.preventDefault();const v=f.querySelector("input").value.trim();if(!v)return;act("rename",{id:d.uren,name:v}).then(()=>{toast("Name changed");draw()}).catch(()=>{})};return}
+      if(d.umsg){const row=b.closest(".urow");if(row.nextElementSibling&&row.nextElementSibling.classList.contains("renf"))return;const f=document.createElement("form");f.className="renf row";f.innerHTML='<input type="text" maxlength="2000" placeholder="Message to '+esc(D.users[d.umsg]?.name||"them")+'"><button class="btn small primary">Send</button>';row.after(f);f.querySelector("input").focus();
+        f.onsubmit=ev=>{ev.preventDefault();const v=f.querySelector("input").value.trim();if(!v)return;act("feedbackStart",{uid:d.umsg,text:v}).then(r=>{toast(r&&r.emailed?"Sent, and emailed to them too":"Sent. Their replies show in Customer responses");f.remove()}).catch(()=>{})};return}
       if(d.uver){act("verify",{id:d.uver}).then(draw).catch(()=>{})}
       if(d.uban){const was=!!D.appBans[d.uban];(was?unbanUser(d.uban):banUser(d.uban,D.users[d.uban]?.name)).then(()=>{toast(was?"Unbanned":"Banned from wecamIvan");draw()}).catch(()=>{})}
       if(d.udel){if(!d.sure){d.sure=1;b.textContent="Tap again to delete";return}deleteAccount(d.udel).then(()=>{toast("Account deleted");draw()}).catch(()=>{})}};
@@ -3610,25 +3625,14 @@ function brandTab(){const b=brand(),th=activeTheme();
     <div class="row"><select id="bTheme"><option value="auto"${b.theme==="auto"?" selected":""}>Automatic (by date)</option><option value="off"${b.theme==="off"?" selected":""}>Off: plain logos</option>${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${b.theme===k?" selected":""}>Always: ${v.name}</option>`).join("")}</select></div>
     <div class="logogrid themes">${Object.entries(THEMES).map(([k,v])=>`<button class="logocard${th===k?" on":""}" data-btheme="${k}"><img src="${svgURI(logoSVG(b.header,k))}" alt=""><small>${v.name}</small></button>`).join("")}</div></div>`}
 function wireBrandTab(){
-$$("[data-blook]").forEach(btn => btn.onclick = () => {
-  act("branding", { patch: { look: btn.dataset.blook } })
-    .then(() => refreshState().then(() => { applyBranding(); openOwnerPanel(); }))
-    .catch(() => {});
-  toast("Interface look updated");
-});
-const uiChk = $("#bFullUiTheme");
-if (uiChk) uiChk.onchange = e => {
-  act("branding", { patch: { uiTheme: e.target.checked } })
-    .then(() => refreshState().then(() => { applyBranding(); openOwnerPanel(); }))
-    .catch(() => {});
-  toast("Full-site theme mode saved");
-};
-
-  $$("[data-blogo]").forEach(x=>x.onclick=()=>act("branding",{patch:{[x.dataset.bspot]:x.dataset.blogo}}).then(()=>{refreshState().then(()=>{applyBranding();openOwnerPanel()});toast("Logo updated")}).catch(()=>{}));
-  $("#bTheme").onchange=e=>act("branding",{patch:{theme:e.target.value}}).then(()=>{refreshState().then(()=>{applyBranding();openOwnerPanel()});toast("Theme saved")}).catch(()=>{});
-  $$("[data-btheme]").forEach(x=>x.onclick=()=>{$("#bTheme").value=x.dataset.btheme;$("#bTheme").onchange({target:$("#bTheme")})})}
-
-
+  $$("[data-blook]").forEach(x=>x.onclick=()=>brandSave({look:x.dataset.blook},"Interface look changed"));
+  $$("[data-bcolors]").forEach(x=>x.onclick=()=>brandSave({colors:x.dataset.bcolors},"Site colours changed"));
+  [["#bAccent","accent"],["#bBgColor","bgColor"]].forEach(([sel,k])=>{const i=$(sel);if(!i)return;
+    i.oninput=()=>{D.branding={...(D.branding||{}),colors:"custom",[k]:i.value};applyInterfaceLookAndTheme()};
+    i.onchange=()=>brandSave({colors:"custom",[k]:i.value},"Custom colour saved")});
+  $$("[data-blogo]").forEach(x=>x.onclick=()=>brandSave({[x.dataset.bspot]:x.dataset.blogo},"Logo changed"));
+  $("#bTheme").onchange=e=>brandSave({theme:e.target.value},"Theme saved");
+  $$("[data-btheme]").forEach(x=>x.onclick=()=>brandSave({theme:x.dataset.btheme},"Theme saved"))}
 function openLogoModal(){if(!hostLike())return;const cur=meetingRec().logo||"",th=activeTheme(),box=$("#logoBody");
   box.innerHTML=`<h2>Meeting logo</h2><p class="note">Everyone in this meeting sees this logo at the top. It goes back to the app's logo when the meeting ends.</p>
     <div class="logogrid"><button class="logocard${!cur?" on":""}" data-mlogo=""><img src="${svgURI(logoSVG(brand().header,th))}" alt=""><small>App's logo</small></button>${Object.entries(LOGOS).map(([k,v])=>`<button class="logocard${cur===k?" on":""}" data-mlogo="${k}"><img src="${svgURI(logoSVG(k,th))}" alt="" loading="lazy"><small>${esc(v.name)}</small></button>`).join("")}</div>
@@ -3715,13 +3719,19 @@ function applyInterfaceLookAndTheme() {
   const b = typeof brand === "function" ? brand() : {};
   const look = b.look && LOOK_MODES[b.look] ? b.look : "stage";
   const th = typeof activeTheme === "function" ? activeTheme() : null;
-  const fullUiTheme = b.uiTheme !== false; // enabled by default so holidays/seasons style the whole interface
-  document.documentElement.dataset.look = look;
-  if (fullUiTheme && th) {
-    document.documentElement.dataset.uiTheme = th;
-  } else {
-    delete document.documentElement.dataset.uiTheme;
+  const root = document.documentElement, col = siteColours(b);
+  root.dataset.look = look;
+  ["--brand","--bg","--panel","--panel2","--line","--stage-glow"].forEach(k => root.style.removeProperty(k));
+  delete root.dataset.uiTheme;
+  if (col === "auto") { if (th) root.dataset.uiTheme = th; }
+  else if (col === "custom") {
+    const bg = b.bgColor || "#120e0d", ac = b.accent || "#ff5a36", lt = hexLum(bg) > .5;
+    const m = (p) => hexMix(bg, lt ? "#000000" : "#ffffff", p);
+    root.style.setProperty("--brand", ac); root.style.setProperty("--bg", bg);
+    root.style.setProperty("--panel", m(.06)); root.style.setProperty("--panel2", m(.11)); root.style.setProperty("--line", m(.2));
+    root.style.setProperty("--stage-glow", hexMix(bg, ac, .22));
   }
+  else if (col !== "original") root.dataset.uiTheme = col;
 }
 
 /* Hook into existing applyBranding() */
@@ -3734,7 +3744,7 @@ applyBranding = function() {
 function lookAndInterfaceControls() {
   const b = brand();
   const curLook = b.look || "stage";
-  const fullUi = b.uiTheme !== false;
+  const th = activeTheme(), curCol = siteColours(b);
   return `
   <div class="sec">
     <b>Interface Look &amp; 3D Depth</b>
@@ -3746,13 +3756,69 @@ function lookAndInterfaceControls() {
           <small>${esc(v.desc)}</small>
         </button>`).join("")}
     </div>
-    <label class="tog">
-      <input type="checkbox" id="bFullUiTheme"${fullUi ? " checked" : ""}>
-      <span>Apply holiday &amp; season themes to the entire site interface (colors, stage lighting &amp; logos)</span>
-    </label>
+  </div>
+  <div class="sec">
+    <b>Site colours</b>
+    <p class="note">Tap a choice. <b>Automatic</b> changes the colours with each holiday and season${th?` (today: <b>${esc(THEMES[th].name)}</b>)`:""}. Pick any other choice to keep those colours all year, even on holidays. The logos still get their holiday look unless you turn that off below.</p>
+    <div class="colgrid">
+      ${colourChoices().map(([k,name,sw])=>`<button type="button" class="colcard${curCol===k?" on":""}" data-bcolors="${k}" title="${esc(name)}"><span class="sw">${sw.map(c=>`<i style="background:${c}"></i>`).join("")}</span><small>${esc(name)}</small></button>`).join("")}
+    </div>
+    <div class="row colcustom"><label>Main colour <input type="color" id="bAccent" value="${esc(b.accent||"#ff5a36")}"></label><label>Background <input type="color" id="bBgColor" value="${esc(b.bgColor||"#120e0d")}"></label><span class="note">Changing either one switches to Custom.</span></div>
   </div>`;
 }
 
+
+
+/* ===== site colours ===== */
+function siteColours(b){b=b||brand();return b.colors||(b.uiTheme===false?"original":"auto")}
+function hexRGB(h){h=String(h||"#000").replace("#","");return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)}
+function hexMix(a,b,p){const x=hexRGB(a),y=hexRGB(b);return "#"+x.map((v,i)=>Math.round(v+(y[i]-v)*p).toString(16).padStart(2,"0")).join("")}
+function hexLum(h){const [r,g,b]=hexRGB(h);return (.2126*r+.7152*g+.0722*b)/255}
+let PALETTES=null;
+function palettes(){if(PALETTES)return PALETTES;PALETTES={};const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+  const re=/html\[data-ui-theme="?([a-z0-9]+)"?\]\s*\{([^}]*)\}/g;let m;while((m=re.exec(css))){const v=k=>{const r=new RegExp("--"+k+"\\s*:\\s*([^;]+)").exec(m[2]);return r?r[1].trim():null};
+    if(v("brand")&&v("bg"))PALETTES[m[1]]=[v("bg"),v("panel2")||v("bg"),v("brand"),v("talk")||v("brand")]}return PALETTES}
+function colourChoices(){const b=brand(),th=activeTheme(),P=palettes(),orig=["#120e0d","#2a211e","#ff5a36","#7af0c1"];
+  const out=[["auto","Automatic (holidays)",th&&P[th]?P[th]:orig],["original","Original wecamIvan",orig],["custom","Custom",[b.bgColor||"#120e0d",hexMix(b.bgColor||"#120e0d","#ffffff",.11),b.accent||"#ff5a36",b.accent||"#ff5a36"]]];
+  Object.entries(THEMES).forEach(([k,v])=>{if(P[k])out.push([k,v.name,P[k]])});return out}
+function brandSave(patch,msg){const old={...(D.branding||{})};
+  if(Object.keys(patch).every(k=>old[k]===patch[k])&&!("accent" in patch||"bgColor" in patch))return;
+  D.branding={...old,...patch};lastBrandSig="";try{applyBranding()}catch(e){}redrawBrandTab();
+  return act("branding",{patch}).then(()=>toast(msg)).catch(()=>{D.branding=old;lastBrandSig="";try{applyBranding()}catch(e){}redrawBrandTab()})}
+function redrawBrandTab(){if($("#mOwner").hidden||ownerTab!=="brand")return;const els=[$("#mOwner"),$("#ownerBody")],ys=els.map(e=>e.scrollTop);
+  openOwnerPanel("brand");els.forEach((e,i)=>e.scrollTop=ys[i])}
+
+/* ===== online / offline ===== */
+const PRES_MS=150000;
+function presOf(id){const p=(D.presence||{})[id];return p||null}
+function isOnlineFor(id){const p=presOf(id);return !!(p&&p.live!==false&&p.st==="online")}
+function presDot(id){const p=presOf(id);if(!p||p.live===false)return "";if(p.st==="online")return '<i class="pdot" title="Online"></i>';return isOwner()?'<i class="pdot hid" title="Signed in but appearing offline"></i>':""}
+function presText(id,ownerView){const p=presOf(id);if(!p||p.live===false)return ownerView&&p&&p.at?" · last seen "+new Date(p.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
+  if(p.st==="online")return ' · <span class="pst on">online</span>';return isOwner()?' · <span class="pst hid">signed in, appearing offline</span>':""}
+function onlineCount(){return Object.values(D.presence||{}).filter(p=>p&&p.live!==false).length}
+function hiddenCount(){return Object.values(D.presence||{}).filter(p=>p&&p.live!==false&&p.st==="offline").length}
+function myStatusPref(){try{return localStorage.getItem("wecam.status."+(ME&&ME.id))||null}catch(e){return null}}
+function myStatus(){const p=ME&&presOf(ME.id);return myStatusPref()||(p&&p.st)||"online"}
+function presencePing(status){if(!ME||ME.kind!=="acct"||!sb)return;api("presence",status?{status}:{}).catch(()=>{})}
+function setMyStatus(st){try{localStorage.setItem("wecam.status."+ME.id,st)}catch(e){}D.presence={...(D.presence||{}),[ME.id]:{st,live:true}};presenceUI();presencePing(st);
+  toast(st==="offline"?"You're offline: nobody else can see you're on, and invites won't pop up. Only the owner can see you and message you.":"You're online: people can see you and invites will pop up")}
+function presenceUI(){const b=$("#stBtn");if(!b)return;const acct=ME&&ME.kind==="acct";b.hidden=!acct;if(!acct)return;const off=myStatus()==="offline";
+  b.classList.toggle("off",off);b.querySelector("span").textContent=off?"Offline":"Online";b.title=off?"You appear offline (do not disturb). Tap to go online.":"You appear online. Tap to go offline (do not disturb)."}
+$("#stBtn").onclick=()=>setMyStatus(myStatus()==="offline"?"online":"offline");
+let presStarted=null;
+setInterval(()=>{if(ME&&ME.kind==="acct")presencePing()},60000);
+let invSeen=null;
+function inviteCheck(){if(!ME||ME.kind!=="acct"||inMeet)return;const mine=Object.values(D.meetings||{}).filter(m=>!isOver(m)&&m.hostId!==ME.id&&(m.invited||[]).includes(ME.id));
+  if(invSeen===null){invSeen=new Set(mine.map(m=>m.id));return}
+  const fresh=mine.filter(m=>!invSeen.has(m.id));fresh.forEach(m=>invSeen.add(m.id));if(!fresh.length)return;
+  const m=fresh[0],fromOwner=ownerLinked(m.hostId);if(myStatus()==="offline"&&!fromOwner)return;
+  let pop=$("#invPop");if(pop)pop.remove();pop=document.createElement("div");pop.id="invPop";
+  pop.innerHTML=`<b>${esc((D.users[m.hostId]||{}).name||"Someone")} invited you</b><span class="note">“${esc(m.title)}” is live now.</span><div class="row"><button class="btn small primary">Join</button><button class="btn small">Not now</button></div>`;
+  document.body.appendChild(pop);const [j,n]=pop.querySelectorAll("button");j.onclick=()=>{pop.remove();goLobby(m.id)};n.onclick=()=>pop.remove();setTimeout(()=>pop.remove(),30000)}
+const _onStateP=onState;
+onState=function(){_onStateP.apply(this,arguments);if(!ME){invSeen=null;presStarted=null;return}
+  if(ME.kind==="acct"&&presStarted!==ME.id){presStarted=ME.id;presencePing(myStatusPref()||undefined)}
+  presenceUI();try{inviteCheck()}catch(e){}};
 
 /* ================= START ================= */
 (async()=>{
