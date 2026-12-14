@@ -426,7 +426,7 @@ select,input[type=text],input[type=password],input[type=email],input[type=search
         <div id="lastBox" hidden><button class="btn primary" id="contLast" style="width:100%"></button></div>
         <div class="tabs"><button data-tab="login" class="sel">Log in</button><button data-tab="signup">Create account</button><button data-tab="guest">Guest</button></div>
         <form id="fLogin" class="card" style="padding:0;border:0">
-          <label>Username or email<input type="text" id="liUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+          <label>Email or username<input type="text" id="liUser" name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
           <label>Password<span class="pwwrap"><input type="password" id="liPass" name="password" autocomplete="current-password"><button type="button" class="pweye" data-eye="liPass">Show</button></span></label>
           <div class="row" style="justify-content:space-between"><label class="inl"><input type="checkbox" id="liRemember" checked> Stay logged in on this device</label><button type="button" class="linkbtn" id="forgotBtn">Forgot password?</button></div>
           <button class="btn primary">Log in</button>
@@ -434,7 +434,7 @@ select,input[type=text],input[type=password],input[type=email],input[type=search
         <form id="fSignup" class="card" style="padding:0;border:0" hidden>
           <label>Display name<input type="text" id="suName" maxlength="30"></label>
           <label>Username<input type="text" id="suUser" name="username" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="letters, numbers, _"></label>
-          <label>Email <small class="note">(so you can reset your password)</small><input type="email" id="suEmail" name="email" maxlength="120" autocomplete="email" autocapitalize="off" placeholder="you@example.com"></label>
+          <label>Gmail or Yahoo email <small class="note">(you'll log in with this, and we send your login info here)</small><input type="email" id="suEmail" name="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="yourname@gmail.com"></label>
           <label>Password<span class="pwwrap"><input type="password" id="suPass" name="password" autocomplete="new-password"><button type="button" class="pweye" data-eye="suPass">Show</button></span></label>
           <label class="inl"><input type="checkbox" id="suRemember" checked> Stay logged in on this device</label>
           <button class="btn primary">Create account</button>
@@ -677,7 +677,7 @@ const authStore={getItem:k=>{try{return (remember()?localStorage:sessionStorage)
   removeItem:k=>{try{localStorage.removeItem(k);sessionStorage.removeItem(k)}catch(e){}}};
 function setRemember(on){try{localStorage.setItem("wecam.remember",on?"1":"0")}catch(e){}}
 const sb=window.supabase&&window.supabase.createClient?window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:authStore}}):null;
-const emailFor=un=>un.toLowerCase()+"@users.wecamivan.app";
+const okMail=e=>/^[^\s@]+@(gmail\.com|googlemail\.com|yahoo\.[a-z.]+|ymail\.com)$/i.test(e);
 let room=null,camPub=null,micPub=null,screenPub=null,leaving=false,waitPoll=null,lastStateAt=0;
 async function api(action,args){
   if(!sb)throw new Error("wecamIvan couldn't load its tools. Check your internet connection and reload.");
@@ -806,8 +806,7 @@ $("#fLogin").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
   const un=$("#liUser").value.trim().toLowerCase(),pw=$("#liPass").value;if(!un||!pw)return authErr("Enter your username (or email) and password.");
   setRemember($("#liRemember").checked);
   authBusy(true);try{let user;
-    if(un.includes("@")){const t=await api("login",{login:un,password:pw});const {data,error}=await sb.auth.setSession(t);if(error)throw new Error("Couldn't sign you in. Try again.");user=data.user}
-    else{const {data,error}=await sb.auth.signInWithPassword({email:emailFor(un),password:pw});if(error)throw new Error(/confirm/i.test(error.message)?"This account isn't confirmed. In Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email).":"Wrong username, email or password.");user=data.user}
+    const t=await api("login",{login:un,password:pw});const {data,error}=await sb.auth.setSession(t);if(error||!data.user)throw new Error("Couldn't sign you in. Try again.");user=data.user;
     await finishSignIn(user)}
   catch(err){authErr(err.message)}finally{authBusy(false)}};
 $("#fSignup").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
@@ -815,13 +814,14 @@ $("#fSignup").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
   if(!name)return authErr("Enter a display name.");
   if(!/^[a-z0-9_]{3,20}$/.test(un))return authErr("Usernames are 3–20 letters, numbers or _.");
   if(pw.length<6)return authErr("Use a password of at least 6 characters.");
-  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em))return authErr("That email doesn't look right.");
+  if(!em)return authErr("Enter your Gmail or Yahoo email. You'll log in with it.");
+  if(!okMail(em))return authErr("Use a Gmail or Yahoo email address (for example yourname@gmail.com).");
   setRemember($("#suRemember").checked);
   authBusy(true);try{await api("checkUsername",{username:un});
-    const {data,error}=await sb.auth.signUp({email:emailFor(un),password:pw,options:{data:{name,username:un}}});
-    if(error)throw new Error(/registered/i.test(error.message)?"That username is taken.":error.message);
+    const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name,username:un}}});
+    if(error)throw new Error(/registered|already/i.test(error.message)?"That email already has an account. Log in, or tap Forgot password.":/invalid/i.test(error.message)?"That email address doesn't look right.":/rate|limit/i.test(error.message)?"Too many sign-ups right now. Please wait a minute and try again.":error.message);
     if(!data.session)throw new Error("Almost there: in Supabase, turn off Confirm email (Authentication, Sign In / Providers, Email), then log in.");
-    const rr=await api("register",{name,username:un,email:em||undefined});await finishSignIn(data.user);
+    const rr=await api("register",{name,username:un,email:em});await finishSignIn(data.user);
     if(em)setTimeout(()=>toast(rr&&rr.emailSent?"We emailed your username to "+em:"Account created. (Welcome email couldn't be sent"+(rr&&rr.emailNote?": "+rr.emailNote:"")+")"),400)}
   catch(err){authErr(err.message)}finally{authBusy(false)}};
 $("#fGuest").onsubmit=async e=>{e.preventDefault();$("#authErr").hidden=true;
@@ -2169,9 +2169,9 @@ function openAccount(){
       <div class="row"><label class="btn small primary" for="avFile">${u.avatar?"Change photo":"Add photo"}</label>${u.avatar?'<button class="btn small" id="avRm">Remove</button>':""}</div>
       <input type="file" id="avFile" accept="image/*" hidden></div></div>
     <p class="note" id="avMsg" hidden></p>
-    <form id="emForm" class="acctSec"><h3>Email</h3><p class="note">Used only to send you your username and password-reset links. Nobody else can see it.</p>
-      <label>Email<input type="email" id="emIn" maxlength="120" autocomplete="email" value="${esc(em)}" placeholder="you@example.com"></label>
-      <div class="row"><button class="btn small primary">${em?"Save email":"Connect email"}</button>${em?'<button type="button" class="btn small" id="emRm">Disconnect</button>':""}</div><p class="note" id="emMsg" hidden></p></form>
+    <form id="emForm" class="acctSec"><h3>Email</h3><p class="note">${em?"You log in with this email, and your login info and password-reset links are sent here. Nobody else can see it.":"Add your Gmail or Yahoo email. You'll be able to log in with it, and we'll send your login info and password-reset links there."}</p>
+      <label>Gmail or Yahoo email<input type="email" id="emIn" maxlength="120" autocomplete="email" value="${esc(em)}" placeholder="yourname@gmail.com"></label>
+      <div class="row"><button class="btn small primary">${em?"Change email":"Add email"}</button></div><p class="note" id="emMsg" hidden></p></form>
     <form id="cpForm" class="acctSec"><h3>Change password</h3><input type="text" autocomplete="username" value="${esc(u.username)}" hidden>
       <label>Current password<input type="password" id="cpOld" autocomplete="current-password"></label>
       <label>New password<input type="password" id="cpNew" autocomplete="new-password"></label>
@@ -2185,14 +2185,14 @@ function openAccount(){
     try{const img=await makeAvatar(f);await api("setAvatar",{image:img});toast("Profile photo updated");openAccount();if(inMeet)refreshTiles()}catch(err){msg("avMsg",err.message,true)}};
   if($("#avRm"))$("#avRm").onclick=()=>act("avatarClear").then(()=>{toast("Photo removed");openAccount();if(inMeet)refreshTiles()}).catch(()=>{});
   $("#emForm").onsubmit=async e=>{e.preventDefault();const v=$("#emIn").value.trim().toLowerCase();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return msg("emMsg","That email doesn't look right.",true);
+    if(!okMail(v))return msg("emMsg","Use a Gmail or Yahoo email address.",true);
     try{const r=await api("setEmail",{email:v});openAccount();toast(r&&r.emailSent?"Email connected. We sent your username to "+v:r&&r.emailNote?"Email saved, but the email couldn't be sent: "+r.emailNote:"Email saved")}catch(err){msg("emMsg",err.message,true)}};
-  if($("#emRm"))$("#emRm").onclick=()=>act("setEmail",{email:""}).then(()=>{toast("Email disconnected");openAccount()}).catch(()=>{});
   $("#cpForm").onsubmit=async e=>{e.preventDefault();const o=$("#cpOld").value,n=$("#cpNew").value,n2=$("#cpNew2").value;
     if(!o)return msg("cpMsg","Enter your current password.",true);
     if(n.length<6)return msg("cpMsg","Use a new password of at least 6 characters.",true);
     if(n!==n2)return msg("cpMsg","The two new passwords don't match.",true);
-    try{const {error:e1}=await sb.auth.signInWithPassword({email:emailFor(u.username),password:o});if(e1)throw new Error("Your current password is wrong.");
+    try{const {data:sd}=await sb.auth.getSession();const me=sd&&sd.session&&sd.session.user&&sd.session.user.email;if(!me)throw new Error("Please log in again.");
+      const {error:e1}=await sb.auth.signInWithPassword({email:me,password:o});if(e1)throw new Error("Your current password is wrong.");
       const {error:e2}=await sb.auth.updateUser({password:n});if(e2)throw new Error(/same/i.test(e2.message)?"Pick a password different from your current one.":e2.message);
       $("#cpOld").value=$("#cpNew").value=$("#cpNew2").value="";msg("cpMsg","Password changed.");toast("Password changed")}catch(err){msg("cpMsg",err.message,true)}};
 }
