@@ -738,6 +738,19 @@ html[data-ui-theme] .stage {
 .useRow small{opacity:.8;line-height:1.35}.useRow.cur .t::after{content:"";}
 #useOwner{display:grid;gap:14px;color:var(--ink)}#useOwner .useBar{background:var(--line)}
 #useOwner .uedit{display:flex;gap:10px;flex-wrap:wrap;align-items:end}#useOwner .uedit label{display:grid;gap:4px;font-size:13px;color:var(--mute)}#useOwner .uedit input{width:120px}
+#hostRoom.overlay{z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pbIn .35s ease}
+#pickBoard{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:35;width:min(760px,calc(100% - 24px));max-height:calc(100% - 36px);overflow:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:16px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:pbIn .55s cubic-bezier(.2,.8,.2,1)}
+#pickBoard.out{animation:pbOut .3s ease forwards}
+@keyframes pbIn{from{opacity:0;transform:translate(-50%,24px) scale(.97)}}
+@keyframes pbOut{to{opacity:0;transform:translate(-50%,24px) scale(.97)}}
+#hostRoom.overlay{animation-name:hrIn}@keyframes hrIn{from{opacity:0}}
+#pickBoard .pbh{display:flex;gap:10px;align-items:start}#pickBoard .pbh div{flex:1;min-width:0}#pickBoard .pbh small{display:block;color:var(--mute)}
+#pickBoard .pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#pickBoard .pbcard{display:grid;gap:6px;padding:8px;border-radius:16px;border:2px solid transparent;background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left;transition:transform .15s,border-color .15s}
+#pickBoard .pbcard:hover{transform:translateY(-2px);border-color:var(--brand)}#pickBoard .pbcard.on{border-color:var(--brand)}
+#pickBoard .pbcard .pkprev{display:block;border-radius:10px;overflow:hidden;aspect-ratio:16/9}#pickBoard .pbcard .pkprev svg{width:100%;height:100%;display:block}
+#pickBoard .pbcard small{color:var(--mute)}#pickBoard .pbppl{display:flex;gap:2px;min-height:22px}
+@media(prefers-reduced-motion:reduce){#pickBoard,#pickBoard.out,#hostRoom.overlay{animation:none}}
 </style>
 </head>
 <body>
@@ -2263,7 +2276,7 @@ function openOwnerPanel(tab){
   }
   if(ownerTab==="video"){
     body=`<div class="sec"><b>Video service</b><p class="note">Choose which service carries meeting video. Each free plan resets every month, so switching when one runs out gives you more free minutes: about 5,000 a month on LiveKit Cloud plus 10,000 on Agora. Your own LiveKit server has no minute limit.</p>
-      <div class="vswitch" role="group" aria-label="Video service"><button type="button" data-vmode="cloud">LiveKit Cloud</button><button type="button" data-vmode="self">My LiveKit server</button><button type="button" data-vmode="agora">Agora</button></div>
+      <p class="note" style="margin:0">Once a service is saved, one tap on it switches right away. Save and switch is only needed the first time, or when you change an address.</p><div class="vswitch" role="group" aria-label="Video service"><button type="button" data-vmode="cloud">LiveKit Cloud</button><button type="button" data-vmode="self">My LiveKit server</button><button type="button" data-vmode="agora">Agora</button></div>
       <label>Free time each month for a meeting of this many people<input type="number" id="vPeople" min="2" max="200" value="30"></label>
       <div class="ostats" id="vHours"></div>
       <label id="vAgoraBox">Agora App ID<input type="text" id="vAgora" placeholder="32 letters and numbers from the Agora console" autocapitalize="off" spellcheck="false"></label>
@@ -2365,7 +2378,7 @@ function openOwnerPanel(tab){
   }
   if(ownerTab==="video"){
     let vmode=D.video.mode;
-    $("#vCloud").value=D.video.cloudUrl||"";$("#vSelf").value=D.video.selfUrl||"";$("#vAgora").value=D.video.agoraAppId||"";
+    $("#vCloud").value=D.video.cloudUrl||CONFIG.LIVEKIT_URL||"";$("#vSelf").value=D.video.selfUrl||"";$("#vAgora").value=D.video.agoraAppId||"";
     const vStat=(cls,txt)=>{const e=$("#vStat");e.className="vstat"+(cls?" "+cls:"");e.querySelector("span").textContent=txt};
     const showMode=()=>{$$("[data-vmode]").forEach(b=>{b.classList.toggle("sel",b.dataset.vmode===vmode);b.setAttribute("aria-pressed",b.dataset.vmode===vmode)});$("#vCloudBox").hidden=vmode!=="cloud";$("#vSelfBox").hidden=vmode!=="self";$("#vAgoraBox").hidden=vmode!=="agora";$("#vTest").hidden=false};
     const activeLabel=()=>{const v=D.video,u=v.mode==="cloud"?v.cloudUrl:v.mode==="self"?v.selfUrl:v.agoraAppId;return "In use: "+vmodeLabel(v.mode)+(u?" ("+(v.mode==="agora"?"App ID …"+u.slice(-4):u)+")":v.mode==="agora"?" (no App ID saved yet)":" (no address saved yet)")};
@@ -2373,7 +2386,11 @@ function openOwnerPanel(tab){
       $("#vHours").innerHTML=`<div class="stat"><b>${h(5000)}</b><span>LiveKit Cloud (5,000 min)</span></div><div class="stat"><b>${h(10000)}</b><span>Agora (10,000 min)</span></div><div class="stat"><b>${h(15000)}</b><span>Both, switching when one runs out</span></div><div class="stat"><b>No limit</b><span>My LiveKit server</span></div>`};
     drawHours();$("#vPeople").oninput=drawHours;drawUseOwner();
     showMode();vStat("",activeLabel());
-    $$("[data-vmode]").forEach(b=>b.onclick=()=>{vmode=b.dataset.vmode;showMode();vStat("",vmode===D.video.mode?activeLabel():"Not saved yet. Tap Save and switch.")});
+    const savedFor=m=>m==="cloud"?(D.video.cloudUrl||CONFIG.LIVEKIT_URL):m==="self"?D.video.selfUrl:D.video.agoraAppId;
+    $$("[data-vmode]").forEach(b=>b.onclick=()=>{vmode=b.dataset.vmode;showMode();
+      if(vmode===D.video.mode)return vStat("ok",activeLabel());
+      const saved=savedFor(vmode);if(!saved)return vStat("","Not set up yet. Enter it below, then tap Save and switch.");
+      vStat("","Switching to "+vmodeLabel(vmode)+"…");act("video",{mode:vmode,url:saved}).then(()=>{vStat("ok",activeLabel());toast("Switched to "+vmodeLabel(vmode)+". New meetings use it now.");try{renderUsePill()}catch(e){}}).catch(e=>vStat("bad",e.message))});
     const vUrl=()=>(vmode==="cloud"?$("#vCloud"):vmode==="self"?$("#vSelf"):$("#vAgora")).value.trim();
     const vValid=u=>/^wss?:\/\/[a-z0-9.-]+(:\d+)?(\/\S*)?$/i.test(u);
     $("#vSave").onclick=()=>{const u=vUrl();
@@ -3198,7 +3215,7 @@ function buildSceneInto(box,sc,people,mkTile){
 }
 
 /* ================= BREAKOUT ROOMS, HOST ROOM, HALLWAY ================= */
-let listenRoom=null,boKey="",boWarned=0,boClosing=false,hallwayLeft=false;
+let allRooms=false,pickHidden=0,pickSeen=0,listenRoom=null,boKey="",boWarned=0,boClosing=false,hallwayLeft=false;
 function BO(){const b=meetingRec().breakout;if(!b||!b.open)return null;if(b.endsAt&&Date.now()>b.endsAt)return null;return b}
 function roomOfWho(who){const b=BO();return b&&b.assign&&b.assign[who]||"main"}
 function myRoom(){return ME?roomOfWho(ME.id):"main"}
@@ -3232,23 +3249,27 @@ function renderBoBar(){const bar=$("#boBar");if(!inMeet){bar.hidden=true;return}
   const b=BO(),me=myRoom(),hl=hostLike(),M0=meetingRec();let h="";
   if(hallwayOn())h=`<b>Hallway</b><span>${fmtLeft(M0.hallway-Date.now())} left</span><button class="btn small" data-bo="leave">Leave</button>`;
   else if(b){const left=b.endsAt?`<span>${fmtLeft(b.endsAt-Date.now())} left</span>`:"";
+    const allB=hl?`<button class="btn small${allRooms?" primary":""}" data-bo="all">${allRooms?"Hide all rooms":"See all rooms"}</button>`:"";
     if(me==="host")h=`<b>Your host room</b>${left}<button class="btn small" data-bo="main">Main meeting</button>${hl?'<button class="btn small" data-bo="manage">Manage rooms</button>':""}`;
-    else if(me==="main"){const pick=!Object.keys(b.assign||{}).length||b.allowSwitch;h=`<b>Breakout rooms are open</b>${left}${hl?'<button class="btn small primary" data-bo="hostroom">Host room</button><button class="btn small" data-bo="manage">Manage</button>':pick&&(D.rules.boSwitch||isOwner())?'<button class="btn small primary" data-bo="pick">Pick a room</button>':""}`}
-    else h=`<b>${esc(roomName(me))}</b>${left}${(b.allowSwitch&&(D.rules.boSwitch||isOwner()))||hl?'<button class="btn small" data-bo="pick">Switch room</button>':""}${b.allowReturn||hl?'<button class="btn small" data-bo="main">Back to main</button>':""}${hl?'<button class="btn small" data-bo="hostroom">Host room</button>':""}`}
+    else if(me==="main"){const pick=!Object.keys(b.assign||{}).length||b.allowSwitch;h=`<b>Breakout rooms are open</b>${left}${hl?'<button class="btn small primary" data-bo="hostroom">Host room</button>'+allB+'<button class="btn small" data-bo="manage">Manage rooms</button>':pick&&(D.rules.boSwitch||isOwner())?'<button class="btn small primary" data-bo="pick">Pick a room</button>':""}`}
+    else h=`<b>${esc(roomName(me))}</b>${left}${(b.allowSwitch&&(D.rules.boSwitch||isOwner()))||hl?'<button class="btn small" data-bo="pick">Switch room</button>':""}${b.allowReturn||hl?'<button class="btn small" data-bo="main">Back to main</button>':""}${hl?'<button class="btn small" data-bo="hostroom">Host room</button>'+allB+'<button class="btn small" data-bo="manage">Manage rooms</button>':""}`}
   bar.hidden=!h;if(bar.innerHTML!==h)bar.innerHTML=h}
 function moveTo(room,who){return act("boMove",{id:mid,room,who}).then(()=>refreshState()).catch(()=>{})}
 $("#boBar").onclick=e=>{const b=e.target.closest("[data-bo]");if(!b)return;const a=b.dataset.bo;
   if(a==="leave")return $("#bLeave").click();
+  if(a==="all"){allRooms=!allRooms;if(!allRooms)listen(null);renderHostRoom();renderBoBar();return}
+  if(a==="main"||a==="hostroom")allRooms=false;
   if(a==="main")moveTo("main");if(a==="hostroom")moveTo("host");if(a==="manage")openRoomsModal();
-  if(a==="pick"){const bo=BO();if(!bo)return;const box=$("#pickBody");box.innerHTML=`<h2>Pick a room</h2><div class="pickgrid">${bo.rooms.map(r=>{const n=[...parts.values()].filter(p=>roomOfP(p)===r.id).length;return `<button class="pickcard${myRoom()===r.id?" on":""}" data-pick="${r.id}"><span class="pkprev">${sceneSVG(sceneOf(r.scene&&r.scene.style!=="honeycomb"?r.scene:{style:"lounge"}),220,120,Math.max(n,1)).svg}</span><b>${esc(r.name)}</b><small>${n} ${n===1?"person":"people"}</small></button>`}).join("")}</div><button class="btn" id="pickClose">Close</button>`;
+  if(a==="pick"){pickBoard(true);return}
+  if(a==="pickOld"){const bo=BO();if(!bo)return;const box=$("#pickBody");box.innerHTML=`<h2>Pick a room</h2><div class="pickgrid">${bo.rooms.map(r=>{const n=[...parts.values()].filter(p=>roomOfP(p)===r.id).length;return `<button class="pickcard${myRoom()===r.id?" on":""}" data-pick="${r.id}"><span class="pkprev">${sceneSVG(sceneOf(r.scene&&r.scene.style!=="honeycomb"?r.scene:{style:"lounge"}),220,120,Math.max(n,1)).svg}</span><b>${esc(r.name)}</b><small>${n} ${n===1?"person":"people"}</small></button>`}).join("")}</div><button class="btn" id="pickClose">Close</button>`;
     $("#mPick").hidden=false;$("#pickClose").onclick=()=>$("#mPick").hidden=true;box.querySelectorAll("[data-pick]").forEach(x=>x.onclick=()=>{$("#mPick").hidden=true;moveTo(x.dataset.pick)})}};
 /* --- host room: see every room, hover (or hold on phones) to listen, tap to join --- */
-function renderHostRoom(){const box=$("#hostRoom"),on=inMeet&&myRoom()==="host"&&!!BO();box.hidden=!on;$("#stage").classList.toggle("inhostroom",on);if(!on){box.innerHTML="";return}
+function renderHostRoom(){const box=$("#hostRoom"),inHR=inMeet&&myRoom()==="host"&&!!BO();if(!BO()||!hostLike())allRooms=false;const on=inHR||(inMeet&&allRooms&&!!BO());box.classList.toggle("overlay",on&&!inHR);box.hidden=!on;$("#stage").classList.toggle("inhostroom",on);if(!on){box.innerHTML="";box._sig="";return}
   const b=BO(),cards=[{id:"main",name:"Main meeting",scene:meetingRec().scene},...b.rooms];
-  const sig=JSON.stringify([cards.map(c=>c.id+c.name),[...parts.values()].map(p=>p.key+roomOfP(p)),listenRoom,box.clientWidth>0]);if(box._sig===sig)return;box._sig=sig;
-  box.innerHTML=`<div class="hrhead"><div><b>Your private host room</b><small>Only hosts are here. ${matchMedia("(hover:hover)").matches?"Hover over a room to listen in, click to join.":"Press and hold a room to listen in, tap to join."}</small></div><div class="row">${[...parts.values()].filter(p=>roomOfP(p)==="host").map(p=>avs(p.demo?null:p.who,p.name,p.h,"width:30px;height:30px;font-size:11px")).join("")}</div></div>
+  const sig=JSON.stringify([cards.map(c=>c.id+c.name),[...parts.values()].map(p=>p.key+roomOfP(p)),listenRoom,box.clientWidth>0,inHR,myRoom()]);if(box._sig===sig)return;box._sig=sig;
+  box.innerHTML=`<div class="hrhead"><div><b>${inHR?"Your private host room":"All rooms"}</b><small>${inHR?"Only hosts are here. ":"You're still in "+esc(myRoom()==="main"?"the main meeting":roomName(myRoom()))+"; they can't hear you while you listen. "}${matchMedia("(hover:hover)").matches?"Hover over a room to listen in, click to join.":"Press and hold a room to listen in, tap to join."}</small></div><div class="row">${[...parts.values()].filter(p=>roomOfP(p)==="host").map(p=>avs(p.demo?null:p.who,p.name,p.h,"width:30px;height:30px;font-size:11px")).join("")}${inHR?"":'<button class="btn small" id="hrClose">Close</button>'}</div></div>
     <div class="hrgrid">${cards.map(c=>{const ppl=[...parts.values()].filter(p=>!p.me&&roomOfP(p)===c.id),talk=ppl.some(p=>speaking.has(p.key));
-      return `<button class="hrcard${listenRoom===c.id?" listen":""}${talk?" talk":""}" data-room="${c.id}"><span class="pkprev">${sceneSVG(sceneOf(c.id==="main"?c.scene:(c.scene&&c.scene.style!=="honeycomb"?c.scene:{style:"lounge"})),260,140,Math.max(ppl.length,1)).svg}</span>
+      return `<button class="hrcard${listenRoom===c.id?" listen":""}${talk?" talk":""}" data-room="${c.id}"><span class="pkprev">${sceneSVG(sceneOf(c.scene&&c.scene.style&&c.scene.style!=="honeycomb"?c.scene:{style:c.id==="main"?"boardroom":"lounge"}),260,140,Math.max(ppl.length,1)).svg}</span>
         <span class="hrinfo"><b>${esc(c.name)}</b><small>${ppl.length} ${ppl.length===1?"person":"people"}${listenRoom===c.id?" · 🎧 listening":""}</small></span><span class="hrppl">${ppl.slice(0,8).map(p=>avs(p.demo?null:p.who,p.name,p.h,"width:26px;height:26px;font-size:10px")).join("")}${ppl.length>8?`<i>+${ppl.length-8}</i>`:""}</span></button>`}).join("")}</div>`;
 }
 function listen(id){if(listenRoom===id)return;listenRoom=id;applyAudioMutes();renderHostRoom();
@@ -3260,7 +3281,7 @@ function listen(id){if(listenRoom===id)return;listenRoom=id;applyAudioMutes();re
   box.addEventListener("pointerdown",e=>{const c=e.target.closest(".hrcard");if(!c||e.pointerType==="mouse")return;held=false;clearTimeout(holdT);holdT=setTimeout(()=>{held=true;listen(c.dataset.room);try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}},320)});
   const up=e=>{clearTimeout(holdT);if(held){held=false;listen(null);e.preventDefault()}};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);box.addEventListener("contextmenu",e=>{if(e.target.closest(".hrcard"))e.preventDefault()});
-  box.addEventListener("click",e=>{const c=e.target.closest(".hrcard");if(!c)return;if(held){held=false;return}listen(null);moveTo(c.dataset.room)})}
+  box.addEventListener("click",e=>{if(e.target.closest("#hrClose")){allRooms=false;listen(null);renderHostRoom();renderBoBar();return}const c=e.target.closest(".hrcard");if(!c)return;if(held){held=false;return}listen(null);allRooms=false;moveTo(c.dataset.room)})}
 /* --- host: set up and manage rooms --- */
 let boDraft=null;
 const styleOpts=(cur,withHoney)=>Object.entries(SCENES).filter(([k])=>k!=="hallway"&&(withHoney||k!=="honeycomb")).map(([k,v])=>`<option value="${k}"${cur===k?" selected":""}>${v.name}</option>`).join("");
@@ -3297,12 +3318,12 @@ function renderRoomsModal(soft){const box=$("#roomsBody"),b=BO();if(soft&&(!b||b
       if(d.mode==="auto"){const who=[...new Set([...parts.values()].filter(p=>!p.demo&&!hosts.has(p.who)).map(p=>p.who))];for(let i=who.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[who[i],who[j]]=[who[j],who[i]]}who.forEach((w,i)=>assign[w]=rooms[i%rooms.length].id)}
       if(d.mode==="manual"&&d.pre)for(const [w,i] of Object.entries(d.pre))if(rooms[i])assign[w]=rooms[i].id;
       if(d.hostRoom)assign[ME.id]="host";
-      setMeeting({breakout:{open:true,rooms,assign,allowSwitch:d.mode==="pick"?true:d.allowSwitch,allowReturn:d.allowReturn,openedAt:Date.now(),endsAt:d.min?Date.now()+d.min*60000:0}}).then(()=>{$("#mRooms").hidden=true;refreshState();toast("Breakout rooms are open"+(d.min?" for "+d.min+" minutes":""))})};
+      setMeeting({breakout:{open:true,rooms,assign,pick:d.mode==="pick",pickAt:d.mode==="pick"?Date.now():0,allowSwitch:d.mode==="pick"?true:d.allowSwitch,allowReturn:d.allowReturn,openedAt:Date.now(),endsAt:d.min?Date.now()+d.min*60000:0}}).then(()=>{$("#mRooms").hidden=true;refreshState();toast("Breakout rooms are open"+(d.min?" for "+d.min+" minutes":""))})};
     return}
   const ppl=[...parts.values()].filter(p=>!p.demo),uniq=new Map();ppl.forEach(p=>{if(!uniq.has(p.who))uniq.set(p.who,p)});
   const opts=cur=>`<option value="main"${cur==="main"?" selected":""}>Main meeting</option>${b.rooms.map(r=>`<option value="${r.id}"${cur===r.id?" selected":""}>${esc(r.name)}</option>`).join("")}${""}`;
   box.innerHTML=`<h2>Breakout rooms are open</h2><p class="note">${b.endsAt?"Closes in "+fmtLeft(b.endsAt-Date.now())+". When the timer ends, everyone comes back to the main meeting.":"No timer: rooms stay open until you close them."}</p>
-    <div class="row"><button class="btn small" data-bx="add5">+5 minutes</button>${b.endsAt?'<button class="btn small" data-bx="notimer">Remove timer</button>':""}<button class="btn small" data-bx="host">Go to host room</button></div>
+    <div class="row"><button class="btn small primary" data-bx="pickall" title="A board with every room fades onto everyone's screen so they can choose">Let everyone pick a room</button><button class="btn small" data-bx="add5">+5 minutes</button>${b.endsAt?'<button class="btn small" data-bx="notimer">Remove timer</button>':""}<button class="btn small" data-bx="host">Go to host room</button></div>
     <form id="boMsgF" class="row"><input id="boMsg" maxlength="200" placeholder="Message every room…" style="flex:1"><button class="btn small primary">Send</button></form>
     <div class="bolist">${[...uniq.values()].sort((x,y)=>x.name.localeCompare(y.name)).map(p=>`<div class="borow">${avs(p.who,p.name,p.h,"width:28px;height:28px;font-size:11px")}<span>${esc(clean(p.name))}${p.me?" (you)":""}</span>${roomOfWho(p.who)==="host"?'<em>host room</em>':`<select data-mv="${esc(p.who)}">${opts(roomOfWho(p.who))}</select>`}</div>`).join("")}</div>
     <div class="row"><button class="btn danger" data-bx="close">Close all rooms now</button><button class="btn" data-bx="x">Done</button></div>`;
@@ -3311,6 +3332,7 @@ function renderRoomsModal(soft){const box=$("#roomsBody"),b=BO();if(soft&&(!b||b
   box.querySelectorAll("[data-bx]").forEach(x=>x.onclick=()=>{const a=x.dataset.bx;
     if(a==="x")$("#mRooms").hidden=true;
     if(a==="host"){$("#mRooms").hidden=true;moveTo("host")}
+    if(a==="pickall"){setMeeting({breakout:{...b,open:true,pick:true,pickAt:Date.now(),allowSwitch:true}}).then(()=>{refreshState();toast("The room board is showing for everyone")});return}
     if(a==="add5"||a==="notimer"){const nb={...b,open:true,endsAt:a==="notimer"?0:Math.max(Date.now(),b.endsAt||Date.now())+300000};setMeeting({breakout:nb}).then(()=>{refreshState();renderRoomsModal()})}
     if(a==="close"){if(!x.dataset.sure){x.dataset.sure=1;x.textContent="Tap again to close all rooms";return}setMeeting({breakout:{open:false}}).then(()=>{$("#mRooms").hidden=true;refreshState();toast("Everyone is coming back to the main meeting")})}})}
 /* ================= MEETING ROOM STYLE (host picks the look for everyone) ================= */
@@ -4008,6 +4030,21 @@ const _showU=show;
 show=function(id){_showU.apply(this,arguments);try{renderUsePill()}catch(e){}};
 const _onStateU=onState;
 onState=function(){_onStateU.apply(this,arguments);try{renderUsePill()}catch(e){}};
+
+
+/* ===== room board: people pick their own room ===== */
+function pickBoard(force){const st=$("#stage");let el=$("#pickBoard");const b=BO();
+  const want=inMeet&&b&&!hostLike()&&!hallwayOn()&&(force||(b.pick&&pickHidden<(b.pickAt||b.openedAt)));
+  if(!want){if(el&&!el.classList.contains("out")){el.classList.add("out");setTimeout(()=>el.remove(),300)}return}
+  if(!el||el.classList.contains("out")){el&&el.remove();el=document.createElement("div");el.id="pickBoard";st.appendChild(el)}
+  const me=myRoom(),sig=JSON.stringify([b.rooms.map(r=>r.id+r.name),[...parts.values()].map(p=>p.key+roomOfP(p)),me]);if(el._sig===sig)return;el._sig=sig;
+  el.innerHTML=`<div class="pbh"><div><b>${me==="main"?"Pick a breakout room":"Switch rooms"}</b><small>Tap a room to go in.${b.endsAt?" Rooms close in "+fmtLeft(b.endsAt-Date.now())+".":""}</small></div><button class="btn small" id="pbClose">${me==="main"?"Not yet":"Close"}</button></div>
+    <div class="pbgrid">${b.rooms.map(r=>{const ppl=[...parts.values()].filter(p=>roomOfP(p)===r.id);return `<button class="pbcard${me===r.id?" on":""}" data-pb="${r.id}"><span class="pkprev">${sceneSVG(sceneOf(r.scene&&r.scene.style!=="honeycomb"?r.scene:{style:"lounge"}),220,124,Math.max(ppl.length,1)).svg}</span><b>${esc(r.name)}</b><small>${ppl.length} ${ppl.length===1?"person":"people"}${me===r.id?" · you're here":""}</small><span class="pbppl">${ppl.slice(0,7).map(p=>avs(p.demo?null:p.who,p.name,p.h,"width:22px;height:22px;font-size:9px")).join("")}</span></button>`}).join("")}</div>`;
+  el.querySelector("#pbClose").onclick=()=>{pickHidden=Date.now();el._force=false;el.classList.add("out");setTimeout(()=>el.remove(),300)};
+  el.querySelectorAll("[data-pb]").forEach(x=>x.onclick=()=>{const r=x.dataset.pb;pickHidden=Date.now();el.classList.add("out");setTimeout(()=>el.remove(),300);if(r!==myRoom())moveTo(r)});
+  el._force=!!force}
+const _onRoomsP=onRoomsState;
+onRoomsState=function(){_onRoomsP.apply(this,arguments);try{const el=$("#pickBoard");pickBoard(!!(el&&el._force&&!el.classList.contains("out")))}catch(e){}};
 
 /* ================= START ================= */
 (async()=>{
