@@ -4115,18 +4115,26 @@ onRoomsState=function(){_onRoomsP.apply(this,arguments);try{const el=$("#pickBoa
 
 /* ===== phone layout helpers ===== */
 // a tab row that doesn't fit on one line becomes one drop-down
-function fitSegs(){const phone=matchMedia("(max-width:640px)").matches;$$(".seg").forEach(seg=>{if(!phone){seg.classList.remove("asSel");const x=seg.nextElementSibling;if(x&&x.classList.contains("segSel"))x.remove();return}const btns=[...seg.querySelectorAll(":scope > button")];if(btns.length<3||!seg.offsetParent&&!seg.classList.contains("asSel"))return;
-  let sel=seg.nextElementSibling&&seg.nextElementSibling.classList.contains("segSel")?seg.nextElementSibling:null;
-  seg.classList.remove("asSel");const tops=new Set(btns.map(b=>b.offsetTop));const wraps=tops.size>1||seg.scrollWidth>seg.clientWidth+2;
-  if(!wraps){if(sel)sel.remove();return}
-  if(!sel){sel=document.createElement("select");sel.className="segSel";sel.setAttribute("aria-label","Section");seg.after(sel);sel.onchange=()=>{const b=btns[+sel.value]||[...seg.querySelectorAll(":scope > button")][+sel.value];if(b)b.click();setTimeout(fitSegs,50)}}
-  const cur=btns.findIndex(b=>b.classList.contains("sel")||b.classList.contains("on")||b.getAttribute("aria-pressed")==="true");
-  const html=btns.map((b,i)=>`<option value="${i}"${i===cur?" selected":""}>${esc(b.textContent.trim())}</option>`).join("");if(sel.innerHTML!==html)sel.innerHTML=html;
-  seg.classList.add("asSel")})}
+function fitSegs(){const phone=matchMedia("(max-width:640px)").matches;
+  // never touch a drop-down while someone is using it
+  if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains("segSel"))return;
+  $$(".seg").forEach(seg=>{const nx=seg.nextElementSibling,sel=nx&&nx.classList.contains("segSel")?nx:null;
+    if(!phone){seg.classList.remove("asSel");if(sel)sel.remove();return}
+    const btns=[...seg.querySelectorAll(":scope > button")];if(btns.length<3)return;
+    const host=seg.parentElement;if(!host||!host.offsetParent&&getComputedStyle(host).position!=="fixed"&&!host.closest(".modal:not([hidden])"))return;
+    // measure a hidden copy, so the real tabs and drop-down never flicker
+    const c=seg.cloneNode(true);c.classList.remove("asSel");c.removeAttribute("id");c.style.cssText="position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;width:"+(host.clientWidth||innerWidth)+"px;max-width:100%";
+    host.appendChild(c);const cb=[...c.querySelectorAll(":scope > button")],wraps=new Set(cb.map(x=>x.offsetTop)).size>1||c.scrollWidth>c.clientWidth+2;c.remove();
+    if(!wraps){seg.classList.remove("asSel");if(sel)sel.remove();return}
+    let sl=sel;if(!sl){sl=document.createElement("select");sl.className="segSel";sl.setAttribute("aria-label","Section");seg.after(sl);
+      sl.addEventListener("change",()=>{const bb=[...seg.querySelectorAll(":scope > button")][+sl.value];sl.blur();if(bb)bb.click();setTimeout(fitSoon,80)})}
+    const cur=btns.findIndex(x=>x.classList.contains("sel")||x.classList.contains("on")||x.getAttribute("aria-pressed")==="true");
+    const html=btns.map((x,i)=>`<option value="${i}"${i===cur?" selected":""}>${esc(x.textContent.trim())}</option>`).join("");if(sl.innerHTML!==html)sl.innerHTML=html;
+    if(!seg.classList.contains("asSel"))seg.classList.add("asSel")})}
 let fitT=null;const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(()=>{try{fitSegs()}catch(e){}},60)};
 new MutationObserver(muts=>{if(muts.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(".seg,.segSel")||n.querySelector&&n.querySelector(".seg")))||m.target.closest&&m.target.closest(".seg")||m.attributeName==="hidden"))fitSoon()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
 document.addEventListener("click",e=>{if(e.target.closest(".seg"))fitSoon()});
-addEventListener("resize",fitSoon);
+let fitW=innerWidth;addEventListener("resize",()=>{if(Math.abs(innerWidth-fitW)<2)return;fitW=innerWidth;fitSoon()});
 // on phones, tap an account to open its options
 document.addEventListener("click",e=>{if(!matchMedia("(max-width:640px)").matches)return;const row=e.target.closest(".urow");if(!row||e.target.closest("button,a,input,select,form"))return;
   const was=row.classList.contains("open");row.parentElement.querySelectorAll(".urow.open").forEach(r=>r.classList.remove("open"));if(!was)row.classList.add("open")});
