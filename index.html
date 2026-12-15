@@ -993,6 +993,7 @@ html[data-ui-theme] .stage {
 #hostWait .hwMore{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}#hostWait .hwMore p{margin:0}
 #hostWait .kHand button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12px inherit;cursor:pointer}
 .head .logo,#meet .top .logo{cursor:pointer;-webkit-tap-highlight-color:transparent}.head .logo:active,#meet .top .logo:active{opacity:.7}
+.backBtn{display:inline-flex;align-items:center;gap:4px;justify-self:start;align-self:start;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px inherit;cursor:pointer;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -5363,6 +5364,36 @@ function logoHome(lg){
 document.addEventListener("click",e=>{const lg=e.target.closest(".head .logo, #meet .top .logo");if(!lg)return;if($("#auth")&&!$("#auth").hidden&&!ME)return;e.preventDefault();logoHome(lg)});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".head .logo, #meet .top .logo")){e.preventDefault();logoHome(e.target)}});
 setTimeout(()=>$$(".head .logo, #meet .top .logo").forEach(l=>{l.setAttribute("role","link");l.tabIndex=0;l.title=ME&&ME.kind==="acct"?"Home":"Home"}),0);
+
+/* ================= GO BACK: browser/phone back button, Esc, and Android back ================= */
+const CLOSE_RX=/^(‹\s*)?(close|cancel|done|back|not now|later|×|✕)$/i;
+function isShown(el){return !!(el&&el.getClientRects().length)}
+function closeBtnOf(card){return [...card.querySelectorAll("button,[data-close]")].find(b=>isShown(b)&&(b.matches("[data-close],[aria-label=Close],[aria-label=close],.backBtn,#ksX,#wX,#vX,#omX,#calX,#bsX,#plX,#miniDone,#noticeOk")||CLOSE_RX.test(b.textContent.trim())))}
+function topModal(){const open=$$(".modal").filter(m=>!m.hidden&&isShown(m));if(!open.length)return null;
+  return open.sort((a,b)=>((+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0))||(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1)).pop()}
+let backLeaveSure=0;
+window.wecamBack=function(){
+  const m=topModal();if(m){const b=closeBtnOf(m);if(b)b.click();else m.hidden=true;return true}
+  if(NET.popOpen){NET.popOpen=false;netPop();return true}
+  const w=$("#wbShow");if(w&&!w.hidden&&waiting){}
+  const dr=$$(".drawer").find(d=>!d.hidden);if(dr){if(dr.id==="kit")toggleKit(false);else{const c=dr.querySelector("[data-close]");c?c.click():toggleDrawer(dr.id)}return true}
+  const cue=$("#cueBox");if(cue&&!cue.hidden){cue.hidden=true;cueRun=false;return true}
+  const wb=$("#watchBox");if(wb&&!wb.hidden){wb.hidden=true;toast("Sync Watch keeps playing. Open it again from Kit.");return true}
+  if(inMeet){if(Date.now()-backLeaveSure>3000){backLeaveSure=Date.now();toast("Go back again to leave the meeting");return true}
+    backLeaveSure=0;try{leave(true)}catch(e){}if(ME&&ME.kind==="acct")goHome();else showAuth();return true}
+  if($("#lobby")&&!$("#lobby").hidden){$("#lobbyBack").click();return true}
+  return false};
+/* browser and phone-browser back button / swipe */
+let backTrapOn=false;
+function backTrap(){try{if(!backTrapOn){history.pushState({wecamTrap:1},"");backTrapOn=true}}catch(e){}}
+addEventListener("popstate",()=>{if(/[#&](m|base|dm)=/.test(location.hash))return;backTrapOn=false;
+  if(window.wecamBack())backTrap()});
+document.addEventListener("click",()=>backTrap(),{capture:true,once:false,passive:true});
+/* Esc key closes the top thing (outside text boxes) */
+document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;if(typing(e)&&!topModal())return;if(inMeet&&!topModal()&&!$$(".drawer").some(d=>!d.hidden)&&!NET.popOpen)return;window.wecamBack()});
+/* every open pop-up gets a back button if it has no close button */
+setInterval(()=>{$$(".modal").forEach(m=>{if(m.hidden)return;const card=m.querySelector(".card");if(!card||card.querySelector(".backBtn"))return;if(closeBtnOf(card))return;
+  const b=document.createElement("button");b.type="button";b.className="backBtn";b.textContent="‹ Back";b.setAttribute("aria-label","Back");b.onclick=()=>{m.hidden=true};card.prepend(b)})},700);
 
 /* ================= LOBBY REEL + SHOWTIME COUNTDOWN (waiting room show) ================= */
 const SHOW={seq:-1,recv:0,state:null,left:0,n:10,beepAt:-1,mine:false,doneSeq:-1};
