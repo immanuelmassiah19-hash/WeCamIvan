@@ -992,6 +992,7 @@ html[data-ui-theme] .stage {
 #hostWait .hwMain span{display:grid;gap:2px}#hostWait .hwMain small{opacity:.7;font-size:12px}
 #hostWait .hwMore{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}#hostWait .hwMore p{margin:0}
 #hostWait .kHand button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12px inherit;cursor:pointer}
+.head .logo,#meet .top .logo{cursor:pointer;-webkit-tap-highlight-color:transparent}.head .logo:active,#meet .top .logo:active{opacity:.7}
 </style>
 </head>
 <body>
@@ -2507,7 +2508,7 @@ function openOwnerPanel(tab){
   if(ownerTab==="people"){
     const bannedGuests=Object.entries(D.appBans).filter(([id])=>!D.users[id]);
     body=`<div class="sec"><b>All accounts (${accts.length})</b><p class="note">Verify trusted people (they get a blue ✓), ban troublemakers, or delete an account completely. <b>${onlineCount()}</b> signed in right now${hiddenCount()?` (${hiddenCount()} set to appear offline, which only you can see)`:""}. <b>Message</b> opens a chat with anyone, even people who are offline. <b>Verify</b> lets you pick their badge (Basic, VIP or Pro).</p>
-      <input type="search" id="uQ" placeholder="Search by name or username"><div id="uList"></div>
+      <div class="row"><button class="btn small primary" id="oMailAll">✉️ Email everyone</button></div><input type="search" id="uQ" placeholder="Search by name or username"><div id="uList"></div>
       ${bannedGuests.length?`<b style="font-size:14px">Banned guests</b>`+bannedGuests.map(([id,b])=>`<div class="urow"><span class="pn">${esc(b.name)}<small>guest</small></span><button class="btn small" data-unban="${esc(id)}">Unban</button></div>`).join(""):""}</div>`;
   }
   if(ownerTab==="reports"){
@@ -2615,9 +2616,9 @@ function openOwnerPanel(tab){
       const list=Object.values(D.users).filter(u=>!q||u.name.toLowerCase().includes(q)||u.username.includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
       $("#uList").innerHTML=list.map(u=>{const own=ownerLinked(u.id),ban=!!D.appBans[u.id];
         return `<div class="urow${urowOpen===u.id?" open":""}" data-uid="${u.id}">${avs(u.id,u.name,hueOf(u.id))}${presDot(u.id)}<span class="pn">${esc(u.name)}${vmark(u.id)}<small>@${esc(u.username)}${own?" · owner":""}${u.demo?" · demo":""}${ban?" · banned":""} · ${followers(u.id).length} followers${presText(u.id,true)}</small></span>
-          ${own?(u.id===ME.id?`<button class="btn small" data-uver="${u.id}">My owner badge</button>`:""):`<button class="btn small" data-umsg="${u.id}">Message</button><button class="btn small" data-uren="${u.id}">Rename</button><button class="btn small${u.verified?"":" primary"}" data-uver="${u.id}">${u.verified?"Change badge":"Verify"}</button>${u.verified?`<button class="btn small" data-uunver="${u.id}">Remove badge</button>`:""}<button class="btn small${ban?"":" danger"}" data-uban="${u.id}">${ban?"Unban":"Ban"}</button><button class="btn small danger" data-udel="${u.id}">Delete</button>`}</div>`}).join("")||'<p class="empty">No accounts found.</p>'};
-    draw();$("#uQ").oninput=draw;
-    $("#uList").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;
+          ${own?(u.id===ME.id?`<button class="btn small" data-uver="${u.id}">My owner badge</button>`:""):`<button class="btn small" data-umsg="${u.id}">Message</button>${(D.emails||{})[u.id]?`<button class="btn small" data-uemail="${u.id}">Email</button>`:""}<button class="btn small" data-uren="${u.id}">Rename</button><button class="btn small${u.verified?"":" primary"}" data-uver="${u.id}">${u.verified?"Change badge":"Verify"}</button>${u.verified?`<button class="btn small" data-uunver="${u.id}">Remove badge</button>`:""}<button class="btn small${ban?"":" danger"}" data-uban="${u.id}">${ban?"Unban":"Ban"}</button><button class="btn small danger" data-udel="${u.id}">Delete</button>`}</div>`}).join("")||'<p class="empty">No accounts found.</p>'};
+    draw();$("#uQ").oninput=draw;try{$("#oMailAll").onclick=()=>openOwnerMail()}catch(e){}
+    $("#uList").onclick=e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();const d=b.dataset;if(d.uemail){openOwnerMail([d.uemail]);return}
       if(d.uren){const row=b.closest(".urow");if(row.nextElementSibling&&row.nextElementSibling.classList.contains("renf"))return;const u=D.users[d.uren];const f=document.createElement("form");f.className="renf row";f.innerHTML='<input type="text" maxlength="30"><button class="btn small primary">Save name</button>';f.querySelector("input").value=u.name;row.after(f);f.querySelector("input").focus();
         f.onsubmit=ev=>{ev.preventDefault();const v=f.querySelector("input").value.trim();if(!v)return;act("rename",{id:d.uren,name:v}).then(()=>{toast("Name changed");draw()}).catch(()=>{})};return}
       if(d.umsg){$("#mOwner").hidden=true;openDM(d.umsg);return}
@@ -5322,6 +5323,46 @@ function wireOfflineMail(){const f=$("#offForm");if(!f)return;const msg=(t,bad)=
   f.onsubmit=e=>{e.preventDefault();const v=$("#offEmail").value.trim();msg("Saving…");api("ownerNotifySet",{email:v}).then(()=>{toast("Saved. Offline messages go to "+(v||"your account email"));openOwnerPanel()}).catch(x=>msg(x.message,true))};
   const t=$("#offTest");if(t)t.onclick=()=>{msg("Sending a test email…");api("ownerNotifyTest").then(r=>msg("Sent to "+(r&&r.to||"you")+". Check the inbox (and spam).")).catch(x=>msg(x.message,true))};
   const r=$("#offReset");if(r)r.onclick=()=>api("ownerNotifySet",{email:""}).then(()=>{toast("Using your account email");openOwnerPanel()}).catch(x=>msg(x.message,true))}
+
+/* ================= OWNER: email everyone or one person ================= */
+function openOwnerMail(ids){const all=!ids;let m=$("#mOMail");if(!m){m=document.createElement("div");m.className="modal";m.id="mOMail";m.innerHTML='<div class="card" id="omBody"></div>';document.body.appendChild(m)}
+  const users=Object.values(D.users).filter(u=>!u.demo);const em=D.emails||{};
+  const targets=all?users.filter(u=>em[u.id]&&!u.newsOff&&!D.appBans[u.id]):ids.map(id=>D.users[id]).filter(Boolean);
+  const noMail=all?users.filter(u=>!em[u.id]).length:0,optOut=all?users.filter(u=>em[u.id]&&u.newsOff).length:0;
+  const one=!all&&targets[0];
+  $("#omBody").innerHTML=`<h2>✉️ ${all?"Email everyone":"Email "+esc(one?one.name:"")}</h2>
+    <p class="note">${all?`Goes to <b>${targets.length}</b> ${targets.length===1?"person":"people"} at the email they signed up with.${noMail?` ${noMail} ${noMail===1?"account has":"accounts have"} no email.`:""}${optOut?` ${optOut} turned off news emails and won't get it.`:""} Each email starts with “Hi [first name],” and is signed from you. A line at the bottom tells people how to turn off news emails.`:one&&em[one.id]?`Sends to <b>${esc(em[one.id])}</b>, the email ${esc(one.name.split(" ")[0])} signed up with. It starts with “Hi ${esc(one.name.split(" ")[0])},” and is signed from you.`:"This account has no email, so it can't be emailed. Use Message instead."}</p>
+    ${!D.mail||!D.mail.hasPass?'<p class="err">Set up the Website email first (Owner → Overview), because that\'s the address these emails are sent from.</p>':""}
+    <label>Subject<input id="omSub" maxlength="120" placeholder="${all?"Our new address is coming soon":"A quick note"}"></label>
+    <label>Message<textarea id="omTxt" rows="8" maxlength="8000" placeholder="Write your message. Leave a blank line between paragraphs."></textarea></label>
+    <details class="kDet"><summary>Add a button (optional)</summary><div class="row"><input id="omBt" maxlength="40" placeholder="Button text, e.g. Open wecamIvan"><input id="omBu" maxlength="300" placeholder="https://…"></div></details>
+    <p class="note" id="omMsg" hidden></p>
+    <div class="row"><button class="btn primary" id="omGo" ${!targets.length||(!all&&!(one&&em[one.id]))?"disabled":""}>${all?"Send to "+targets.length:"Send"}</button><button class="btn" id="omX">Close</button></div>`;
+  m.hidden=false;$("#omX").onclick=()=>m.hidden=true;
+  const msg=(t,bad)=>{const e=$("#omMsg");e.textContent=t;e.hidden=!t;e.classList.toggle("err",!!bad)};
+  $("#omGo").onclick=async()=>{const subject=$("#omSub").value.trim(),body=$("#omTxt").value.trim(),btnText=$("#omBt").value.trim(),btnUrl=$("#omBu").value.trim();
+    if(!subject)return msg("Add a subject.",true);if(!body)return msg("Write a message first.",true);if((btnText||btnUrl)&&!(btnText&&/^https:\/\//i.test(btnUrl)))return msg("A button needs text and a link starting with https://",true);
+    if(all&&!$("#omGo").dataset.sure){$("#omGo").dataset.sure=1;$("#omGo").textContent="Tap again to send to "+targets.length;return}
+    $("#omGo").disabled=true;let sent=0;const failed=[];const ids2=targets.map(u=>u.id);
+    try{for(let i=0;i<ids2.length;i+=25){msg("Sending… "+Math.min(i+25,ids2.length)+" of "+ids2.length);
+        const r=await api("ownerMail",{mode:all?"all":"one",ids:ids2.slice(i,i+25),subject,body,btnText,btnUrl,first:i===0,total:ids2.length});sent+=r.sent||0;(r.failed||[]).forEach(n=>failed.push(n))}
+      msg("Sent to "+sent+(sent===1?" person":" people")+"."+(failed.length?" Couldn't reach: "+failed.slice(0,10).join(", ")+(failed.length>10?"…":""):""));toast("✉️ Email sent");$("#omGo").textContent="Sent"}
+    catch(e){msg((e&&e.message)||"Sending failed"+(sent?" after "+sent+" emails":""),true);$("#omGo").disabled=false}}}
+/* members can turn news emails off */
+const _openAccountN=openAccount;openAccount=function(){const r=_openAccountN.apply(this,arguments);try{const b=$("#accountBody"),u=D.users[ME.id];if(b&&u&&!$("#newsPrefBox")){const d=document.createElement("div");d.id="newsPrefBox";d.className="sec";
+  d.innerHTML=`<b>Email preferences</b><label class="tog"><input type="checkbox" id="newsOn" ${u.newsOff?"":"checked"}><span>News and updates from the owner</span></label><p class="note">Important account emails (password resets, meeting reminders, replies to your messages) always arrive.</p>`;b.appendChild(d);
+  $("#newsOn").onchange=e=>api("newsPref",{off:!e.target.checked}).then(()=>{refreshState();toast(e.target.checked?"You'll get news from the owner":"News emails are off")}).catch(()=>{e.target.checked=!e.target.checked})}}catch(e){}return r};
+
+/* tapping the wecamIvan logo at the top: home for members, the sign-in page for guests */
+function logoHome(lg){
+  if(inMeet){if(!lg._sure){lg._sure=1;toast("Tap the logo again to leave the meeting and go "+(ME&&ME.kind==="acct"?"home":"to the sign-in page"));setTimeout(()=>{lg._sure=0},3000);return}
+    lg._sure=0;try{leave(true)}catch(e){}}
+  try{if($("#lobby")&&!$("#lobby").hidden)stopStream()}catch(e){}
+  $$(".modal").forEach(m=>{if(m.id!=="mNotice")m.hidden=true});
+  if(ME&&ME.kind==="acct")goHome();else showAuth()}
+document.addEventListener("click",e=>{const lg=e.target.closest(".head .logo, #meet .top .logo");if(!lg)return;if($("#auth")&&!$("#auth").hidden&&!ME)return;e.preventDefault();logoHome(lg)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".head .logo, #meet .top .logo")){e.preventDefault();logoHome(e.target)}});
+setTimeout(()=>$$(".head .logo, #meet .top .logo").forEach(l=>{l.setAttribute("role","link");l.tabIndex=0;l.title=ME&&ME.kind==="acct"?"Home":"Home"}),0);
 
 /* ================= LOBBY REEL + SHOWTIME COUNTDOWN (waiting room show) ================= */
 const SHOW={seq:-1,recv:0,state:null,left:0,n:10,beepAt:-1,mine:false,doneSeq:-1};
