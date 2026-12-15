@@ -2443,14 +2443,14 @@ function openOwnerLogin(){
 function openSetPassword(forced,oldPw){
   ownerModal(`<h2>${forced?"Choose a new owner password":"Change owner password"}</h2>
     <p class="note">${forced?"For security, replace the starting password before going on.":"Use at least 8 characters."}</p>
-    <form id="pForm" style="display:grid;gap:12px">${forced?"":'<label>Current owner password<input type="password" id="np0" autocomplete="current-password"></label>'}<label>New password<input type="password" id="np1" autocomplete="new-password"></label><label>Type it again<input type="password" id="np2" autocomplete="new-password"></label>
+    <form id="pForm" style="display:grid;gap:12px">${forced||isMainOwner()?"":'<label>Current owner password<input type="password" id="np0" autocomplete="current-password"></label>'}<label>New password<input type="password" id="np1" autocomplete="new-password"></label><label>Type it again<input type="password" id="np2" autocomplete="new-password"></label><label class="tog"><input type="checkbox" id="npShow"><span>Show what I type</span></label>
     <div class="row"><button class="btn primary">Save password</button><button type="button" class="btn" id="pCancel">Cancel</button></div><p class="err" id="pErr" hidden></p></form>`);
-  (forced?$("#np1"):$("#np0")).focus();
+  ((forced||isMainOwner())?$("#np1"):$("#np0")).focus();const npS=$("#npShow");if(npS)npS.onchange=()=>["np0","np1","np2"].forEach(i=>{const el=$("#"+i);if(el)el.type=npS.checked?"text":"password"});
   $("#pCancel").onclick=()=>{if(forced)closeOwner();else openOwnerPanel()};
   $("#pForm").onsubmit=async e=>{e.preventDefault();const a=$("#np1").value,b=$("#np2").value,err=$("#pErr");
     const bad=a.length<8?"Use at least 8 characters.":a===DEFAULT_OWNER_PW?"Choose something other than the starting password.":a!==b?"The two passwords don't match.":"";
     if(bad){err.textContent=bad;err.hidden=false;return}
-    try{const r=await api("ownerSetPassword",{password:forced?oldPw:$("#np0").value,newPassword:a});
+    try{const r=await api("ownerSetPassword",{password:forced?oldPw:($("#np0")?$("#np0").value:""),newPassword:a});
       if(r.status==="wrong"){err.textContent="The current password is wrong.";err.hidden=false;return}
       toast("Owner password saved");openOwnerPanel()}catch(x){err.textContent=x.message;err.hidden=false}};
 }
@@ -2565,10 +2565,10 @@ function openOwnerPanel(tab){
   if(ownerTab==="security"){
     const linked=D.owner.linked.map(id=>D.users[id]).filter(Boolean);
     body=`<div class="sec"><b>Linked accounts</b><p class="note">Log in with any linked account and wecamIvan knows you're the owner. The server checks this, so nobody can fake it from their phone.</p>
-      ${linked.map(u=>`<div class="urow">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}<small>@${esc(u.username)}</small></span><button class="btn small" data-unlink="${u.id}">Unlink</button></div>`).join("")||'<p class="empty">No accounts linked yet.</p>'}
+      ${linked.map(u=>{const main=u.id===D.owner.primary,canUn=!main&&(isMainOwner()||u.id===ME.id);return `<div class="urow">${avs(u.id,u.name,hueOf(u.id))}<span class="pn">${esc(u.name)}${main?' <span class="badge gold">Main owner · permanent</span>':""}<small>@${esc(u.username)}${u.id===ME.id?" · you":""}</small></span>${canUn?`<button class="btn small" data-unlink="${u.id}">${u.id===ME.id?"Unlink me":"Unlink"}</button>`:""}</div>`}).join("")||'<p class="empty">No accounts linked yet.</p>'}
 
       <form id="linkForm" style="display:grid;gap:8px"><span class="note">Link another of your accounts:</span><input type="text" id="lkUser" placeholder="Username" autocapitalize="off"><input type="password" id="lkPw" placeholder="That account's password"><button class="btn">Link account</button><p class="err" id="lkErr" hidden></p></form></div>
-      <div class="sec row"><button class="btn" id="chPw">Change owner password</button></div>`;
+      <div class="sec"><b>Owner password</b>${isMainOwner()?'<p class="note">Your account is the main owner, so you can set a new owner password any time without typing the old one. For your safety the password itself is never shown or stored in a readable form, not even to you, so if you forget it, just set a new one here.</p><div class="row"><button class="btn" id="chPw">Set a new owner password</button></div>':`<p class="note">Only the main owner account${D.owner.primary&&D.users[D.owner.primary]?" (@"+esc(D.users[D.owner.primary].username)+")":""} can change the owner password.</p>`}</div>`;
   }
   ownerModal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Owner · Premium</h2><span class="badge gold">Immanuel Massiah · OWNER · CEO</span></div>
     <div class="seg otabs">${tabs.map(([k,l])=>`<button type="button" data-otab="${k}" class="${k===ownerTab?"sel":""}">${l}</button>`).join("")}</div>
@@ -2675,7 +2675,7 @@ function openOwnerPanel(tab){
   if(ownerTab==="security"){
     $("#linkForm").onsubmit=async e=>{e.preventDefault();const err=$("#lkErr");err.hidden=true;
       try{await api("ownerLinkOther",{username:$("#lkUser").value.trim(),password:$("#lkPw").value});toast("Account linked as owner");openOwnerPanel()}catch(x){err.textContent=x.message;err.hidden=false}};
-    $("#chPw").onclick=()=>openSetPassword(false);
+    const cpw=$("#chPw");if(cpw)cpw.onclick=()=>openSetPassword(false);
 
   }
 }
@@ -5394,6 +5394,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)
 /* every open pop-up gets a back button if it has no close button */
 setInterval(()=>{$$(".modal").forEach(m=>{if(m.hidden)return;const card=m.querySelector(".card");if(!card||card.querySelector(".backBtn"))return;if(closeBtnOf(card))return;
   const b=document.createElement("button");b.type="button";b.className="backBtn";b.textContent="‹ Back";b.setAttribute("aria-label","Back");b.onclick=()=>{m.hidden=true};card.prepend(b)})},700);
+function isMainOwner(){return !!(D&&D.owner&&D.owner.primary&&ME&&D.owner.primary===ME.id)}
 
 /* ================= LOBBY REEL + SHOWTIME COUNTDOWN (waiting room show) ================= */
 const SHOW={seq:-1,recv:0,state:null,left:0,n:10,beepAt:-1,mine:false,doneSeq:-1};
