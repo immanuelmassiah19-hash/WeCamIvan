@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="30" fill="#FF5A36"/>
+  <!-- camera body behind the letters -->
+  <rect x="14" y="34" width="100" height="66" rx="16" fill="#2A1A14"/>
+  <rect x="40" y="24" width="30" height="14" rx="5" fill="#2A1A14"/>
+  <circle cx="100" cy="46" r="4" fill="#4BE38A"/>
+  <!-- W -->
+  <path d="M22 48 L32 86 L43 60 L54 86 L64 48" fill="none" stroke="#FFF6EE" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- C as a camera lens -->
+  <path d="M90 55 A18 18 0 1 0 90 81" fill="none" stroke="#FFD27A" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="77" cy="68" r="9" fill="#120B09"/>
+  <circle cx="77" cy="68" r="4.5" fill="#4BE38A"/>
+  <circle cx="74" cy="65" r="1.6" fill="#fff" opacity=".9"/>
+  <!-- I -->
+  <path d="M104 56 V88" stroke="#FFF6EE" stroke-width="8" stroke-linecap="round"/>
+</svg>
