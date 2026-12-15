@@ -987,6 +987,11 @@ html[data-ui-theme] .stage {
 .lobbySet{display:grid;gap:8px}.lobbySet[open]{padding:10px;border:1px solid var(--line);border-radius:14px}
 @media(max-width:600px){#hostLeader{width:140px;top:calc(196px + env(safe-area-inset-top,0px))}}
 #wbLeave{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.5);color:#fff;font:600 13px inherit;cursor:pointer}
+#hostWait{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent,#ff5a36) 6%,transparent)}
+#hostWait[hidden]{display:none}
+#hostWait .hwMain span{display:grid;gap:2px}#hostWait .hwMain small{opacity:.7;font-size:12px}
+#hostWait .hwMore{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}#hostWait .hwMore p{margin:0}
+#hostWait .kHand button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12px inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -5429,6 +5434,28 @@ const _onMsgL=onMsg;onMsg=async function(m){if(m&&m.t==="pmShow"&&inMeet&&m.from
 const _stopWaitingL=stopWaiting;stopWaiting=function(){const r=_stopWaitingL.apply(this,arguments);try{const h=$("#wbReel");if(h)h.innerHTML="";reelKey="";const st=$("#wbShow");if(st)st.hidden=true;$("#waitBox").classList.remove("show")}catch(e){}return r};
 const _startWaitingL=startWaiting;startWaiting=function(){const r=_startWaitingL.apply(this,arguments);setTimeout(()=>{try{showSync();lobbyShowDraw()}catch(e){}},50);return r};
 const _updateWaitUIL=updateWaitUI;updateWaitUI=function(){const r=_updateWaitUIL.apply(this,arguments);try{if(!$("#kit").hidden&&kitTab==="lobby"&&document.activeElement?.id!=="lbN"&&document.activeElement?.id!=="lbLink")renderKit()}catch(e){}return r};
+
+/* the host's get-ready screen: set up the waiting room right before joining */
+function hostLobbyBox(){const id=lobbyMid,M0=D.meetings[id]||{},j=$("#join");if(!j)return;let el=$("#hostWait");
+  const mine=!!id&&(M0.hostId===ME.id||isOwner()||(M0.cohosts||[]).includes(ME.id))&&!M0.call;
+  if(!el){el=document.createElement("div");el.id="hostWait";j.before(el)}
+  el.hidden=!mine||$("#lobby").hidden;if(el.hidden)return;
+  const forced=D.rules.waiting,allowed=D.rules.hostWaiting||forced||isOwner(),on=!!(M0.waiting||forced),R=M0.reel;
+  const sig=JSON.stringify([id,on,forced,allowed,R&&R.url,R&&R.loop,el._busy]);if(el._sig===sig)return;el._sig=sig;
+  el.innerHTML=`<label class="kChk hwMain"><input type="checkbox" id="hwOn" ${on?"checked":""} ${forced||!allowed?"disabled":""}> <span><b>🚪 Create a waiting room</b><small>${forced?"The owner has a waiting room on for every meeting.":!allowed?"The owner has turned waiting rooms off.":on?"People wait until you let them in.":"Off: people come straight in."}</small></span></label>
+    ${on?`<div class="hwMore">
+      <p class="note">🎞 <b>Lobby Reel</b>: play a video for people while they wait (it plays with sound).</p>
+      ${R?`<div class="kHand"><b>${esc(R.name||"Lobby video")}</b><small>${R.kind==="youtube"?"YouTube":R.kind==="file"?"Uploaded":"Link"}</small><button type="button" id="hwDel">Remove</button></div><label class="kChk"><input type="checkbox" id="hwLoop" ${R.loop?"checked":""}> <span>Loop it</span></label>`:""}
+      ${el._busy?'<p class="note">Uploading… keep this screen open.</p>':`<div class="kRow"><label class="btn small" style="cursor:pointer">🎞 ${R?"Replace video":"Upload a video"}<input type="file" id="hwFile" accept="video/mp4,video/webm,video/quicktime" hidden></label></div>
+      <form class="kRow" id="hwLinkF"><input id="hwLink" placeholder="or paste a YouTube / video link" autocomplete="off"><button class="btn small">Use link</button></form>`}
+      <p class="note">🎬 Once you're in, open <b>Kit → 🚪 Lobby</b> to start the <b>Showtime Countdown</b>. At zero, everyone waiting comes in.</p></div>`:""}`;
+  const set=patch=>act("meetingSet",{id,patch}).then(()=>{el._sig="";hostLobbyBox()}).catch(()=>{el._sig="";hostLobbyBox()});
+  const o=$("#hwOn");if(o)o.onchange=()=>set({waiting:o.checked}).then(()=>toast(o.checked?"Waiting room is on":"Waiting room is off"));
+  const d=$("#hwDel");if(d)d.onclick=()=>set({reel:null});
+  const lp=$("#hwLoop");if(lp)lp.onchange=()=>set({reelLoop:lp.checked});
+  const f=$("#hwFile");if(f)f.onchange=()=>{const x=f.files[0];if(!x)return;el._busy=1;el._sig="";hostLobbyBox();reelUpload(id,x,R?R.loop:true).catch(e=>toast(e.message||"Upload failed")).finally(()=>{el._busy=0;el._sig="";hostLobbyBox()})};
+  const lf=$("#hwLinkF");if(lf)lf.onsubmit=e=>{e.preventDefault();reelLink(id,$("#hwLink").value.trim(),R?R.loop:true).then(()=>{el._sig="";hostLobbyBox()}).catch(x=>toast(x.message))}}
+const _lobbyExtrasH=lobbyExtras;lobbyExtras=function(){const r=_lobbyExtrasH.apply(this,arguments);try{hostLobbyBox()}catch(e){console.error("hostWait",e)}return r};
 
 /* ================= START ================= */
 (async()=>{
