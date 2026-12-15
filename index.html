@@ -864,6 +864,129 @@ html[data-ui-theme] .stage {
 #netPop .netWarnT{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.9;color:#fff}
 #netLobby{display:grid;gap:2px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--nc);font-size:13px;color:var(--ink)}
 #netLobby span{opacity:.8}
+/* ===== Kit ===== */
+#kit .kTabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 10px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+#kit .kTabs::-webkit-scrollbar{display:none}
+#kit .kTabs button{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;font:600 12.5px/1 inherit;cursor:pointer;white-space:nowrap}
+#kit .kTabs button.on{background:var(--accent,#ff5a36);border-color:transparent;color:#fff}
+#kitBody{display:grid;gap:10px;align-content:start}
+.kHint{margin:0;font-size:12.5px;opacity:.75;line-height:1.4}
+.kEmpty{margin:6px 0;font-size:13px;opacity:.6;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:14px}
+.kRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kRow input{flex:1;min-width:0}
+.kChk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink);line-height:1.4;cursor:pointer}
+.kChk input{margin-top:3px;flex:none}
+.kList{display:grid;gap:8px}
+.kQh{margin:8px 0 0;font-size:14px}
+.kChips{display:flex;flex-wrap:wrap;gap:6px}
+.kChips button,.kChips span{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:6px 10px;font:600 12.5px inherit;cursor:pointer}
+.kChips button.on{border-color:var(--accent,#ff5a36);box-shadow:inset 0 0 0 1px var(--accent,#ff5a36)}
+.kDet summary{cursor:pointer;font-weight:700;font-size:13px;padding:4px 0}
+/* Ask Wall: sticky-note cards */
+.kQ{display:flex;gap:10px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--panel) 80%,#f5c518 20%);border:1px solid var(--line)}
+.kQ.ans{opacity:.55}
+.kUp{flex:none;display:grid;place-items:center;width:42px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer;font-size:12px;padding:4px 0}
+.kUp b{font-size:15px}.kUp.on{background:var(--accent,#ff5a36);color:#fff;border-color:transparent}
+.kQt{display:grid;gap:3px;min-width:0}.kQt span{overflow-wrap:anywhere}.kQt small{opacity:.65;font-size:11.5px}
+.kQa{display:flex;gap:6px}.kQa button{border:0;background:none;color:var(--accent,#ff5a36);font:600 11.5px inherit;padding:0;cursor:pointer}
+/* Agenda Rail */
+.kAg{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.kAg .n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font:700 12px inherit}
+.kAg .t{flex:1;min-width:0;overflow-wrap:anywhere}.kAg.done .t{text-decoration:line-through;opacity:.55}
+.kAg.cur{border-color:var(--accent,#ff5a36);background:color-mix(in srgb,var(--accent,#ff5a36) 14%,transparent)}.kAg.cur .n{background:var(--accent,#ff5a36);color:#fff}
+.kAg button{border:0;background:none;color:var(--ink);opacity:.6;cursor:pointer;font-size:15px}
+#agBar{position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:calc(76px + env(safe-area-inset-top,0px));display:flex;gap:10px;align-items:center;max-width:min(560px,calc(100% - 200px));padding:7px 14px;border-radius:999px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:13px;cursor:pointer;border:1px solid rgba(255,255,255,.15)}
+#agBar span{opacity:.75;flex:none}#agBar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Scratchpad */
+#kNotes{width:100%;resize:vertical;min-height:240px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:repeating-linear-gradient(transparent 0 20px,var(--line) 20px 21px);padding:10px;border-radius:12px}
+/* Sand Timer */
+.kBig{font:800 54px/1 inherit;text-align:center;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#sandT{position:absolute;z-index:6;left:12px;top:calc(116px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:700 14px inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+#sandT i{width:18px;height:18px;border-radius:50%;background:conic-gradient(#f5c518 calc(var(--p)*360deg),rgba(255,255,255,.2) 0)}
+#sandT span{font-weight:500;opacity:.8;font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sandT.low{border-color:#ff4d4f;animation:sandPulse 1s infinite}
+@keyframes sandPulse{50%{box-shadow:0 0 0 6px rgba(255,77,79,.25)}}
+/* Hand Queue, Moments, Talk Time */
+.kHand,.kMom{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);flex-wrap:wrap}
+.kHand .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#f5b301;color:#222;font:800 12px inherit}
+.kHand b,.kMom span{flex:1;min-width:0;overflow-wrap:anywhere}.kHand small,.kMom small{opacity:.6;font-size:11.5px}
+.kHand button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 10px;font:600 12px inherit;cursor:pointer}
+.kMom b{font-variant-numeric:tabular-nums;color:var(--accent,#ff5a36)}
+.kTT{display:grid;grid-template-columns:minmax(0,1fr) 2fr 40px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.kTT span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kTT i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent,#ff5a36) var(--w),var(--line) 0)}.kTT b{text-align:right}
+/* Pulse */
+.kFaces{display:flex;justify-content:space-between;gap:6px}.kFaces button{flex:1;font-size:28px;padding:8px 0;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;transition:transform .15s}
+.kFaces button:hover{transform:scale(1.08)}.kFaces button.on{background:color-mix(in srgb,var(--accent,#ff5a36) 22%,transparent);border-color:var(--accent,#ff5a36)}
+.kPbar{display:flex;gap:8px;height:90px;align-items:flex-end}.kPbar div{flex:1;display:grid;grid-template-rows:1fr auto;height:100%;text-align:center}
+.kPbar i{align-self:end;border-radius:8px 8px 3px 3px;background:linear-gradient(#ff8a5c,#ff5a36);min-height:3px}
+/* Play */
+.kPads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kPads button{display:grid;gap:2px;place-items:center;padding:10px 4px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 70%,#fff 8%),var(--panel));color:var(--ink);font:600 12px inherit;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.kPads button:active{transform:translateY(2px);box-shadow:none}.kPads span{font-size:22px}
+.kTtt{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+.kTtt button{height:64px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:800 28px inherit;cursor:pointer}
+#spinBox{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.35);pointer-events:none}
+#spinBox[hidden]{display:none}
+.spCard{display:grid;gap:6px;text-align:center;padding:22px 34px;border-radius:24px;background:rgba(14,14,18,.92);color:#fff;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.spCard b{font-size:30px;min-width:220px}.spCard b.won{color:#f5c518;animation:spinWin .6s}
+@keyframes spinWin{40%{transform:scale(1.25)}}
+/* Sync Watch */
+#watchBox{position:absolute;z-index:9;right:12px;bottom:96px;width:min(480px,calc(100% - 24px));border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#watchBox .wHead{display:flex;gap:8px;align-items:center;padding:8px 10px;background:rgba(20,20,24,.95);color:#fff;font-size:13px}
+#watchBox .wHead .note{flex:1;opacity:.6;font-size:11.5px;color:#fff}#watchBox .wHead button{border:0;background:rgba(255,255,255,.12);color:#fff;width:26px;height:26px;border-radius:50%;cursor:pointer}
+#watchBox .wFrame{aspect-ratio:16/9}#watchBox iframe,#watchBox #ytHere{width:100%;height:100%;border:0;display:block}
+/* Action Button */
+#actBox{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:96px;display:flex;gap:12px;align-items:center;padding:12px 40px 12px 16px;border-radius:18px;background:rgba(14,14,18,.94);color:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:calc(100% - 24px);animation:actIn .35s ease-out}
+#actBox p{margin:0;font-size:13px;opacity:.9}#actBox .x{position:absolute;right:8px;top:8px;border:0;background:none;color:#fff;font-size:18px;cursor:pointer;opacity:.7}
+@keyframes actIn{from{opacity:0;transform:translate(-50%,16px)}}
+/* Status chips */
+.stChip{position:absolute;top:8px;right:8px;z-index:3;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:700 11.5px/1.2 inherit;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);pointer-events:none;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Voice Coach, Hold to Speak */
+#coachBox{position:absolute;z-index:6;left:12px;bottom:96px;display:grid;gap:2px;max-width:260px;padding:9px 12px;border-radius:14px;background:rgba(14,14,18,.82);color:#fff;font-size:12px;border:1px solid rgba(255,255,255,.14)}
+#coachBox span{opacity:.75}#coachBox small{color:#ffd27a}
+#holdPill{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:110px;padding:9px 16px;border-radius:999px;background:#2ecc71;color:#06260f;font:700 13px inherit;box-shadow:0 8px 24px rgba(46,204,113,.4)}
+/* Cue Cards */
+#cueBox{position:absolute;z-index:9;left:12px;top:calc(120px + env(safe-area-inset-top,0px));width:min(360px,calc(100% - 24px));display:grid;gap:8px;padding:10px;border-radius:18px;background:rgba(8,8,10,.92);color:#fff;border:1px solid rgba(255,255,255,.16)}
+#cueBox .cHead{display:flex;gap:8px;align-items:center}#cueBox .cHead .note{flex:1;color:#fff;opacity:.55;font-size:11.5px}#cueBox .cHead button{border:0;background:none;color:#fff;font-size:18px;cursor:pointer}
+#cueBox .cView{height:200px;overflow-y:auto;font:600 20px/1.5 inherit;padding:4px 6px;-webkit-mask:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+#cueBox #cText{white-space:pre-wrap;padding:80px 0}
+#cueBox textarea{width:100%;min-height:160px;background:#16161a;color:#fff;border-radius:10px}
+#cueBox .cBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}#cueBox .cBar input{width:90px}
+/* Stage Mode */
+#stagePill{background:color-mix(in srgb,#9b59ff 35%,transparent)}
+/* Quick Keys */
+.kKeys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px}
+.kKeys kbd{justify-self:start;padding:3px 9px;border-radius:8px;border:1px solid var(--line);border-bottom-width:3px;font:700 12.5px ui-monospace,Menlo,monospace}
+/* Wrap-Up + Vault + Lineup */
+.wBody{display:grid;gap:14px;max-height:60vh;overflow-y:auto;padding-right:4px}
+.wTop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wTop div{display:grid;place-items:center;padding:12px 4px;border-radius:16px;background:color-mix(in srgb,var(--accent,#ff5a36) 12%,transparent)}
+.wTop b{font-size:24px}.wTop span{font-size:11.5px;opacity:.7}
+.wSec h3{margin:0 0 6px;font-size:14px}.wSec ul,.wSec ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px}
+.wT{width:100%;border-collapse:collapse;font-size:13px}.wT th,.wT td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}.wT th{opacity:.65;font-weight:600}
+.wPre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0;padding:10px;border-radius:12px;border:1px solid var(--line)}
+.wLog{max-height:220px;overflow-y:auto;font-size:13px;border:1px solid var(--line);border-radius:12px;padding:8px 10px}.wLog p{margin:0 0 4px}
+.calRow{flex-wrap:wrap}.calRow a{text-decoration:none}
+#signBox{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--accent,#ff5a36);background:color-mix(in srgb,var(--accent,#ff5a36) 8%,transparent)}
+#signBox p{margin:0}
+#planNote{margin:4px 0 0}
+@media(max-width:600px){#agBar{top:calc(110px + env(safe-area-inset-top,0px));max-width:calc(100% - 24px)}#sandT{top:calc(150px + env(safe-area-inset-top,0px))}#watchBox,#actBox{bottom:150px}#coachBox{bottom:150px}#holdPill{bottom:160px}.wTop{grid-template-columns:repeat(2,minmax(0,1fr))}#cueBox{top:calc(150px + env(safe-area-inset-top,0px))}}
+/* Lobby Reel + Showtime Countdown */
+#waitBox.show{padding:0;background:#000}
+#waitBox.show>div:first-child{display:none}
+#wbShow{position:fixed;inset:0;z-index:60;display:grid;background:#000}
+#wbShow[hidden]{display:none}
+#wbReel{position:absolute;inset:0}#wbReel video,#wbReel iframe{width:100%;height:100%;border:0;object-fit:contain;background:#000}
+#wbLeader{position:absolute;inset:0;width:100%;height:100%}
+#wbCap{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 30px;display:grid;gap:2px;text-align:left;color:#fff;background:linear-gradient(rgba(0,0,0,.7),transparent);pointer-events:none}
+#wbCap b{font-size:18px}#wbCap span{font-size:13px;opacity:.8}
+#wbSound{position:absolute;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;padding:12px 18px;background:#fff;color:#111;font:700 14px inherit;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#hostLeader{position:absolute;z-index:8;left:12px;top:calc(160px + env(safe-area-inset-top,0px));width:190px;border-radius:14px;overflow:hidden;border:2px solid #f5c518;background:#000;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#hostLeader canvas{display:block;width:100%;aspect-ratio:16/9}
+#hostLeader small{display:block;padding:4px 8px;font-size:11px;color:#fff;background:#111}
+.lobbySet{display:grid;gap:8px}.lobbySet[open]{padding:10px;border:1px solid var(--line);border-radius:14px}
+@media(max-width:600px){#hostLeader{width:140px;top:calc(196px + env(safe-area-inset-top,0px))}}
+#wbLeave{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.5);color:#fff;font:600 13px inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1394,16 +1517,16 @@ $("#newMtg").onclick=()=>{
       <p class="note">Only the people you pick will see “Join meeting” when they tap your name.</p></div>
       <div class="checks">${pool.length?pool.map(u=>`<label><input type="checkbox" value="${u.id}">${avs(u.id,u.name,hueOf(u.id),"width:30px;height:30px;font-size:12px")}<span class="pn">${esc(u.name)}<small>${isFollowing(ME.id,u.id)&&isFollowing(u.id,ME.id)?"you follow each other":isFollowing(ME.id,u.id)?"you follow":"follows you"}</small></span></label>`).join(""):'<p class="empty">No one to pick yet. Follow people first, or just send the link.</p>'}</div>`
     :`<p class="note">As a guest you invite people by sending the link. Guest meetings last ${fmtDur(D.rules.guestMin)}. Create an account for meetings with no time limit.</p>`}
-    <div class="filmTab"><button type="button" class="filmToggle" id="cFilm" aria-expanded="false"><span>🎬 Film crew</span><small>Optional: roles and role badges for a film shoot</small><i></i></button><div id="cFilmBody" hidden></div></div>
+    ${lobbySetupHTML()}<div class="filmTab"><button type="button" class="filmToggle" id="cFilm" aria-expanded="false"><span>🎬 Film crew</span><small>Optional: roles and role badges for a film shoot</small><i></i></button><div id="cFilmBody" hidden></div></div>
     <div class="row"><button class="btn primary" id="cGo">Create meeting</button><button class="btn" id="cCancel">Cancel</button></div>`;
-  $("#mCreate").hidden=false;let cFilmOn=false;const cFilm={r:[],c:""};
+  $("#mCreate").hidden=false;try{lobbySetupWire()}catch(e){}let cFilmOn=false;const cFilm={r:[],c:""};
   $("#cFilm").onclick=()=>{cFilmOn=!cFilmOn;$("#cFilm").setAttribute("aria-expanded",cFilmOn);$("#cFilm").classList.toggle("on",cFilmOn);const fb=$("#cFilmBody");fb.hidden=!cFilmOn;
     if(cFilmOn&&!fb.innerHTML){fb.innerHTML='<p class="note">This makes it a film crew meeting: everyone can pick their role when they join. Pick yours now (you can change it later).</p><div id="cFilmPick"></div>';rolePicker($("#cFilmPick"),cFilm)}};
   const ca=$("#cAll");if(ca)ca.onclick=()=>$$("#createBody .checks input").forEach(c=>c.checked=true);
   $("#cCancel").onclick=()=>$("#mCreate").hidden=true;
   $("#cGo").onclick=()=>{
     const title=$("#cTitle").value.trim()||"Meeting",invited=$$("#createBody .checks input:checked").map(c=>c.value);$("#cGo").disabled=true;
-    act("createMeeting",{title,invited,hostName:ME.name,film:cFilmOn}).then(r=>{const id=r.id;if(cFilmOn)saveFilm(id,cFilm);
+    act("createMeeting",{title,invited,hostName:ME.name,film:cFilmOn}).then(r=>{const id=r.id;try{lobbyApply(id)}catch(e){}if(cFilmOn)saveFilm(id,cFilm);
     $("#createBody").innerHTML=`<h2>“${esc(title)}” is ready</h2><p class="note">${D.meetings[id].passcode?"Passcode: <b>"+D.meetings[id].passcode+"</b> (it's built into the link). ":""}Send this link to anyone you want in the meeting.${ME.kind==="guest"&&!isOwner()?" It ends automatically "+fmtDur(D.rules.guestMin)+" from now.":""}${invited.length?" The "+invited.length+" people you picked can also join by tapping your name.":""}</p>
       <div class="linkbox"><input type="text" readonly value="${esc(meetingLink(id))}"><button class="btn" id="cCopy">Copy</button></div>
       <div class="row"><button class="btn primary" id="cStart">Start now</button><button class="btn" id="cLater">Later</button></div>`;
@@ -1606,7 +1729,7 @@ let fxVideoTrack=null,fxRun=false,fxSrc=null,fxCanvas=null,fxCtx=null,smallC=nul
 let segm=null,segReady=false,segLoading=null,bgImg=null,bgImgId=null,invertMask=false,frameN=0,viewStream=new MediaStream();
 const camTrack=()=>stream?.getVideoTracks()[0]||null;
 const needSeg=()=>FX.bg!=="none";
-const needVideoFx=()=>needSeg()||FX.touch>0||FX.low||FX.bright!==100||FX.contrast!==100||FX.sat!==100||FX.filter!=="none";
+const needVideoFx=()=>needSeg()||FX.touch>0||FX.low||FX.bright!==100||FX.contrast!==100||FX.sat!==100||FX.filter!=="none"||!!(FX.mini&&FX.mini.on);
 function currentVideo(){return fxVideoTrack||camTrack()}
 function lookFilter(){
   const f=[];const b=FX.bright+(FX.low?30:0);if(b!==100)f.push(`brightness(${b/100})`);if(FX.contrast!==100)f.push(`contrast(${FX.contrast/100})`);if(FX.sat!==100)f.push(`saturate(${FX.sat/100})`);
@@ -2359,7 +2482,12 @@ function openOwnerPanel(tab){
           <label>App password <small class="note">(16 letters from Google, not your normal password)</small><input type="password" id="mailPass" autocomplete="new-password" placeholder="${D.mail&&D.mail.hasPass?"Saved. Leave empty to keep it":"xxxx xxxx xxxx xxxx"}"></label>
           <details class="note"><summary>How to get an app password</summary><ol style="margin:6px 0 0;padding-left:18px"><li>Sign in to that Gmail at myaccount.google.com and open <b>Security</b>.</li><li>Turn on <b>2-Step Verification</b>.</li><li>Search the page for <b>App passwords</b>, name it wecamIvan, tap <b>Create</b>, and copy the 16 letters here.</li></ol></details>
           <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small" id="mailTest"${D.mail&&D.mail.hasPass?"":" disabled"}>Send me a test email</button>${D.mail&&D.mail.user?'<button type="button" class="btn small danger" id="mailClear">Remove</button>':""}</div>
-          <p class="note" id="mailMsg" hidden></p></form></div>
+          <p class="note" id="mailMsg" hidden></p></form></div><div class="sec" id="offlSec"><b>📬 Offline messages</b><p class="note">When you're offline or appearing offline, messages people send you are emailed here. That covers "Message the owner" and direct messages to your account or any account linked to your owner settings (each linked account counts as offline on its own), with a button to reply in the app. Up to 10 emails an hour per person.</p>
+        ${(()=>{const N=D.ownerNotify||{on:true,email:"",fallback:""},cur=N.email||N.fallback;return `<label class="tog"><input type="checkbox" id="offOn"${N.on?" checked":""}><span>${N.on?"On: email me when I'm offline":"Off: messages only show in the app"}</span></label>
+        <p class="vstat${N.on&&cur?" ok":""}"><i></i><span>${!N.on?"Not emailing you":cur?"Emailing <b>"+esc(cur)+"</b>"+(N.email?"":" (your account email)"):"No email yet: add one below"}</span></p>
+        <form id="offForm" style="display:grid;gap:8px"><label>Send them to this email<input type="email" id="offEmail" autocomplete="off" placeholder="${esc(N.fallback||"you@example.com")}" value="${esc(N.email||"")}"></label>
+          <div class="row"><button class="btn small primary">Save</button><button type="button" class="btn small" id="offTest"${N.on&&cur?"":" disabled"}>Send a test</button>${N.email?'<button type="button" class="btn small" id="offReset">Use my account email</button>':""}</div>
+          <p class="note" id="offMsg" hidden></p></form>`})()}</div>
       <div class="sec"><b>Backup</b><p class="note">Download everything (accounts, follows, meetings, rules, reports, activity) or a list of accounts. Restore puts a backup back, replacing what's here now.</p>
         <div class="row"><button class="btn small" id="oBak">Download backup</button><button class="btn small" id="oCsv">Download accounts list</button><label class="btn small" style="cursor:pointer">Restore from backup<input type="file" id="oRestore" accept=".json,application/json" hidden></label></div>
         ${pendingRestore?`<div class="row"><span class="note">Backup ready: ${Object.keys(pendingRestore.users).length} accounts, ${Object.keys(pendingRestore.meetings).length} meetings.</span><button class="btn small danger" id="oRestoreGo">Replace all data with this backup</button><button class="btn small" id="oRestoreNo">Cancel</button></div>`:""}</div>`;
@@ -2465,6 +2593,7 @@ function openOwnerPanel(tab){
     $("#mailForm").onsubmit=e=>{e.preventDefault();const u=$("#mailUser").value.trim(),pw=$("#mailPass").value;if(!u)return mm("Enter the Gmail address.",true);mm("Saving…");
       api("mailSettings",{user:u,pass:pw}).then(()=>{toast("Website email saved");openOwnerPanel();setTimeout(()=>{const t=$("#mailTest");if(t)t.focus()},50)}).catch(err=>mm(err.message,true))};
     $("#mailTest").onclick=()=>{mm("Sending a test email…");api("mailTest").then(r=>mm("Sent to "+(r&&r.to||"you")+". Check the inbox (and spam).")).catch(err=>mm(err.message,true))};
+    try{wireOfflineMail()}catch(e){}
     if($("#mailClear"))$("#mailClear").onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to remove";return}act("mailSettings",{clear:true}).then(()=>{toast("Website email removed");openOwnerPanel()}).catch(()=>{})};
     $("#oMaint").onchange=e=>{const on=e.target.checked;act("maintenance",{on}).then(()=>{toast(on?"Maintenance mode on":"wecamIvan is open again");openOwnerPanel()}).catch(()=>openOwnerPanel())};
     $("#oAnnPost").onclick=()=>{const t=$("#oAnn").value.trim();if(!t)return toast("Type the announcement first");act("announcement",{text:t}).then(()=>{toast("Announcement posted");openOwnerPanel()}).catch(()=>{})};
@@ -4575,6 +4704,731 @@ setInterval(()=>{const scr=netScreen();
   if(scr!==netLastScr){netLastScr=scr;NET.hist=[];NET.tipShown=false;NET.weakSince=0;if(scr!=="meet"){NET.lkQ=null;NET.agQ=null}if(!scr){netHide();return}netLastRun=0}
   if(!scr||document.hidden)return;netHookAgora();
   if(Date.now()-netLastRun>=(scr==="lobby"?5000:8000)){netLastRun=Date.now();netTest()}else netUpdate()},1000);
+
+/* ================= KIT: wecamIvan's in-meeting toolbox ================= */
+const K={qs:new Map(),agenda:{items:[],cur:null},notes:{text:"",rev:0,by:""},timer:null,handAt:new Map(),moments:[],pulse:null,watch:null,action:null,scroll:false,ttt:null,spin:null};
+let kitTab="ask",kitSeen=new Set(),kitDot=0;
+const kNow=()=>Date.now();
+function kFromHost(m){const M0=D.meetings[mid]||{};return !!m.o||m.who===M0.hostId||ownerLinked(m.who)||(M0.cohosts||[]).includes(m.who)}
+function kName(key){const p=parts.get(key);return p?p.name:"Someone"}
+function kResetAll(){K.qs.clear();K.agenda={items:[],cur:null};K.notes={text:"",rev:0,by:""};K.timer=null;K.handAt.clear();K.moments=[];K.pulse=null;K.watch=null;K.action=null;K.scroll=false;K.ttt=null;K.spin=null;kitDot=0;
+  try{watchClose(true)}catch(e){}try{actionShow()}catch(e){}try{timerShow()}catch(e){}}
+function kSnapshot(){return {qs:[...K.qs.values()].map(q=>({...q,votes:[...q.votes]})),agenda:K.agenda,notes:K.notes,timer:K.timer?{left:K.timer.end-kNow(),label:K.timer.label,dur:K.timer.dur}:null,moments:K.moments,
+  pulse:K.pulse?{q:K.pulse.q,open:K.pulse.open,votes:[...K.pulse.votes]}:null,watch:K.watch?{vid:K.watch.vid,playing:K.watch.playing,pos:watchPos(),by:K.watch.by}:null,action:K.action,scroll:K.scroll,ttt:K.ttt}}
+function kApply(s){if(!s)return;
+  if(Array.isArray(s.qs))s.qs.forEach(q=>{if(!K.qs.has(q.id))K.qs.set(q.id,{...q,votes:new Set(q.votes||[])})});
+  if(s.agenda&&Array.isArray(s.agenda.items)&&!K.agenda.items.length)K.agenda=s.agenda;
+  if(s.notes&&s.notes.rev>K.notes.rev)K.notes=s.notes;
+  if(s.timer&&s.timer.left>0&&!K.timer)K.timer={end:kNow()+s.timer.left,label:s.timer.label||"",dur:s.timer.dur||s.timer.left};
+  if(Array.isArray(s.moments))s.moments.forEach(x=>{if(!K.moments.some(y=>y.id===x.id))K.moments.push(x)});
+  if(s.pulse&&!K.pulse)K.pulse={q:s.pulse.q,open:s.pulse.open,votes:new Map(s.pulse.votes||[])};
+  if(s.watch&&!K.watch){K.watch={vid:s.watch.vid,playing:s.watch.playing,pos:s.watch.pos,at:kNow(),by:s.watch.by};watchOpen()}
+  if(s.action&&!K.action){K.action=s.action;actionShow()}
+  if(s.scroll)K.scroll=true;if(s.ttt&&!K.ttt)K.ttt=s.ttt;
+  timerShow();renderKit()}
+function kitPing(tab){if($("#kit").hidden||kitTab!==tab){kitDot++;const d=$("#kitN");if(d){d.hidden=false;d.textContent=kitDot}}else renderKit()}
+
+/* --- messages --- */
+function kitMsg(m){const host=kFromHost(m);
+  switch(m.t){
+    case "kQ":{const others=[...parts.values()].filter(p=>!p.demo&&p.key!==m.from).map(p=>p.key).sort();if(others[0]===TAB)send({t:"kS",to:m.from,s:kSnapshot()});break}
+    case "kS":kApply(m.s);break;
+    case "kAsk":{if(typeof m.text!=="string"||K.qs.has(m.id))break;K.qs.set(m.id,{id:m.id,text:clean(m.text.slice(0,240)),by:m.from,name:clean(String(m.name||kName(m.from)).slice(0,40)),anon:!!m.anon,votes:new Set(),ans:false,hid:false,at:kNow()});
+      if(hostLike())toast("❓ New question on the Ask Wall");kitPing("ask");break}
+    case "kVote":{const q=K.qs.get(m.id);if(q){m.on?q.votes.add(m.from):q.votes.delete(m.from);renderKit()}break}
+    case "kAns":{const q=K.qs.get(m.id);if(q&&host){q.ans=!!m.ans;renderKit()}break}
+    case "kHide":{const q=K.qs.get(m.id);if(q&&(host||q.by===m.from)){q.hid=true;renderKit()}break}
+    case "kAg":{if(!host||!Array.isArray(m.items))break;K.agenda={items:m.items.slice(0,30).map(i=>({id:String(i.id).slice(0,12),text:clean(String(i.text).slice(0,120)),done:!!i.done})),cur:m.cur||null};agendaBar();kitPing("agenda");break}
+    case "kNote":{if(typeof m.text!=="string")break;if(m.rev>K.notes.rev||(m.rev===K.notes.rev&&m.from>K.notes.by)){K.notes={text:m.text.slice(0,20000),rev:m.rev,by:m.from};notesSync();if(kitTab!=="notes"||$("#kit").hidden)kitPing("notes")}break}
+    case "kTimer":{if(!host)break;K.timer=m.left>0?{end:kNow()+m.left,label:clean(String(m.label||"").slice(0,40)),dur:m.left}:null;timerShow();renderKit();if(K.timer)toast("⏳ Sand Timer started"+(K.timer.label?": "+K.timer.label:""));break}
+    case "kMom":{if(typeof m.text!=="string")break;K.moments.push({id:m.id,text:clean(m.text.slice(0,140)),name:kName(m.from),at:kNow()});kitPing("moments");break}
+    case "kPulse":{if(!host)break;K.pulse=m.q?{q:clean(String(m.q).slice(0,100)),open:m.open!==false,votes:m.open!==false?new Map():(K.pulse?K.pulse.votes:new Map())}:null;if(K.pulse&&K.pulse.open){kitTab="pulse";if($("#kit").hidden)toggleKit(true);toast("💓 Pulse check: "+K.pulse.q)}renderKit();break}
+    case "kPv":{if(K.pulse&&K.pulse.open&&m.v>=1&&m.v<=5){K.pulse.votes.set(m.from,m.v);renderKit()}break}
+    case "kWatch":watchMsg(m,host);break;
+    case "kAct":{if(!host)break;K.action=m.label?{label:clean(String(m.label).slice(0,40)),url:String(m.url||"").slice(0,400),note:clean(String(m.note||"").slice(0,120))}:null;actionShow();break}
+    case "kScroll":{if(!host)break;K.scroll=!!m.on;ccEval();toast(m.on?"📜 The host is keeping a written record of this meeting":"📜 The written record was turned off");renderKit();break}
+    case "kSound":soundPlay(m.s,m.from);break;
+    case "kTtt":{if(m.g&&Array.isArray(m.g.b)&&m.g.b.length===9){K.ttt=m.g;kitPing("fun")}break}
+    case "kSpin":{if(!host)break;spinShow(m.names,m.pick);break}
+    case "kStage":{if(host){refreshState().then(()=>{stageEnforce();refreshTiles()});if(!m.all)toast(m.on?"🎤 You're on the Stage now. You can turn on your mic and camera.":"You're back in the audience")}break}
+  }}
+
+/* --- the drawer --- */
+const KIT_TABS=[["ask","❓ Ask Wall"],["agenda","🧭 Agenda"],["notes","📝 Scratchpad"],["timer","⏳ Sand Timer"],["hands","✋ Hand Queue"],["moments","⭐ Moments"],["pulse","💓 Pulse"],["watch","🎬 Sync Watch"],["fun","🎲 Play"],["me","🙂 Me"],["host","🛠 Host"]];
+function toggleKit(force){const d=$("#kit"),open=force!==undefined?force:d.hidden;$$(".drawer").forEach(x=>x.hidden=true);d.hidden=!open;
+  ["bPeople","bSet","bChat"].forEach(b=>$("#"+b)&&$("#"+b).classList.remove("on"));$("#bKit").classList.toggle("on",open);if(open){kitDot=0;$("#kitN").hidden=true;renderKit()}}
+function renderKit(){const d=$("#kit");if(!d||d.hidden)return;
+  const tabs=KIT_TABS.filter(([k])=>(k!=="host"&&k!=="lobby")||hostLike());if(!tabs.some(t=>t[0]===kitTab))kitTab="ask";
+  const bar=$("#kitTabs");const sig=tabs.map(t=>t[0]).join()+kitTab;if(bar._sig!==sig){bar._sig=sig;bar.innerHTML=tabs.map(([k,l])=>`<button type="button" data-kt="${k}" class="${k===kitTab?"on":""}">${l}</button>`).join("");const on=bar.querySelector(".on");on&&on.scrollIntoView({block:"nearest",inline:"nearest"})}
+  const body=$("#kitBody");
+  if(kitTab==="notes"&&body.dataset.tab==="notes"){notesSync();return}
+  body.dataset.tab=kitTab;body.innerHTML=(KIT_DRAW[kitTab]||(()=>""))();(KIT_WIRE[kitTab]||(()=>{}))(body)}
+const KIT_DRAW={},KIT_WIRE={};
+
+/* Ask Wall */
+KIT_DRAW.ask=()=>{const qs=[...K.qs.values()].filter(q=>!q.hid).sort((a,b)=>(a.ans-b.ans)||(b.votes.size-a.votes.size)||(a.at-b.at));const H=hostLike();
+  return `<p class="kHint">Ask the room. Questions with the most ▲ rise to the top.</p>
+  <form class="kRow" id="askF"><input id="askT" maxlength="240" placeholder="Type a question" autocomplete="off"><button class="btn small primary">Post</button></form>
+  <label class="kChk"><input type="checkbox" id="askAnon"> Post without my name</label>
+  <div class="kList">${qs.length?qs.map(q=>`<div class="kQ${q.ans?" ans":""}"><button type="button" class="kUp${q.votes.has(TAB)?" on":""}" data-qv="${q.id}">▲<b>${q.votes.size}</b></button>
+    <div class="kQt"><span>${esc(q.text)}</span><small>${q.anon?"Anonymous":esc(q.name)}${q.ans?" · answered":""}</small>
+    <div class="kQa">${H?`<button type="button" data-qa="${q.id}">${q.ans?"Mark open":"Mark answered"}</button>`:""}${H||q.by===TAB?`<button type="button" data-qh="${q.id}">Remove</button>`:""}</div></div></div>`).join(""):'<p class="kEmpty">No questions yet. Be the first.</p>'}</div>`};
+KIT_WIRE.ask=b=>{$("#askF").onsubmit=e=>{e.preventDefault();const t=$("#askT").value.trim();if(!t)return;const id=uid(8),anon=$("#askAnon").checked;
+    K.qs.set(id,{id,text:clean(t),by:TAB,name:ME.name,anon,votes:new Set(),ans:false,hid:false,at:kNow()});send({t:"kAsk",id,text:t,name:ME.name,anon});renderKit()};
+  b.onclick=e=>{const x=e.target.closest("button");if(!x)return;
+    if(x.dataset.qv){const q=K.qs.get(x.dataset.qv);if(!q)return;const on=!q.votes.has(TAB);on?q.votes.add(TAB):q.votes.delete(TAB);send({t:"kVote",id:q.id,on});renderKit()}
+    if(x.dataset.qa){const q=K.qs.get(x.dataset.qa);if(!q)return;q.ans=!q.ans;send({t:"kAns",id:q.id,ans:q.ans});renderKit()}
+    if(x.dataset.qh){const q=K.qs.get(x.dataset.qh);if(!q)return;q.hid=true;send({t:"kHide",id:q.id});renderKit()}}};
+
+/* Agenda Rail */
+KIT_DRAW.agenda=()=>{const H=hostLike(),A=K.agenda;
+  return `<p class="kHint">${H?"Plan the meeting step by step. Tap an item to make it the current one; everyone sees it at the top of their screen.":"The host's plan for this meeting. The highlighted item is happening now."}</p>
+  <div class="kList">${A.items.length?A.items.map((i,n)=>`<div class="kAg${i.id===A.cur?" cur":""}${i.done?" done":""}" data-ai="${i.id}"><span class="n">${n+1}</span><span class="t">${esc(i.text)}</span>${H?`<button type="button" data-ad="${i.id}" title="Done">✓</button><button type="button" data-ax="${i.id}" title="Remove">×</button>`:""}</div>`).join(""):'<p class="kEmpty">No agenda yet.</p>'}</div>
+  ${H?`<form class="kRow" id="agF"><input id="agT" maxlength="120" placeholder="Add an item" autocomplete="off"><button class="btn small primary">Add</button></form>${A.items.length?`<div class="kRow"><button type="button" class="btn small" id="agNext">Next item ›</button><button type="button" class="btn small" id="agClear">Clear</button></div>`:""}`:""}`};
+function agendaSend(){send({t:"kAg",items:K.agenda.items,cur:K.agenda.cur});agendaBar();renderKit()}
+KIT_WIRE.agenda=b=>{if(!hostLike())return;
+  $("#agF").onsubmit=e=>{e.preventDefault();const t=$("#agT").value.trim();if(!t)return;K.agenda.items.push({id:uid(6),text:clean(t),done:false});if(!K.agenda.cur)K.agenda.cur=K.agenda.items[0].id;agendaSend();setTimeout(()=>$("#agT")&&$("#agT").focus(),30)};
+  const nx=$("#agNext");if(nx)nx.onclick=()=>{const it=K.agenda.items,i=it.findIndex(x=>x.id===K.agenda.cur);if(i>-1)it[i].done=true;const n=it.find((x,j)=>j>i&&!x.done);K.agenda.cur=n?n.id:null;agendaSend()};
+  const cl=$("#agClear");if(cl)cl.onclick=()=>{K.agenda={items:[],cur:null};agendaSend()};
+  b.onclick=e=>{const x=e.target.closest("[data-ad],[data-ax],[data-ai]");if(!x)return;const A=K.agenda;
+    if(x.dataset.ad){const i=A.items.find(y=>y.id===x.dataset.ad);if(i)i.done=!i.done}
+    else if(x.dataset.ax){A.items=A.items.filter(y=>y.id!==x.dataset.ax);if(A.cur===x.dataset.ax)A.cur=null}
+    else if(x.dataset.ai)A.cur=x.dataset.ai;agendaSend()}};
+function agendaBar(){let b=$("#agBar");if(!b){b=document.createElement("div");b.id="agBar";$("#meet").appendChild(b);b.onclick=()=>{kitTab="agenda";toggleKit(true)}}
+  const A=K.agenda,i=A.items.findIndex(x=>x.id===A.cur);if(!inMeet||i<0){b.hidden=true;return}
+  b.hidden=false;b.innerHTML=`<span>🧭 ${i+1}/${A.items.length}</span><b>${esc(A.items[i].text)}</b>`}
+
+/* Scratchpad */
+KIT_DRAW.notes=()=>`<p class="kHint">One notepad for everyone in the meeting. It's saved in the Wrap-Up.</p><textarea id="kNotes" rows="14" maxlength="20000" placeholder="Start typing… everyone sees it live"></textarea><small class="kHint" id="kNoteBy"></small>`;
+KIT_WIRE.notes=()=>{const t=$("#kNotes");t.value=K.notes.text;let tm=null;notesSync();
+  t.oninput=()=>{K.notes={text:t.value,rev:K.notes.rev+1,by:TAB};clearTimeout(tm);tm=setTimeout(()=>send({t:"kNote",text:K.notes.text,rev:K.notes.rev}),350)}};
+function notesSync(){const t=$("#kNotes");if(!t)return;if(document.activeElement!==t&&t.value!==K.notes.text)t.value=K.notes.text;else if(document.activeElement===t&&K.notes.by!==TAB&&t.value!==K.notes.text){const s=t.selectionStart;t.value=K.notes.text;t.selectionStart=t.selectionEnd=Math.min(s,t.value.length)}
+  const by=$("#kNoteBy");if(by)by.textContent=K.notes.by&&K.notes.by!==TAB?"Last change by "+kName(K.notes.by):""}
+
+/* Sand Timer */
+KIT_DRAW.timer=()=>{const H=hostLike(),T=K.timer;
+  return `<p class="kHint">A countdown everyone sees in the corner, with a soft chime at the end.</p>
+  ${T?`<div class="kBig" id="kTleft">${fmtClock(T.end-kNow())}</div><p class="kHint" style="text-align:center">${esc(T.label||"")}</p>`:'<p class="kEmpty">No timer running.</p>'}
+  ${H?`<div class="kChips">${[1,2,3,5,10,15,30].map(n=>`<button type="button" data-tm="${n}">${n} min</button>`).join("")}</div>
+  <div class="kRow"><input id="tmLabel" maxlength="40" placeholder="Label (optional), like “Break”"><input id="tmCustom" type="number" min="1" max="180" placeholder="min" style="max-width:80px"><button type="button" class="btn small primary" id="tmGo">Start</button></div>
+  ${T?`<div class="kRow"><button type="button" class="btn small" id="tmAdd">+1 min</button><button type="button" class="btn small" id="tmStop">Stop</button></div>`:""}`:""}`};
+function timerStart(ms){K.timer=ms>0?{end:kNow()+ms,label:($("#tmLabel")||{}).value||"",dur:ms}:null;send({t:"kTimer",left:ms,label:K.timer?K.timer.label:""});timerShow();renderKit()}
+KIT_WIRE.timer=b=>{if(!hostLike())return;b.onclick=e=>{const x=e.target.closest("[data-tm]");if(x)timerStart(+x.dataset.tm*60000)};
+  $("#tmGo").onclick=()=>{const n=+$("#tmCustom").value;timerStart((n>0?Math.min(n,180):5)*60000)};
+  const a=$("#tmAdd");if(a)a.onclick=()=>{if(K.timer){K.timer.end+=60000;send({t:"kTimer",left:K.timer.end-kNow(),label:K.timer.label});timerShow();renderKit()}};
+  const s=$("#tmStop");if(s)s.onclick=()=>timerStart(0)};
+function fmtClock(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000),m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")}
+function timerShow(){let el=$("#sandT");if(!el){el=document.createElement("button");el.type="button";el.id="sandT";$("#meet").appendChild(el);el.onclick=()=>{kitTab="timer";toggleKit(true)}}
+  if(!inMeet||!K.timer){el.hidden=true;return}el.hidden=false;const left=K.timer.end-kNow(),p=Math.max(0,Math.min(1,left/(K.timer.dur||1)));
+  el.style.setProperty("--p",p);el.classList.toggle("low",left<30000);el.innerHTML=`<i></i><b>${fmtClock(left)}</b>${K.timer.label?`<span>${esc(K.timer.label)}</span>`:""}`}
+setInterval(()=>{if(!K.timer)return;const left=K.timer.end-kNow();if(left<=0){const l=K.timer.label;K.timer=null;timerShow();if(inMeet){try{chime(true)}catch(e){}toast("⏳ Time's up"+(l?": "+l:""))}renderKit();return}
+  timerShow();const t=$("#kTleft");if(t)t.textContent=fmtClock(left)},500);
+
+/* Hand Queue */
+KIT_DRAW.hands=()=>{const H=hostLike(),M0=D.meetings[mid]||{};const up=[...parts.values()].filter(p=>p.hand&&!p.demo).sort((a,b)=>(K.handAt.get(a.key)||0)-(K.handAt.get(b.key)||0));
+  return `<p class="kHint">Raised hands, in the order they went up.</p>
+  <div class="kList">${up.length?up.map((p,i)=>{const onStage=M0.stage&&(M0.speakers||[]).includes(p.who);return `<div class="kHand"><span class="n">${i+1}</span><b>${esc(p.name)}${p.me?" (you)":""}</b><small>${K.handAt.get(p.key)?Math.max(0,Math.round((kNow()-K.handAt.get(p.key))/60000))+" min":""}</small>
+    ${H&&!p.me?`${M0.stage&&!onStage?`<button type="button" data-stg="${p.who}">Bring to Stage</button>`:""}<button type="button" data-lo="${p.key}">Lower</button>`:""}</div>`}).join(""):'<p class="kEmpty">No hands up.</p>'}</div>
+  <div class="kRow"><button type="button" class="btn small${handUp?" primary":""}" id="hqMe">${handUp?"Lower my hand":"✋ Raise my hand"}</button>${H&&up.length?`<button type="button" class="btn small" id="hqAll">Lower all hands</button>`:""}</div>`};
+KIT_WIRE.hands=b=>{$("#hqMe").onclick=()=>{handUp=!handUp;if(handUp)K.handAt.set(TAB,kNow());broadcastState();renderKit()};
+  const all=$("#hqAll");if(all)all.onclick=()=>{send({t:"lower"});[...parts.values()].forEach(p=>{if(!p.me)p.hand=false});if(handUp){handUp=false;broadcastState()}toast("Everyone's hand is down");renderKit()};
+  b.onclick=e=>{const x=e.target.closest("button");if(!x)return;if(x.dataset.lo){send({t:"lower",to:x.dataset.lo});const p=parts.get(x.dataset.lo);if(p)p.hand=false;renderKit()}
+    if(x.dataset.stg)stageSet(x.dataset.stg,true)}};
+
+/* Moments */
+KIT_DRAW.moments=()=>`<p class="kHint">Bookmark a highlight. Moments are saved with the time they happened in the Wrap-Up.</p>
+  <form class="kRow" id="momF"><input id="momT" maxlength="140" placeholder="What just happened? (optional)" autocomplete="off"><button class="btn small primary">⭐ Mark it</button></form>
+  <div class="kList">${K.moments.length?[...K.moments].reverse().map(x=>`<div class="kMom"><b>${new Date(x.at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</b><span>${esc(x.text||"Moment")}</span><small>${esc(x.name)}</small></div>`).join(""):'<p class="kEmpty">No moments yet.</p>'}</div>`;
+KIT_WIRE.moments=()=>{$("#momF").onsubmit=e=>{e.preventDefault();const t=$("#momT").value.trim()||"Moment",id=uid(8);K.moments.push({id,text:clean(t),name:ME.name,at:kNow()});send({t:"kMom",id,text:t});toast("⭐ Moment saved");renderKit()}};
+
+/* Pulse */
+const PULSE_FACES=["😣","🙁","😐","🙂","🤩"];
+KIT_DRAW.pulse=()=>{const H=hostLike(),P=K.pulse;let avg=0,n=0,counts=[0,0,0,0,0];if(P)for(const v of P.votes.values()){avg+=v;n++;counts[v-1]++}
+  return `<p class="kHint">A quick check of how the room feels. Answers are anonymous.</p>
+  ${P?`<h3 class="kQh">${esc(P.q)}</h3>${P.open?`<div class="kFaces">${PULSE_FACES.map((f,i)=>`<button type="button" data-pv="${i+1}" class="${P.votes.get(TAB)===i+1?"on":""}">${f}</button>`).join("")}</div>`:""}
+    <div class="kPbar">${counts.map((c,i)=>`<div><i style="height:${n?Math.round(c/n*100):0}%"></i><span>${PULSE_FACES[i]}</span></div>`).join("")}</div>
+    <p class="kHint" style="text-align:center">${n?`${n} answered · average ${PULSE_FACES[Math.round(avg/n)-1]} ${(avg/n).toFixed(1)}/5`:"No answers yet"}${P.open?"":" · closed"}</p>`:'<p class="kEmpty">No Pulse check running.</p>'}
+  ${H?`<div class="kRow"><input id="pqT" maxlength="100" placeholder="How's everyone feeling?" value="${P?esc(P.q):""}"><button type="button" class="btn small primary" id="pqGo">${P&&P.open?"Ask again":"Ask"}</button>${P&&P.open?`<button type="button" class="btn small" id="pqEnd">Close</button>`:""}</div>`:""}`};
+KIT_WIRE.pulse=b=>{b.onclick=e=>{const x=e.target.closest("[data-pv]");if(x&&K.pulse&&K.pulse.open){const v=+x.dataset.pv;K.pulse.votes.set(TAB,v);send({t:"kPv",v});renderKit()}};
+  const go=$("#pqGo");if(go)go.onclick=()=>{const q=$("#pqT").value.trim()||"How's everyone feeling?";K.pulse={q,open:true,votes:new Map()};send({t:"kPulse",q,open:true});renderKit()};
+  const en=$("#pqEnd");if(en)en.onclick=()=>{K.pulse.open=false;send({t:"kPulse",q:K.pulse.q,open:false});renderKit()}};
+
+/* Sync Watch: a YouTube video that plays in step for everyone */
+let ytApi=null,ytP=null,ytApplying=0;
+function ytId(u){u=String(u||"").trim();const m=u.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);return m?m[1]:/^[A-Za-z0-9_-]{11}$/.test(u)?u:null}
+function loadYT(){if(ytApi)return ytApi;ytApi=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res(YT);const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{ytApi=null;rej(new Error("YouTube didn't load"))};
+  window.onYouTubeIframeAPIReady=()=>res(YT);document.head.appendChild(s);setTimeout(()=>{if(!(window.YT&&YT.Player)){ytApi=null;rej(new Error("YouTube didn't load"))}},15000)});return ytApi}
+function watchPos(){const W=K.watch;if(!W)return 0;if(ytP&&ytP.getCurrentTime)try{return ytP.getCurrentTime()}catch(e){}return W.pos+(W.playing?(kNow()-W.at)/1000:0)}
+KIT_DRAW.watch=()=>`<p class="kHint">Paste a YouTube link. It plays, pauses and skips in step for everyone in the meeting.</p>
+  <form class="kRow" id="wF"><input id="wU" placeholder="https://youtube.com/watch?v=…" autocomplete="off"><button class="btn small primary">Watch together</button></form>
+  ${K.watch?`<div class="kRow"><button type="button" class="btn small" id="wShow">Show the player</button><button type="button" class="btn small" id="wStop">Stop for everyone</button></div><p class="kHint">Started by ${esc(kName(K.watch.by)||"someone")}.</p>`:""}`;
+KIT_WIRE.watch=()=>{$("#wF").onsubmit=e=>{e.preventDefault();const id=ytId($("#wU").value);if(!id)return toast("That doesn't look like a YouTube link");
+    K.watch={vid:id,playing:true,pos:0,at:kNow(),by:TAB};send({t:"kWatch",vid:id,playing:true,pos:0});watchOpen();renderKit()};
+  const sh=$("#wShow");if(sh)sh.onclick=()=>{$("#watchBox").hidden=false};
+  const st=$("#wStop");if(st)st.onclick=()=>{send({t:"kWatch",stop:true});watchClose();renderKit()}};
+function watchMsg(m,host){
+  if(m.stop){if(K.watch&&(host||K.watch.by===m.from)){watchClose();toast("Sync Watch stopped");renderKit()}return}
+  const id=ytId(m.vid);if(!id)return;const fresh=!K.watch||K.watch.vid!==id;
+  K.watch={vid:id,playing:!!m.playing,pos:+m.pos||0,at:kNow(),by:fresh?m.from:K.watch.by};
+  if(fresh){watchOpen();toast("🎬 "+kName(m.from)+" started Sync Watch")}else watchApply();renderKit()}
+function watchOpen(){let box=$("#watchBox");if(!box){box=document.createElement("div");box.id="watchBox";box.innerHTML=`<div class="wHead"><b>🎬 Sync Watch</b><span class="note">Plays in step for everyone</span><button type="button" id="wMin" title="Hide">–</button></div><div class="wFrame"><div id="ytHere"></div></div>`;$("#meet").appendChild(box);
+    $("#wMin").onclick=()=>{box.hidden=true;toast("Sync Watch is still playing. Open it again from Kit → Sync Watch.")}}
+  box.hidden=false;const W=K.watch;if(!W)return;
+  loadYT().then(YT=>{if(!K.watch)return;
+    if(ytP&&ytP.loadVideoById){ytApplying=kNow();ytP.loadVideoById({videoId:W.vid,startSeconds:watchPos()});if(!W.playing)setTimeout(()=>ytP.pauseVideo(),600);return}
+    const host=document.createElement("div");$("#ytHere").replaceWith(host);host.id="ytHere";
+    ytP=new YT.Player(host,{videoId:W.vid,playerVars:{autoplay:1,playsinline:1,rel:0,start:Math.floor(watchPos())},events:{
+      onReady:()=>{ytApplying=kNow();watchApply()},
+      onStateChange:e=>{if(kNow()-ytApplying<1500||!K.watch)return;const st=e.data;
+        if(st===1||st===2){const playing=st===1;K.watch.playing=playing;K.watch.pos=ytP.getCurrentTime();K.watch.at=kNow();send({t:"kWatch",vid:K.watch.vid,playing,pos:K.watch.pos})}}}})
+  }).catch(()=>{toast("Sync Watch couldn't load YouTube here");})}
+function watchApply(){if(!ytP||!ytP.seekTo||!K.watch)return;const W=K.watch,want=W.pos+(W.playing?(kNow()-W.at)/1000:0);ytApplying=kNow();
+  try{if(Math.abs(ytP.getCurrentTime()-want)>1.5)ytP.seekTo(want,true);W.playing?ytP.playVideo():ytP.pauseVideo()}catch(e){}}
+function watchClose(quiet){K.watch=null;try{ytP&&ytP.destroy&&ytP.destroy()}catch(e){}ytP=null;const b=$("#watchBox");if(b){b.remove()}}
+
+/* Play: Sound Pads, Tic-Tac-Toe, Spin Pick */
+const SOUNDS=[["clap","👏","Applause"],["drum","🥁","Drumroll"],["tada","🎉","Ta-da"],["rim","🎵","Rimshot"],["boo","🙃","Aww"],["ding","🔔","Ding"]];
+let sndCtx=null,sndLast=0;
+function soundPlay(k,from){if(!D.rules.reactions&&!isOwner())return;try{sndCtx=sndCtx||new (window.AudioContext||window.webkitAudioContext)();const c=sndCtx,t=c.currentTime,out=c.createGain();out.gain.value=.35;out.connect(c.destination);
+  const tone=(f,st,dur,type="sine",vol=.6,f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+dur);g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(vol,t+st+.01);g.gain.exponentialRampToValueAtTime(.001,t+st+dur);o.connect(g);g.connect(out);o.start(t+st);o.stop(t+st+dur+.05)};
+  const noise=(st,dur,vol=.5,hp=1000)=>{const n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=c.createBiquadFilter();f.type="highpass";f.frequency.value=hp;const g=c.createGain();g.gain.setValueAtTime(vol,t+st);g.gain.exponentialRampToValueAtTime(.001,t+st+dur);n.connect(f);f.connect(g);g.connect(out);n.start(t+st)};
+  if(k==="clap")for(let i=0;i<22;i++)noise(i*.07+Math.random()*.04,.08,.5,1500);
+  else if(k==="drum"){for(let i=0;i<30;i++)noise(i*.045,.05,.25+i*.012,300);noise(1.4,.5,.9,80);tone(60,1.4,.5,"sine",.8)}
+  else if(k==="tada"){tone(523,0,.15,"triangle");tone(659,.12,.15,"triangle");tone(784,.24,.6,"triangle");tone(1047,.24,.6,"triangle",.4)}
+  else if(k==="rim"){tone(180,0,.12,"sine",.7,90);tone(150,.18,.12,"sine",.7,80);noise(.36,.35,.7,4000)}
+  else if(k==="boo"){tone(440,0,.9,"sawtooth",.25,220)}
+  else if(k==="ding"){tone(1318,0,1.2,"sine",.5);tone(2637,0,.6,"sine",.15)}
+  const s=SOUNDS.find(x=>x[0]===k);if(s&&from)showReaction(from,s[1])}catch(e){}}
+function tttWin(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const l of L)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(Boolean)?"draw":null}
+KIT_DRAW.fun=()=>{const G=K.ttt,w=G&&tttWin(G.b),mySide=G?(G.x===TAB?"X":G.o===TAB?"O":null):null,turn=G?(G.b.filter(Boolean).length%2?"O":"X"):null;
+  return `<h3 class="kQh">🔊 Sound Pads</h3><p class="kHint">Everyone hears it.</p><div class="kPads">${SOUNDS.map(([k,e,l])=>`<button type="button" data-snd="${k}"><span>${e}</span>${l}</button>`).join("")}</div>
+  <h3 class="kQh">⭕ Tic-Tac-Toe</h3>
+  ${G?`<p class="kHint">${esc(G.xn)} (X) vs ${G.o?esc(G.on)+" (O)":"<i>waiting for a challenger: tap a square to join as O</i>"}</p>
+    <div class="kTtt">${G.b.map((c,i)=>`<button type="button" data-tt="${i}" ${c||w?"disabled":""}>${c||""}</button>`).join("")}</div>
+    <p class="kHint" style="text-align:center">${w?(w==="draw"?"It's a draw":"🏆 "+esc(w==="X"?G.xn:G.on)+" wins!"):(mySide?(turn===mySide?"Your turn":"Their turn"):"Turn: "+turn)}</p>
+    <div class="kRow"><button type="button" class="btn small" id="tttNew">New game</button></div>`:`<div class="kRow"><button type="button" class="btn small primary" id="tttNew">Start a game</button></div>`}
+  ${hostLike()?`<h3 class="kQh">🎡 Spin Pick</h3><p class="kHint">Picks someone at random, with a spin everyone sees.</p><div class="kRow"><button type="button" class="btn small primary" id="spinGo">Spin</button></div>`:""}`};
+KIT_WIRE.fun=b=>{b.onclick=e=>{const x=e.target.closest("button");if(!x)return;
+    if(x.dataset.snd){if(kNow()-sndLast<1500)return toast("One sound at a time");sndLast=kNow();soundPlay(x.dataset.snd,TAB);send({t:"kSound",s:x.dataset.snd})}
+    if(x.dataset.tt!==undefined){const G=K.ttt;if(!G)return;const i=+x.dataset.tt,turn=G.b.filter(Boolean).length%2?"O":"X";
+      if(!G.o&&G.x!==TAB){G.o=TAB;G.on=ME.name}
+      const side=G.x===TAB?"X":G.o===TAB?"O":null;if(!side)return toast("This game is full. Start a new one after.");if(side!==turn)return toast("Wait for your turn");if(G.b[i]||tttWin(G.b))return;
+      G.b[i]=side;send({t:"kTtt",g:G});renderKit()}
+    if(x.id==="tttNew"){K.ttt={b:Array(9).fill(""),x:TAB,xn:ME.name,o:null,on:""};send({t:"kTtt",g:K.ttt});renderKit()}
+    if(x.id==="spinGo"){const ppl=[...parts.values()].filter(p=>!p.demo&&!p.companion).map(p=>p.name);if(ppl.length<2)return toast("Spin Pick needs at least 2 people");const pick=Math.floor(Math.random()*ppl.length);send({t:"kSpin",names:ppl.slice(0,40),pick});spinShow(ppl,pick)}}};
+function spinShow(names,pick){if(!Array.isArray(names)||!names[pick])return;let el=$("#spinBox");if(!el){el=document.createElement("div");el.id="spinBox";$("#meet").appendChild(el)}
+  el.hidden=false;el.innerHTML=`<div class="spCard"><small>🎡 Spin Pick</small><b id="spName"></b></div>`;let n=0;const total=26+pick,sp=$("#spName");
+  const step=()=>{sp.textContent=clean(String(names[n%names.length]));if(n<total){n++;setTimeout(step,40+n*n*0.18)}else{sp.classList.add("won");try{chime(true)}catch(e){}setTimeout(()=>{el.hidden=true},3500)}};step()}
+
+/* Action Button: the host pops a button with a link onto everyone's screen */
+function actionShow(){let el=$("#actBox");if(!el){el=document.createElement("div");el.id="actBox";$("#meet").appendChild(el)}
+  const A=K.action;if(!inMeet||!A||el._closed===JSON.stringify(A)){el.hidden=true;return}el.hidden=false;
+  const ok=/^https:\/\//i.test(A.url);
+  el.innerHTML=`<button type="button" class="x" aria-label="Close">×</button>${A.note?`<p>${esc(A.note)}</p>`:""}${ok?`<a class="btn primary" href="${esc(A.url)}" target="_blank" rel="noopener noreferrer">${esc(A.label)}</a>`:`<b>${esc(A.label)}</b>`}`;
+  el.querySelector(".x").onclick=()=>{el._closed=JSON.stringify(A);el.hidden=true}}
+
+/* Me tab: personal controls */
+let camsOnly=false,holdSpeak=true,worldLang="",coachOn=false;
+try{holdSpeak=localStorage.getItem("wecam.hold")!=="0";worldLang=localStorage.getItem("wecam.world")||"";coachOn=localStorage.getItem("wecam.coach")==="1"}catch(e){}
+const kStatus={v:""};
+const STATUSES=[["","None"],["brb","☕ Be right back"],["agree","👍 Agree"],["disagree","👎 Disagree"],["slower","🐢 Slow down"],["faster","🐇 Speed up"],["louder","🔊 Louder please"],["away","🚶 Stepped away"]];
+const WORLD_LANGS=[["","Off"],["en","English"],["fr","French"],["es","Spanish"],["pt","Portuguese"],["de","German"],["it","Italian"],["zh","Chinese"],["ja","Japanese"],["ko","Korean"],["hi","Hindi"],["ar","Arabic"],["ru","Russian"],["tr","Turkish"],["vi","Vietnamese"],["pl","Polish"],["nl","Dutch"]];
+KIT_DRAW.me=()=>`<h3 class="kQh">Status chip</h3><p class="kHint">Shows on your video for everyone.</p><div class="kChips">${STATUSES.map(([k,l])=>`<button type="button" data-st="${k}" class="${kStatus.v===k?"on":""}">${l}</button>`).join("")}</div>
+  <h3 class="kQh">My view</h3>
+  <label class="kChk"><input type="checkbox" id="mCams" ${camsOnly?"checked":""}> <span><b>Cameras Only</b>: hide people who have their video off (gallery view)</span></label>
+  <label class="kChk"><input type="checkbox" id="mHold" ${holdSpeak?"checked":""}> <span><b>Hold to Speak</b>: while muted, hold the spacebar to talk</span></label>
+  <label class="kChk"><input type="checkbox" id="mCoach" ${coachOn?"checked":""}> <span><b>Voice Coach</b>: private tips on your pace and filler words (only you see them)</span></label>
+  <label>World Captions: translate everyone's subtitles into<select id="mWorld">${WORLD_LANGS.map(([k,l])=>`<option value="${k}" ${worldLang===k?"selected":""}>${l}</option>`).join("")}</select></label><small class="kHint" id="mWorldNote"></small>
+  <div class="kRow"><button type="button" class="btn small" id="mFloat">🪟 Float</button><button type="button" class="btn small" id="mCue">📜 Cue Cards</button><button type="button" class="btn small" id="mMini">🧑‍🎨 Mini-Me</button><button type="button" class="btn small" id="mKeys">⌨️ Quick Keys</button></div>
+  <h3 class="kQh">📊 Talk Time</h3><div id="talkTime">${talkTimeHTML()}</div>
+  <div class="kRow"><button type="button" class="btn small" id="mWrap">⬇ Download my Wrap-Up so far</button></div>`;
+KIT_WIRE.me=b=>{b.onclick=e=>{const x=e.target.closest("[data-st]");if(x){kStatus.v=x.dataset.st;broadcastState();renderKit()}};
+  $("#mCams").onchange=e=>{camsOnly=e.target.checked;refreshTiles();toast(camsOnly?"Showing only people with their camera on":"Showing everyone")};
+  $("#mHold").onchange=e=>{holdSpeak=e.target.checked;try{localStorage.setItem("wecam.hold",holdSpeak?"1":"0")}catch(x){}};
+  $("#mCoach").onchange=e=>{coachOn=e.target.checked;try{localStorage.setItem("wecam.coach",coachOn?"1":"0")}catch(x){}coachReset();toast(coachOn?"Voice Coach is on. It listens through your subtitles, so it works where subtitles work.":"Voice Coach is off");ccEval()};
+  $("#mWorld").onchange=async e=>{worldLang=e.target.value;try{localStorage.setItem("wecam.world",worldLang)}catch(x){}await worldCheck();if(worldLang&&!ccOn)toggleCC()};
+  worldCheck();
+  $("#mFloat").onclick=floatOpen;$("#mCue").onclick=cueOpen;$("#mMini").onclick=miniOpen;$("#mKeys").onclick=keysHelp;$("#mWrap").onclick=()=>wrapDownload(wrapBuild())};
+
+/* Host tab */
+KIT_DRAW.host=()=>{const M0=D.meetings[mid]||{},A=K.action;
+  return `<label class="kChk"><input type="checkbox" id="hStage" ${M0.stage?"checked":""}> <span><b>🎤 Stage Mode</b>: only hosts and people you bring up can talk or show video. Everyone else watches as the audience.</span></label>
+  <label class="kChk"><input type="checkbox" id="hSign" ${M0.signup?"checked":""}> <span><b>📋 Guest List</b>: new people sign up with their name and email before joining</span></label>
+  ${M0.signup?`<details class="kDet"><summary>Guest List (${Object.keys(M0.reg||{}).length})</summary>${Object.values(M0.reg||{}).sort((a,b)=>a.at-b.at).map(r=>`<div class="kHand"><b>${esc(r.name)}</b><small>${esc(r.email)}</small></div>`).join("")||'<p class="kEmpty">Nobody has signed up yet.</p>'}</details>`:""}
+  <label class="kChk"><input type="checkbox" id="hScroll" ${K.scroll?"checked":""}> <span><b>📜 Written record</b>: keep a transcript of what everyone says for the Wrap-Up (uses subtitles, so it works where subtitles work)</span></label>
+  <h3 class="kQh">🔗 Action Button</h3><p class="kHint">Pop a button onto everyone's screen, like “Sign up here” or “Download the slides”.</p>
+  <input id="aLabel" maxlength="40" placeholder="Button text" value="${A?esc(A.label):""}"><input id="aUrl" maxlength="400" placeholder="https://…" value="${A?esc(A.url):""}"><input id="aNote" maxlength="120" placeholder="Short message (optional)" value="${A?esc(A.note||""):""}">
+  <div class="kRow"><button type="button" class="btn small primary" id="aGo">${A?"Update":"Show to everyone"}</button>${A?`<button type="button" class="btn small" id="aOff">Take it down</button>`:""}</div>`};
+KIT_WIRE.host=()=>{
+  $("#hStage").onchange=e=>act("meetingSet",{id:mid,patch:{stage:e.target.checked}}).then(()=>{toast(e.target.checked?"Stage Mode is on":"Stage Mode is off");send({t:"kStage",on:e.target.checked,all:true});stageEnforce();refreshTiles();renderKit()}).catch(()=>{e.target.checked=!e.target.checked});
+  $("#hSign").onchange=e=>act("meetingSet",{id:mid,patch:{signup:e.target.checked}}).then(()=>{toast(e.target.checked?"Guest List is on. New people sign up before joining.":"Guest List is off");renderKit()}).catch(()=>{e.target.checked=!e.target.checked});
+  $("#hScroll").onchange=e=>{K.scroll=e.target.checked;send({t:"kScroll",on:K.scroll});ccEval();renderKit()};
+  $("#aGo").onclick=()=>{const label=$("#aLabel").value.trim(),url=$("#aUrl").value.trim(),note=$("#aNote").value.trim();if(!label)return toast("Type the button text");if(url&&!/^https:\/\//i.test(url))return toast("Links must start with https://");
+    K.action={label,url,note};send({t:"kAct",label,url,note});const el=$("#actBox");if(el)el._closed=null;actionShow();renderKit();toast("Everyone can see your Action Button")};
+  const off=$("#aOff");if(off)off.onclick=()=>{K.action=null;send({t:"kAct"});actionShow();renderKit()}};
+
+/* Float: keep the meeting in a small window on top of other apps */
+let floatWin=null,floatTimer=null,floatVid=null;
+function mainStream(){const v=$("#mainSlot video")||$("#gallery .tile:not(.camoff) video")||$("#selfTile video");return v&&v.srcObject||null}
+async function floatOpen(){
+  if(window.documentPictureInPicture&&documentPictureInPicture.requestWindow){try{
+    if(floatWin){floatWin.close();return}
+    const w=await documentPictureInPicture.requestWindow({width:360,height:250});floatWin=w;const d=w.document;
+    d.body.innerHTML=`<style>body{margin:0;background:#111;color:#fff;font:600 13px system-ui;display:flex;flex-direction:column;height:100vh}video{flex:1;min-height:0;width:100%;object-fit:cover;background:#222}.b{display:flex;gap:6px;padding:6px;justify-content:center}button{border:0;border-radius:999px;padding:7px 12px;font:inherit;background:#333;color:#fff;cursor:pointer}button.off{background:#c33}button.l{background:#e5484d}</style><video autoplay playsinline muted></video><div class="b"><button id="fm"></button><button id="fc"></button><button class="l" id="fl">Leave</button></div>`;
+    floatVid=d.querySelector("video");const btns=()=>{const m=d.getElementById("fm"),c=d.getElementById("fc");m.textContent=micOn?"Mute":"Unmute";m.className=micOn?"":"off";c.textContent=camOn?"Stop video":"Start video";c.className=camOn?"":"off"};
+    d.getElementById("fm").onclick=()=>{setMic(!micOn);setTimeout(btns,300)};d.getElementById("fc").onclick=()=>{setCam(!camOn);setTimeout(btns,500)};d.getElementById("fl").onclick=()=>{w.close();$("#bLeave").click()};
+    const tick=()=>{const s=mainStream();if(floatVid.srcObject!==s){floatVid.srcObject=s;floatVid.play().catch(()=>{})}btns();if(!inMeet)w.close()};tick();floatTimer=setInterval(tick,1000);
+    w.addEventListener("pagehide",()=>{clearInterval(floatTimer);floatWin=null;floatVid=null});toast("🪟 Float is on. Switch apps and the meeting stays on top.");return}catch(e){}}
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.srcObject=mainStream();
+  if(!v.srcObject)return toast("Float needs someone's video on screen first");
+  if(!document.pictureInPictureEnabled||!v.requestPictureInPicture)return toast("Float works in Chrome, Edge and Safari. This app or browser doesn't support it yet.");
+  try{await v.play();await v.requestPictureInPicture();floatVid=v;clearInterval(floatTimer);floatTimer=setInterval(()=>{const s=mainStream();if(s&&v.srcObject!==s){v.srcObject=s;v.play().catch(()=>{})}if(!inMeet&&document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{})},1000);
+    v.addEventListener("leavepictureinpicture",()=>{clearInterval(floatTimer);floatVid=null});toast("🪟 Float is on")}catch(e){toast("Float couldn't start here")}}
+
+/* Cue Cards: a private scrolling script */
+let cueTxt="",cueSpeed=3,cueRun=false,cueRaf=0;try{cueTxt=localStorage.getItem("wecam.cue")||""}catch(e){}
+function cueOpen(){let el=$("#cueBox");if(!el){el=document.createElement("div");el.id="cueBox";el.innerHTML=`<div class="cHead"><b>📜 Cue Cards</b><span class="note">Only you see this</span><button type="button" id="cX" aria-label="Close">×</button></div>
+  <div class="cView" id="cView"><div id="cText"></div></div><textarea id="cEdit" rows="6" maxlength="20000" placeholder="Paste or type what you want to say"></textarea>
+  <div class="cBar"><button type="button" class="btn small" id="cEd">Edit</button><button type="button" class="btn small primary" id="cPlay">Start scrolling</button><label>Speed<input type="range" id="cSp" min="1" max="10" value="3"></label><button type="button" class="btn small" id="cTop">↺</button></div>`;$("#meet").appendChild(el);
+  const view=$("#cView"),ed=$("#cEdit"),txt=$("#cText");const show=edit=>{ed.hidden=!edit;view.hidden=edit;$("#cEd").textContent=edit?"Done":"Edit";if(!edit){txt.textContent=cueTxt||"Tap Edit and paste your script."}};
+  ed.value=cueTxt;show(!cueTxt);ed.oninput=()=>{cueTxt=ed.value;try{localStorage.setItem("wecam.cue",cueTxt)}catch(e){}};
+  $("#cEd").onclick=()=>show(ed.hidden);$("#cX").onclick=()=>{cueRun=false;el.hidden=true};$("#cTop").onclick=()=>{view.scrollTop=0};$("#cSp").oninput=e=>cueSpeed=+e.target.value;
+  $("#cPlay").onclick=()=>{cueRun=!cueRun;$("#cPlay").textContent=cueRun?"Pause":"Start scrolling";if(cueRun){show(false);let last=performance.now(),acc=0;const go=t=>{if(!cueRun)return;acc+=(t-last)*cueSpeed*0.012;last=t;if(acc>=1){view.scrollTop+=Math.floor(acc);acc%=1}cueRaf=requestAnimationFrame(go)};cueRaf=requestAnimationFrame(go)}}}
+  el.hidden=false}
+
+/* Mini-Me: a cartoon avatar instead of your camera */
+const MINI_DEF={on:false,skin:"#f1c27d",hair:"short",hairC:"#2b1b10",eyes:"round",shirt:"#ff5a36",acc:"none",bg:"#2a3550"};
+function miniCfg(){return {...MINI_DEF,...(FX.mini||{})}}
+let miniLvl=0,miniAn=null,miniBlink=0;
+function miniLevel(){try{const t=stream&&stream.getAudioTracks()[0];if(!t||!micOn){miniLvl*=.8;return miniLvl}
+  if(!miniAn||miniAn.t!==t){const c=new (window.AudioContext||window.webkitAudioContext)(),a=c.createAnalyser();a.fftSize=512;c.createMediaStreamSource(new MediaStream([t])).connect(a);miniAn={t,a,c,d:new Uint8Array(a.fftSize)}}
+  miniAn.a.getByteTimeDomainData(miniAn.d);let s=0;for(const v of miniAn.d){const x=(v-128)/128;s+=x*x}const r=Math.min(1,Math.sqrt(s/miniAn.d.length)*6);miniLvl=miniLvl*.6+r*.4;return miniLvl}catch(e){return 0}}
+function drawMini(x,W,H,c,t){const s=H/720;x.save();x.fillStyle=c.bg;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W/2,H*.35,10,W/2,H/2,W*.7);g.addColorStop(0,"rgba(255,255,255,.18)");g.addColorStop(1,"rgba(0,0,0,.25)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const cx=W/2,bob=Math.sin(t/700)*6*s,cy=H*.44+bob,r=150*s,lv=miniLevel();
+  x.fillStyle=c.shirt;x.beginPath();x.ellipse(cx,H+40*s,280*s,230*s,0,Math.PI,0);x.fill();
+  x.fillStyle=c.skin;x.fillRect(cx-45*s,cy+r*.75,90*s,80*s);
+  if(c.hair==="long"){x.fillStyle=c.hairC;x.beginPath();x.ellipse(cx,cy+40*s,r*1.12,r*1.3,0,0,Math.PI*2);x.fill()}
+  x.fillStyle=c.skin;x.beginPath();x.ellipse(cx,cy,r*.92,r*1.05,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(cx-r*.92,cy+10*s,22*s,32*s,0,0,7);x.ellipse(cx+r*.92,cy+10*s,22*s,32*s,0,0,7);x.fill();
+  x.fillStyle=c.hairC;if(c.hair==="short"||c.hair==="long"){x.beginPath();x.ellipse(cx,cy-r*.55,r*.98,r*.6,0,Math.PI,0);x.fill()}
+  else if(c.hair==="curly"){for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;x.beginPath();x.arc(cx+Math.cos(a)*r*.85,cy-r*.25+Math.sin(a)*r*.85,42*s,0,7);x.fill()}}
+  else if(c.hair==="bun"){x.beginPath();x.ellipse(cx,cy-r*.55,r*.95,r*.55,0,Math.PI,0);x.fill();x.beginPath();x.arc(cx,cy-r*1.12,48*s,0,7);x.fill()}
+  const blink=(t%4200)<130;x.fillStyle="#1d1d1d";const ey=cy-10*s;
+  for(const dx of [-r*.36,r*.36]){if(blink){x.fillRect(cx+dx-18*s,ey,36*s,5*s)}else if(c.eyes==="happy"){x.lineWidth=7*s;x.strokeStyle="#1d1d1d";x.beginPath();x.arc(cx+dx,ey+8*s,18*s,Math.PI*1.1,Math.PI*1.9);x.stroke()}
+    else{x.beginPath();x.ellipse(cx+dx,ey,c.eyes==="big"?22*s:15*s,c.eyes==="big"?26*s:18*s,0,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(cx+dx+5*s,ey-6*s,5*s,0,7);x.fill();x.fillStyle="#1d1d1d"}}
+  x.fillStyle="rgba(255,120,120,.35)";x.beginPath();x.ellipse(cx-r*.55,cy+r*.3,26*s,14*s,0,0,7);x.ellipse(cx+r*.55,cy+r*.3,26*s,14*s,0,0,7);x.fill();
+  const mo=6*s+lv*48*s;x.fillStyle="#5a1d1d";x.beginPath();x.ellipse(cx,cy+r*.5,34*s,mo/2+3*s,0,0,7);x.fill();if(lv<.08){x.strokeStyle="#5a1d1d";x.lineWidth=7*s;x.beginPath();x.arc(cx,cy+r*.38,34*s,.2*Math.PI,.8*Math.PI);x.stroke()}
+  if(c.acc==="glasses"){x.strokeStyle="#111";x.lineWidth=8*s;for(const dx of [-r*.36,r*.36]){x.beginPath();x.arc(cx+dx,ey,36*s,0,7);x.stroke()}x.beginPath();x.moveTo(cx-r*.36+36*s,ey);x.lineTo(cx+r*.36-36*s,ey);x.stroke()}
+  if(c.acc==="cap"){x.fillStyle=c.shirt;x.beginPath();x.ellipse(cx,cy-r*.62,r*.98,r*.55,0,Math.PI,0);x.fill();x.fillRect(cx-r*.2,cy-r*.66,r*1.3,22*s)}
+  if(c.acc==="crown"){x.fillStyle="#f5c518";x.beginPath();x.moveTo(cx-90*s,cy-r*1.02);for(let i=0;i<=4;i++){x.lineTo(cx-90*s+i*45*s,cy-r*1.02-(i%2?0:60*s))}x.lineTo(cx+90*s,cy-r*.95);x.lineTo(cx-90*s,cy-r*.95);x.fill()}
+  if(c.acc==="headphones"){x.strokeStyle="#222";x.lineWidth=18*s;x.beginPath();x.arc(cx,cy,r*1.02,Math.PI*1.1,Math.PI*1.9);x.stroke();x.fillStyle="#222";x.fillRect(cx-r*1.08,cy-20*s,36*s,80*s);x.fillRect(cx+r*1.08-36*s,cy-20*s,36*s,80*s)}
+  x.restore()}
+const _drawFxMini=drawFx;
+drawFx=function(){const c=miniCfg();if(c.on&&fxCanvas&&fxCtx){const W=1280,H=720;sizeTo(fxCanvas,W,H);drawMini(fxCtx,W,H,c,performance.now());return}return _drawFxMini.apply(this,arguments)};
+function miniOpen(){let m=$("#mMiniMe");if(!m){m=document.createElement("div");m.className="modal";m.id="mMiniMe";m.innerHTML=`<div class="card"><h2>🧑‍🎨 Mini-Me</h2><p class="note">A cartoon you instead of your camera. Its mouth moves when you talk. Your camera has to be on (nobody sees the real video).</p><canvas id="miniPrev" width="320" height="180" style="width:100%;border-radius:14px"></canvas><div id="miniOpts"></div><div class="row"><button class="btn primary" id="miniOn"></button><button class="btn" id="miniDone">Done</button></div></div>`;document.body.appendChild(m)}
+  const opt=(k,label,vals)=>`<label>${label}<div class="kChips">${vals.map(([v,l])=>`<button type="button" data-mk="${k}" data-mv="${v}" class="${miniCfg()[k]===v?"on":""}">${l}</button>`).join("")}</div></label>`;
+  const draw=()=>{const c=miniCfg();$("#miniOpts").innerHTML=opt("skin","Skin",[["#ffdbac","●"],["#f1c27d","●"],["#e0ac69","●"],["#c68642","●"],["#8d5524","●"],["#5c3a21","●"]])+opt("hair","Hair",[["short","Short"],["long","Long"],["curly","Curly"],["bun","Bun"],["none","None"]])+opt("hairC","Hair colour",[["#2b1b10","●"],["#6b4423","●"],["#d6a35c","●"],["#b7472a","●"],["#9aa0a6","●"],["#6a3ea1","●"]])+opt("eyes","Eyes",[["round","Round"],["big","Big"],["happy","Happy"]])+opt("acc","Extra",[["none","None"],["glasses","Glasses"],["cap","Cap"],["crown","Crown"],["headphones","Headphones"]])+opt("shirt","Top",[["#ff5a36","●"],["#2f80ed","●"],["#27ae60","●"],["#222","●"],["#f2c94c","●"],["#eb5ea0","●"]])+opt("bg","Background",[["#2a3550","●"],["#3b2a4d","●"],["#1f4d3a","●"],["#4d2a1f","●"],["#eaeaea","●"]]);
+    $$("#miniOpts [data-mk]").forEach(b=>{if(b.textContent==="●")b.style.color=b.dataset.mv});$("#miniOn").textContent=c.on?"Turn Mini-Me off":"Use Mini-Me"};
+  let raf;const prev=()=>{const cv=$("#miniPrev");if(!cv||m.hidden)return;drawMini(cv.getContext("2d"),320,180,miniCfg(),performance.now());raf=requestAnimationFrame(prev)};
+  draw();m.hidden=false;prev();
+  m.onclick=e=>{const b=e.target.closest("[data-mk]");if(b){FX.mini={...miniCfg(),[b.dataset.mk]:b.dataset.mv};saveFx();draw()}};
+  $("#miniOn").onclick=()=>{FX.mini={...miniCfg(),on:!miniCfg().on};saveFx();if(FX.mini.on&&!camOn)setCam(true);startVideoFx();refreshView();draw();toast(FX.mini.on?"Mini-Me is on":"Mini-Me is off")};
+  $("#miniDone").onclick=()=>{m.hidden=true;cancelAnimationFrame(raf)}}
+
+/* Quick Keys + Hold to Speak */
+const QUICK_KEYS=[["M","Mute / unmute"],["V","Video on / off"],["H","Raise / lower hand"],["C","Chat"],["P","People"],["K","Kit"],["G","Switch view"],["W","Float window"],["F","Full screen"],["T","Subtitles"],["Space (hold)","Talk while muted"],["?","Show these keys"]];
+function keysHelp(){kSheet("⌨️ Quick Keys",`<p class="note">Work anywhere in a meeting, except while you're typing.</p><div class="kKeys">${QUICK_KEYS.map(([k,l])=>`<kbd>${k}</kbd><span>${l}</span>`).join("")}</div>`)}
+let holdOn=false;
+function typing(e){const t=e.target;return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))}
+document.addEventListener("keydown",e=>{if(!inMeet||waiting||e.ctrlKey||e.metaKey||e.altKey||typing(e))return;const k=e.key;
+  if(k===" "&&holdSpeak){e.preventDefault();if(!e.repeat&&!micOn&&!holdOn){holdOn=true;setMic(true);holdPill(true)}return}
+  if(e.repeat)return;const map={m:"#bMic",v:"#bCam",c:"#bChat",p:"#bPeople",k:"#bKit",g:"#bView",t:"#bCC"};const lk=k.toLowerCase();
+  if(map[lk]&&$(map[lk])&&!$(map[lk]).hidden){e.preventDefault();$(map[lk]).click()}
+  else if(lk==="h"){handUp=!handUp;if(handUp)K.handAt.set(TAB,kNow());broadcastState();toast(handUp?"✋ Hand raised":"Hand lowered")}
+  else if(lk==="w")floatOpen();else if(k==="?")keysHelp()});
+document.addEventListener("keyup",e=>{if(e.key===" "&&holdOn){holdOn=false;setMic(false);holdPill(false)}});
+addEventListener("blur",()=>{if(holdOn){holdOn=false;setMic(false);holdPill(false)}});
+function holdPill(on){let el=$("#holdPill");if(!el){el=document.createElement("div");el.id="holdPill";el.textContent="🎙 Talking… let go of space to mute";$("#meet").appendChild(el)}el.hidden=!on}
+
+/* Voice Coach */
+const COACH={words:0,start:0,fill:0,last:0,tipAt:0,lines:[]};
+const FILLERS=/\b(um+|uh+|erm|like|you know|basically|actually|literally|kind of|sort of)\b/gi;
+function coachReset(){COACH.words=0;COACH.start=0;COACH.fill=0;COACH.lines=[];coachShow()}
+function coachHear(text){if(!coachOn||!inMeet)return;const w=text.split(/\s+/).filter(Boolean).length;if(!COACH.start)COACH.start=kNow();COACH.words+=w;COACH.fill+=(text.match(FILLERS)||[]).length;COACH.lines.push({at:kNow(),w});COACH.lines=COACH.lines.filter(l=>kNow()-l.at<60000);coachShow()}
+function coachShow(){let el=$("#coachBox");if(!el){el=document.createElement("div");el.id="coachBox";$("#meet").appendChild(el)}
+  if(!coachOn||!inMeet||!COACH.start){el.hidden=true;return}const wpm=COACH.lines.reduce((a,l)=>a+l.w,0),me=talkShare(TAB);
+  let tip="Nice and steady 👍";if(wpm>170)tip="You're going fast. Try a breath between points.";else if(wpm>0&&wpm<90)tip="A little slow. You can pick up the pace.";if(COACH.words>40&&COACH.fill/COACH.words>.06)tip="Watch the filler words (um, like). Pauses are fine.";if(me>.6&&talkTotal()>120000)tip="You've done most of the talking. Maybe ask a question?";
+  el.hidden=false;el.innerHTML=`<b>🎯 Voice Coach</b><span>${wpm} words/min · ${COACH.fill} fillers · ${Math.round(me*100)}% talk time</span><small>${tip}</small>`}
+
+/* Talk Time */
+const talkMs=new Map();let talkLast=performance.now();
+setInterval(()=>{const now=performance.now(),dt=now-talkLast;talkLast=now;if(!inMeet)return;for(const [k,s] of speaking.entries())if(s.start<=now&&s.end>now)talkMs.set(k,(talkMs.get(k)||0)+dt);
+  if(kitTab==="me"&&!$("#kit").hidden){const t=$("#talkTime");if(t)t.innerHTML=talkTimeHTML()}if(coachOn)coachShow()},1000);
+function talkTotal(){let t=0;for(const v of talkMs.values())t+=v;return t}
+function talkShare(k){const t=talkTotal();return t?(talkMs.get(k)||0)/t:0}
+function talkTimeHTML(){const t=talkTotal();const rows=[...talkMs.entries()].filter(([k])=>parts.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  if(!rows.length||!t)return '<p class="kEmpty">Nobody has talked yet.</p>';
+  return rows.map(([k,ms])=>`<div class="kTT"><span>${esc(kName(k))}${k===TAB?" (you)":""}</span><i style="--w:${Math.round(ms/t*100)}%"></i><b>${Math.round(ms/t*100)}%</b></div>`).join("")}
+
+/* World Captions */
+const trCache=new Map();let worldOk=null;const ccLangOf=new Map();
+async function worldCheck(){const n=$("#mWorldNote");if(!worldLang){if(n)n.textContent="";return}
+  if(!("Translator" in self)){worldOk=false;if(n)n.textContent="Your browser can't translate subtitles yet. It works in Google Chrome on a computer (version 138 or newer).";return}
+  try{const a=await Translator.availability({sourceLanguage:"en",targetLanguage:worldLang});worldOk=a!=="unavailable";if(n)n.textContent=worldOk?(a==="available"?"Ready.":"Chrome will download the language the first time (it can take a minute)."):"Chrome can't translate into that language here."}catch(e){worldOk=false;if(n)n.textContent="Translation isn't available in this browser."}}
+async function translateTo(text,from){const src=String(from||"en").slice(0,2).toLowerCase();if(!worldLang||src===worldLang||!worldOk)return null;const key=src+">"+worldLang;
+  try{let tr=trCache.get(key);if(!tr){tr=Translator.create({sourceLanguage:src,targetLanguage:worldLang});trCache.set(key,tr)}return await (await tr).translate(text)}catch(e){trCache.delete(key);return null}}
+const _ccShowW=ccShow;
+ccShow=function(id,name,text,fin){_ccShowW.apply(this,arguments);if(!worldLang||id===TAB||!fin)return;const src=ccLangOf.get(id)||"en";
+  translateTo(text,src).then(t=>{if(t&&ccOn)_ccShowW.call(this,id,name+" 🌐",t,true)})};
+const _ccWantedK=ccWanted;ccWanted=function(){return _ccWantedK()||K.scroll||coachOn};
+
+/* Stage Mode */
+function stageOn(){const M0=D.meetings[mid]||{};return !!M0.stage}
+function onStage(p){const M0=D.meetings[mid]||{};if(!p)return true;const who=p.me?ME.id:p.who;return who===M0.hostId||(M0.cohosts||[]).includes(who)||(M0.speakers||[]).includes(who)||(p.me?isOwner():(p.owner||ownerLinked(who)))||!!p.sharing}
+function amAudience(){return inMeet&&stageOn()&&!onStage(parts.get(TAB)||{me:true})}
+function stageSet(who,on){const M0=D.meetings[mid]||{},sp=new Set(M0.speakers||[]);on?sp.add(who):sp.delete(who);
+  act("meetingSet",{id:mid,patch:{speakers:[...sp]}}).then(()=>{const p=[...parts.values()].find(x=>x.who===who);if(p){send({t:"kStage",to:p.key,on});if(on)send({t:"lower",to:p.key})}refreshTiles();renderKit();toast(on?"Brought to the Stage":"Back in the audience")}).catch(()=>{})}
+function stageEnforce(){if(!inMeet)return;const aud=amAudience();document.body.classList.toggle("audience",aud);
+  if(aud){if(micOn)setMic(false);if(camOn)setCam(false)}stagePill()}
+function stagePill(){let el=$("#stagePill");if(!el){el=document.createElement("span");el.id="stagePill";el.className="pill";const c=$("#count");c&&c.before(el)}
+  if(!inMeet||!stageOn()){el.hidden=true;return}const aud=[...parts.values()].filter(p=>!p.demo&&!onStage(p)).length;el.hidden=false;el.textContent="🎤 Stage · "+aud+" watching"+(amAudience()?" · you're in the audience":"")}
+const _inMyRoomS=inMyRoom;
+inMyRoom=function(p){if(!_inMyRoomS(p))return false;if(p&&!p.me&&stageOn()&&!onStage(p))return false;return true};
+const _setMicS=setMic;setMic=function(on){if(on&&amAudience()){toast("You're in the audience. Raise your hand to ask to join the Stage.");return}return _setMicS.apply(this,arguments)};
+const _setCamS=setCam;setCam=function(on){if(on&&amAudience()){toast("You're in the audience. Raise your hand to ask to join the Stage.");return}return _setCamS.apply(this,arguments)};
+setInterval(()=>{if(inMeet)stageEnforce()},2000);
+
+/* ================= WRAP-UP: the after-meeting report ================= */
+const WR={start:0,att:new Map(),chat:[],lines:[],mid:null,id:null};
+function wrapReset(){WR.start=kNow();WR.att=new Map();WR.chat=[];WR.lines=[];WR.mid=mid;WR.id=uid(10);talkMs.clear();coachReset()}
+setInterval(()=>{if(!inMeet||waiting)return;const now=kNow(),here=new Set();
+  for(const p of parts.values()){if(p.demo)continue;here.add(p.key);let a=WR.att.get(p.key);if(!a){a={name:p.name,who:p.who||ME.id,first:now,last:now,ms:0};WR.att.set(p.key,a)}a.ms+=now-a.last>15000?5000:now-a.last;a.last=now;a.name=p.name;a.on=true}
+  for(const [k,a] of WR.att)if(!here.has(k)&&a.on){a.on=false}},5000);
+function wrapLine(name,text){text=String(text||"").trim();if(!text)return;const L=WR.lines,last=L[L.length-1];if(last&&last.n===name&&kNow()-last.at<15000&&last.t.length<600){last.t+=" "+text}else L.push({n:name,t:text,at:kNow()});if(L.length>1500)L.shift()}
+function wrapBuild(){const M0=D.meetings[mid]||{},end=kNow();
+  const people=[...WR.att.values()].reduce((acc,a)=>{const k=a.who+"|"+a.name;const x=acc.get(k);if(x){x.ms+=a.ms;x.first=Math.min(x.first,a.first);x.last=Math.max(x.last,a.last)}else acc.set(k,{...a});return acc},new Map());
+  const talk=new Map();for(const [k,ms] of talkMs){const n=kName(k);talk.set(n,(talk.get(n)||0)+ms)}const tt=talkTotal()||1;
+  const allText=[...WR.lines.map(l=>l.n+": "+l.t),...WR.chat.map(c=>c.n+": "+c.t)];
+  const todo=allText.filter(s=>/\b(i'll|i will|we'll|we will|let's|need to|needs to|have to|todo|to-do|action item|follow up|deadline|by (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next week|end of))\b/i.test(s)).slice(0,15);
+  const stop=new Set("the a an and or but so to of in on at for with is are was were be been it this that i you we they he she my your our their me us them just yeah okay ok like um uh really very can could would should will have has had do does did not no yes if then there here what when where who how why about from as by up out get got go going know think".split(" "));
+  const freq=new Map();for(const s of allText)for(const w of s.split(":").slice(1).join(":").toLowerCase().match(/[a-zà-ÿ']{4,}/g)||[])if(!stop.has(w))freq.set(w,(freq.get(w)||0)+1);
+  const topics=[...freq.entries()].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([w])=>w);
+  return {title:M0.title||"Meeting",start:WR.start,end,mins:Math.max(1,Math.round((end-WR.start)/60000)),
+    people:[...people.values()].map(a=>({n:a.name,first:a.first,last:a.last,mins:Math.max(1,Math.round(a.ms/60000))})).sort((a,b)=>a.first-b.first),
+    talk:[...talk.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(([n,ms])=>({n,pct:Math.round(ms/tt*100)})),
+    topics,todo,chat:WR.chat.slice(-400),transcript:WR.lines.slice(-600),
+    polls:[...polls.values()].map(p=>({q:p.q,o:p.opts.map((t,i)=>({t,n:[...p.votes.values()].filter(v=>v===i).length}))})),
+    questions:[...K.qs.values()].filter(q=>!q.hid).sort((a,b)=>b.votes.size-a.votes.size).map(q=>({t:q.text,n:q.anon?"Anonymous":q.name,v:q.votes.size,a:q.ans})),
+    agenda:K.agenda.items,notes:K.notes.text.slice(0,20000),moments:K.moments.map(m=>({t:m.text,n:m.name,at:m.at})),
+    pulse:K.pulse?{q:K.pulse.q,avg:K.pulse.votes.size?[...K.pulse.votes.values()].reduce((a,b)=>a+b,0)/K.pulse.votes.size:0,n:K.pulse.votes.size}:null}}
+function wrapTrim(d){let j=JSON.stringify(d);while(j.length>78000&&(d.transcript.length||d.chat.length)){d.transcript=d.transcript.slice(Math.floor(d.transcript.length/4)+1);d.chat=d.chat.slice(Math.floor(d.chat.length/4));j=JSON.stringify(d)}if(j.length>78000)d.notes=d.notes.slice(0,4000);return d}
+const tFmt=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+function wrapHTML(d,full){const sec=(t,b)=>b?`<section class="wSec"><h3>${t}</h3>${b}</section>`:"";
+  return `<div class="wTop"><div><b>${d.mins}</b><span>minutes</span></div><div><b>${d.people.length}</b><span>people</span></div><div><b>${d.chat.length}</b><span>messages</span></div><div><b>${d.questions.length}</b><span>questions</span></div></div>
+  ${sec("📌 Things people said they'd do",d.todo.length?`<ul>${d.todo.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><p class="note">Picked out automatically from the chat and subtitles.</p>`:"")}
+  ${sec("🏷 What came up most",d.topics.length?`<div class="kChips">${d.topics.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:"")}
+  ${sec("🧭 Agenda",d.agenda.length?`<ol>${d.agenda.map(i=>`<li>${i.done?"✅ ":""}${esc(i.text)}</li>`).join("")}</ol>`:"")}
+  ${sec("⭐ Moments",d.moments.length?`<ul>${d.moments.map(m=>`<li><b>${tFmt(m.at)}</b> ${esc(m.t)} <small>· ${esc(m.n)}</small></li>`).join("")}</ul>`:"")}
+  ${sec("❓ Ask Wall",d.questions.length?`<ul>${d.questions.map(q=>`<li>▲${q.v} ${esc(q.t)} <small>· ${esc(q.n)}${q.a?" · answered":""}</small></li>`).join("")}</ul>`:"")}
+  ${sec("📊 Polls",d.polls.length?d.polls.map(p=>`<p><b>${esc(p.q)}</b><br>${p.o.map(o=>esc(o.t)+": "+o.n).join(" · ")}</p>`).join(""):"")}
+  ${sec("💓 Pulse",d.pulse&&d.pulse.n?`<p>“${esc(d.pulse.q)}”: average ${d.pulse.avg.toFixed(1)} out of 5, from ${d.pulse.n} ${d.pulse.n===1?"person":"people"}</p>`:"")}
+  ${sec("👥 Who came",`<table class="wT"><tr><th>Name</th><th>Joined</th><th>Left</th><th>Minutes</th></tr>${d.people.map(p=>`<tr><td>${esc(p.n)}</td><td>${tFmt(p.first)}</td><td>${tFmt(p.last)}</td><td>${p.mins}</td></tr>`).join("")}</table>`)}
+  ${sec("📊 Talk Time",d.talk.length?d.talk.map(t=>`<div class="kTT"><span>${esc(t.n)}</span><i style="--w:${t.pct}%"></i><b>${t.pct}%</b></div>`).join(""):"")}
+  ${sec("📝 Scratchpad",d.notes?`<pre class="wPre">${esc(d.notes)}</pre>`:"")}
+  ${full?sec("💬 Chat",d.chat.length?`<div class="wLog">${d.chat.map(c=>`<p><b>${tFmt(c.at)} ${esc(c.n)}:</b> ${esc(c.t)}</p>`).join("")}</div>`:""):""}
+  ${full?sec("📜 Written record",d.transcript.length?`<div class="wLog">${d.transcript.map(c=>`<p><b>${tFmt(c.at)} ${esc(c.n)}:</b> ${esc(c.t)}</p>`).join("")}</div>`:""):""}`}
+function wrapText(d){const L=[`${d.title}: Wrap-Up`,new Date(d.start).toLocaleString()+" · "+d.mins+" minutes · "+d.people.length+" people",""];
+  const add=(h,a)=>{if(a&&a.length){L.push("== "+h+" ==");a.forEach(x=>L.push(x));L.push("")}};
+  add("Things people said they'd do",d.todo.map(t=>"- "+t));add("What came up most",d.topics.length?[d.topics.join(", ")]:[]);add("Agenda",d.agenda.map((i,n)=>(n+1)+". "+(i.done?"[done] ":"")+i.text));
+  add("Moments",d.moments.map(m=>tFmt(m.at)+" "+m.t+" ("+m.n+")"));add("Ask Wall",d.questions.map(q=>"▲"+q.v+" "+q.t+" ("+q.n+(q.a?", answered":"")+")"));
+  add("Polls",d.polls.map(p=>p.q+": "+p.o.map(o=>o.t+" "+o.n).join(", ")));add("Who came",d.people.map(p=>p.n+": "+tFmt(p.first)+" to "+tFmt(p.last)+", "+p.mins+" min"));
+  add("Talk Time",d.talk.map(t=>t.n+": "+t.pct+"%"));add("Scratchpad",d.notes?[d.notes]:[]);add("Chat",d.chat.map(c=>tFmt(c.at)+" "+c.n+": "+c.t));add("Written record",d.transcript.map(c=>tFmt(c.at)+" "+c.n+": "+c.t));
+  return L.join("\n")}
+function wrapDownload(d){const blob=new Blob([wrapText(d)],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(d.title||"Meeting").replace(/[^\w ]+/g,"").trim().replace(/\s+/g,"-")+"-Wrap-Up.txt";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Wrap-Up downloaded")}
+function wrapShow(d,id){let m=$("#mWrapUp");if(!m){m=document.createElement("div");m.className="modal";m.id="mWrapUp";m.innerHTML='<div class="card wide" id="wrapBody"></div>';document.body.appendChild(m)}
+  $("#wrapBody").innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">🎁 Wrap-Up: ${esc(d.title)}</h2><p class="note">${new Date(d.start).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}${id?" · saved in your Vault":""}</p></div><button class="btn small" id="wX">Close</button></div>
+    <div class="wBody">${wrapHTML(d,true)}</div><div class="row"><button class="btn primary" id="wDl">⬇ Download</button><button class="btn" id="wCp">Copy as text</button>${id?`<button class="btn" id="wDel">Delete</button>`:""}</div>`;
+  m.hidden=false;$("#wX").onclick=()=>m.hidden=true;$("#wDl").onclick=()=>wrapDownload(d);$("#wCp").onclick=()=>copy(wrapText(d));
+  const del=$("#wDel");if(del)del.onclick=()=>api("wrapDel",{id}).then(()=>{m.hidden=true;toast("Deleted from your Vault");if(!$("#mVault").hidden)openVault()}).catch(e=>toast(e.message||"Couldn't delete"))}
+async function wrapSaveNow(show){if(!WR.start||WR.mid!==mid)return;const d=wrapTrim(wrapBuild());const real=d.people.length;if(d.end-d.start<60000&&!d.chat.length&&!d.notes&&!d.questions.length)return;
+  try{const r=await api("wrapSave",{id:WR.id,mid,title:d.title,at:d.start,mins:d.mins,people:real,data:d});if(show)wrapShow(d,r.id)}catch(e){if(show)wrapShow(d,null)}}
+/* Vault: your saved Wrap-Ups */
+function openVault(){let m=$("#mVault");if(!m){m=document.createElement("div");m.className="modal";m.id="mVault";m.innerHTML='<div class="card wide" id="vaultBody"></div>';document.body.appendChild(m)}
+  m.hidden=false;$("#vaultBody").innerHTML='<h2>🗄 Vault</h2><p class="note">Loading…</p>';
+  api("wrapList",{}).then(r=>{const L=r.list||[];$("#vaultBody").innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">🗄 Vault</h2><button class="btn small" id="vX">Close</button></div>
+    <p class="note">Every meeting you host makes a Wrap-Up: who came, the chat, notes, questions, polls and more. Your last 40 are kept here. Only you can see them.</p>
+    <div class="list">${L.length?L.map(w=>`<div class="mtg"><b>${esc(w.title)}</b><span class="note">${new Date(w.at).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} · ${w.mins} min · ${w.people} people</span><div class="row"><button class="btn small primary" data-vw="${w.id}">Open</button></div></div>`).join(""):'<p class="empty">Nothing here yet. Host a meeting and its Wrap-Up lands here when you leave.</p>'}</div>`;
+    $("#vX").onclick=()=>m.hidden=true;
+    $$("#vaultBody [data-vw]").forEach(b=>b.onclick=()=>api("wrapGet",{id:b.dataset.vw}).then(x=>wrapShow(x.wrap.data,x.wrap.id)).catch(e=>toast(e.message||"Couldn't open it")))}).catch(e=>{$("#vaultBody").innerHTML='<h2>🗄 Vault</h2><p class="err">'+esc(e.message||"Couldn't load your Vault")+'</p><button class="btn" onclick="this.closest(\'.modal\').hidden=true">Close</button>'})}
+
+/* ================= LINEUP: scheduled and repeating meetings ================= */
+const REPEAT_NAMES={"":"Once",daily:"Every day",weekdays:"Every weekday (Mon–Fri)",weekly:"Every week",biweekly:"Every 2 weeks",monthly:"Every month"};
+function nextAtC(m,now=kNow()){if(!m||!m.startAt)return null;const dur=(m.durMin||60)*60000;let t=m.startAt;if(!m.repeat)return t;const off=(m.tzOff||0)*60000;let i=0;
+  while(t+dur<now&&i++<5000){const L=new Date(t+off);if(m.repeat==="daily")t+=864e5;else if(m.repeat==="weekdays"){do{t+=864e5}while([0,6].includes(new Date(t+off).getUTCDay()))}else if(m.repeat==="weekly")t+=7*864e5;else if(m.repeat==="biweekly")t+=14*864e5;
+    else if(m.repeat==="monthly"){const d=L.getUTCDate();L.setUTCDate(1);L.setUTCMonth(L.getUTCMonth()+1);const dim=new Date(Date.UTC(L.getUTCFullYear(),L.getUTCMonth()+1,0)).getUTCDate();L.setUTCDate(Math.min(d,dim));t=L.getTime()-off}else break}return t}
+const whenFmt=t=>new Date(t).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+function inLabel(t){const d=t-kNow();if(d<=0)return "now";const m=Math.round(d/60000);if(m<60)return "in "+m+" min";const h=Math.round(m/60);if(h<48)return "in "+h+" h";return "in "+Math.round(h/24)+" days"}
+function calLinks(m){const at=nextAtC(m),end=at+(m.durMin||60)*60000,link=meetingLink(m.id),z=t=>new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const rr={daily:"FREQ=DAILY",weekdays:"FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",weekly:"FREQ=WEEKLY",biweekly:"FREQ=WEEKLY;INTERVAL=2",monthly:"FREQ=MONTHLY"}[m.repeat||""];
+  const g="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(m.title)+"&dates="+z(at)+"/"+z(end)+"&details="+encodeURIComponent("Join on wecamIvan: "+link)+"&location="+encodeURIComponent(link)+(rr?"&recur="+encodeURIComponent("RRULE:"+rr):"");
+  const o="https://outlook.live.com/calendar/0/deeplink/compose?subject="+encodeURIComponent(m.title)+"&startdt="+encodeURIComponent(new Date(at).toISOString())+"&enddt="+encodeURIComponent(new Date(end).toISOString())+"&body="+encodeURIComponent("Join on wecamIvan: "+link)+"&location="+encodeURIComponent(link);
+  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//wecamIvan//Lineup//EN","BEGIN:VEVENT","UID:"+m.id+"@wecamivan","DTSTAMP:"+z(kNow()),"DTSTART:"+z(at),"DTEND:"+z(end),"SUMMARY:"+m.title.replace(/[,;\n]/g," "),"DESCRIPTION:Join on wecamIvan: "+link,"URL:"+link,"LOCATION:"+link].concat(rr?["RRULE:"+rr]:[]).concat(["BEGIN:VALARM","TRIGGER:-PT10M","ACTION:DISPLAY","DESCRIPTION:"+m.title.replace(/[,;\n]/g," ")+" starts in 10 minutes","END:VALARM","END:VEVENT","END:VCALENDAR"]).join("\r\n");
+  return {g,o,ics}}
+function calButtons(m){const L=calLinks(m);return `<div class="row calRow"><a class="btn small" href="${esc(L.g)}" target="_blank" rel="noopener">Google Calendar</a><a class="btn small" href="${esc(L.o)}" target="_blank" rel="noopener">Outlook</a><a class="btn small" href="data:text/calendar;charset=utf-8,${encodeURIComponent(L.ics)}" download="${esc(m.title.replace(/[^\w ]+/g,"").trim()||"meeting")}.ics">Apple / other (.ics)</a></div>`}
+function openPlan(){if(ME.kind!=="acct")return notice("Create an account","Scheduling meetings needs an account. Guests can still start a meeting right away.");
+  let m=$("#mPlan");if(!m){m=document.createElement("div");m.className="modal";m.id="mPlan";m.innerHTML='<div class="card" id="planBody"></div>';document.body.appendChild(m)}
+  const d=new Date(kNow()+60*60000);d.setMinutes(d.getMinutes()<30?30:60,0,0);const pad=n=>String(n).padStart(2,"0");
+  const pool=Object.values(D.users).filter(u=>u.id!==ME.id&&(isFollowing(ME.id,u.id)||isFollowing(u.id,ME.id)));
+  $("#planBody").innerHTML=`<h2>📅 Lineup: plan a meeting</h2><label>Title<input id="plT" maxlength="50" placeholder="Weekly catch-up"></label>
+    <div class="row"><label style="flex:1">Date<input type="date" id="plD" value="${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}"></label><label style="flex:1">Time<input type="time" id="plH" value="${pad(d.getHours())}:${pad(d.getMinutes())}"></label></div>
+    <div class="row"><label style="flex:1">How long<select id="plL">${[15,30,45,60,90,120,180].map(n=>`<option value="${n}" ${n===60?"selected":""}>${n<60?n+" min":n/60+" h"}</option>`).join("")}</select></label><label style="flex:1">Repeats<select id="plR">${Object.entries(REPEAT_NAMES).map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label></div>
+    <label class="kChk"><input type="checkbox" id="plSign"> <span><b>📋 Guest List</b>: people sign up with name and email before joining</span></label>
+    <label class="kChk"><input type="checkbox" id="plStage"> <span><b>🎤 Stage Mode</b>: a talk or show where only you (and people you bring up) are on camera</span></label>
+    ${lobbySetupHTML()}
+    ${pool.length?`<details class="kDet"><summary>Invite people you follow (${pool.length})</summary><div class="checks">${pool.map(u=>`<label><input type="checkbox" value="${u.id}"><span class="pn">${esc(u.name)}</span></label>`).join("")}</div></details>`:""}
+    <p class="note">Everyone invited gets a reminder 10 minutes before (in the app, and by email if they added one).</p>
+    <div class="row"><button class="btn primary" id="plGo">Add to Lineup</button><button class="btn" id="plX">Cancel</button></div>`;
+  m.hidden=false;lobbySetupWire();$("#plX").onclick=()=>m.hidden=true;
+  $("#plGo").onclick=()=>{const [y,mo,da]=$("#plD").value.split("-").map(Number),[h,mi]=$("#plH").value.split(":").map(Number);const at=new Date(y,mo-1,da,h,mi).getTime();
+    if(!at||isNaN(at))return toast("Pick a date and time");if(at<kNow()-5*60000&&!$("#plR").value)return toast("That time has already passed");
+    const title=$("#plT").value.trim()||"Meeting",invited=$$("#planBody .checks input:checked").map(c=>c.value);$("#plGo").disabled=true;
+    act("createMeeting",{title,invited,hostName:ME.name,startAt:at,durMin:+$("#plL").value,repeat:$("#plR").value,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,tzOff:-new Date(at).getTimezoneOffset(),signup:$("#plSign").checked,stage:$("#plStage").checked})
+      .then(r=>{lobbyApply(r.id);const M0=D.meetings[r.id];$("#planBody").innerHTML=`<h2>✅ “${esc(title)}” is in your Lineup</h2><p class="note">${whenFmt(nextAtC(M0))} · ${REPEAT_NAMES[M0.repeat||""]}</p>
+        <div class="linkbox"><input type="text" readonly value="${esc(meetingLink(r.id))}"><button class="btn" id="plCp">Copy</button></div><p class="note">Add it to your calendar:</p>${calButtons(M0)}<div class="row"><button class="btn primary" id="plOk">Done</button></div>`;
+        $("#plCp").onclick=()=>copy(meetingLink(r.id));$("#plOk").onclick=()=>{m.hidden=true;renderHome()}}).catch(()=>{$("#plGo").disabled=false})}}
+function lineupItems(){return Object.values(D.meetings).filter(m=>m.startAt&&!m.ended&&!m.deleted&&(m.hostId===ME.id||(m.invited||[]).includes(ME.id))).map(m=>({m,at:nextAtC(m)})).filter(x=>x.at&&x.at+(x.m.durMin||60)*60000>kNow()).sort((a,b)=>a.at-b.at)}
+function renderLineup(){let card=$("#lineupCard");const col=$("#myMtgs")&&$("#myMtgs").closest(".card");if(!col)return;
+  if(!card){card=document.createElement("div");card.className="card";card.id="lineupCard";col.after(card)}
+  const acct=ME.kind==="acct";const L=acct?lineupItems():[];
+  card.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">📅 Lineup</h2>${acct?`<button class="btn small primary" id="luNew">Plan a meeting</button>`:""}</div>
+    ${!acct?'<p class="note">Create an account to plan meetings ahead, repeat them every week, and get reminders.</p>':L.length?`<div class="list">${L.map(({m,at})=>`<div class="mtg"><b>${esc(m.title)}</b><span class="note">${whenFmt(at)} · ${inLabel(at)}${m.repeat?" · "+REPEAT_NAMES[m.repeat]:""}${m.hostId!==ME.id?" · from "+esc(m.hostName):""}${m.stage?" · 🎤 Stage":""}${m.signup?" · 📋 Guest List":""}</span>
+      <div class="row"><button class="btn small primary" data-lj="${m.id}">${at-kNow()<15*60000?"Join":"Open"}</button><button class="btn small" data-lc="${m.id}">Copy link</button><button class="btn small" data-lk="${m.id}">Add to calendar</button>${m.hostId===ME.id?`<button class="btn small" data-ld="${m.id}">Delete</button>`:""}</div></div>`).join("")}</div>`:'<p class="empty">Nothing planned. Tap “Plan a meeting” to set one up for later or to repeat every week.</p>'}
+    ${acct?`<div class="row"><button class="btn small" id="luBase">🏠 My Home Base</button><button class="btn small" id="luVault">🗄 Vault</button></div>`:""}`;
+  const n=$("#luNew");if(n)n.onclick=openPlan;const b=$("#luBase");if(b)b.onclick=openBase;const v=$("#luVault");if(v)v.onclick=openVault;
+  card.onclick=e=>{const x=e.target.closest("button");if(!x)return;const M0=D.meetings[x.dataset.lj||x.dataset.lc||x.dataset.lk||x.dataset.ld];if(!M0)return;
+    if(x.dataset.lj)goLobby(M0.id);if(x.dataset.lc)copy(meetingLink(M0.id));
+    if(x.dataset.lk)calModal(M0);
+    if(x.dataset.ld){if(!confirmTwice(x))return;act("endMeeting",{id:M0.id,forever:true}).then(()=>{toast("Deleted from your Lineup");renderHome()}).catch(()=>{})}}}
+function confirmTwice(btn){if(btn.dataset.sure)return true;btn.dataset.sure=1;btn.textContent="Tap again to delete";setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent="Delete"}},3000);return false}
+function calModal(M0){let m=$("#mCal");if(!m){m=document.createElement("div");m.className="modal";m.id="mCal";m.innerHTML='<div class="card" id="calBody"></div>';document.body.appendChild(m)}
+  $("#calBody").innerHTML=`<h2>📅 Add “${esc(M0.title)}” to your calendar</h2><p class="note">${whenFmt(nextAtC(M0))}${M0.repeat?" · "+REPEAT_NAMES[M0.repeat]:""}</p>${calButtons(M0)}<div class="row"><button class="btn" id="calX">Close</button></div>`;m.hidden=false;$("#calX").onclick=()=>m.hidden=true}
+/* reminders: in the app, and ask the server to email them */
+let remLastCall=0;
+setInterval(()=>{if(!ME||!D||!D.meetings)return;const now=kNow();
+  const soon=Object.values(D.meetings).filter(m=>m.startAt&&!m.ended&&!m.deleted).map(m=>({m,at:nextAtC(m,now)})).filter(x=>x.at&&x.at-now<=15*60000&&x.at-now>-2*60000);
+  for(const {m,at} of soon){if(m.hostId!==ME.id&&!(m.invited||[]).includes(ME.id))continue;if(at-now>10*60000)continue;const key="wecam.rem."+m.id+"."+at;let done=false;try{done=!!localStorage.getItem(key);localStorage.setItem(key,1)}catch(e){}
+    if(done||(inMeet&&mid===m.id))continue;toast("📅 “"+m.title+"” starts "+inLabel(at)+". Find it in your Lineup.");try{chime(true)}catch(e){}
+    try{if(window.Notification&&Notification.permission==="granted")new Notification("wecamIvan: "+m.title,{body:"Starts "+inLabel(at)})}catch(e){}}
+  if(soon.length&&now-remLastCall>4*60000&&ME.kind==="acct"){remLastCall=now;api("remindDue",{}).catch(()=>{})}},30000);
+
+/* ================= HOME BASE + DROP IN ================= */
+function baseLink(){const u=D.users[ME.id];return location.href.split("#")[0]+"#base="+(u?u.username:"")}
+function openBase(){api("baseGet",{}).then(r=>refreshState().then(()=>{const id=r.id;let m=$("#mBase");if(!m){m=document.createElement("div");m.className="modal";m.id="mBase";m.innerHTML='<div class="card" id="baseBody"></div>';document.body.appendChild(m)}
+  $("#baseBody").innerHTML=`<h2>🏠 Your Home Base</h2><p class="note">A room that's always yours with a link that never changes. Put it in your bio or email signature. People wait in the waiting room until you let them in.</p>
+    <div class="linkbox"><input type="text" readonly value="${esc(baseLink())}"><button class="btn" id="bsCp">Copy</button></div>
+    <div class="row"><button class="btn primary" id="bsGo">Open my Home Base</button><button class="btn" id="bsDrop">🎧 Drop In (audio only)</button><button class="btn" id="bsX">Close</button></div>
+    <p class="note"><b>Drop In</b> jumps straight in with just your mic, no camera and no setup screen. Good for a quick chat.</p>`;
+  m.hidden=false;$("#bsCp").onclick=()=>copy(baseLink());$("#bsX").onclick=()=>m.hidden=true;$("#bsGo").onclick=()=>{m.hidden=true;goLobby(id)};$("#bsDrop").onclick=()=>{m.hidden=true;dropIn(id)}})).catch(e=>toast(e.message||"Couldn't open your Home Base"))}
+let dropMode=false;
+function dropIn(id){dropMode=true;goLobby(id);let n=0;const t=setInterval(()=>{n++;const j=$("#join");if(j&&!j.disabled&&!$("#lobby").hidden){clearInterval(t);j.click();setTimeout(()=>{if(inMeet&&camOn)setCam(false)},1500);setTimeout(()=>{dropMode=false},4000)}
+  else if($("#allow")&&!$("#allow").hidden&&$("#lobby")&&!$("#lobby").hidden&&n===3)$("#allow").click();if(n>40){clearInterval(t);dropMode=false}},300)}
+let pendingBase=(location.hash.match(/base=([a-z0-9_.-]+)/i)||[])[1]||null;
+addEventListener("hashchange",()=>{const u=(location.hash.match(/base=([a-z0-9_.-]+)/i)||[])[1];if(u&&ME&&D&&D.users){pendingBase=u;baseFromHash();history.replaceState(null,"",location.pathname)}});
+function baseFromHash(){const u=pendingBase;if(!u)return false;const usr=Object.values(D.users).find(x=>(x.username||"").toLowerCase()===u.toLowerCase());
+  const M0=usr&&Object.values(D.meetings).find(m=>m.base&&m.hostId===usr.id&&!m.deleted);
+  if(M0){goLobby(M0.id);return true}notice("Home Base not found","That person doesn't have a Home Base yet, or the link is wrong.");return true}
+
+/* ================= GUEST LIST sign-up in the lobby ================= */
+function signupBox(){const M0=D.meetings[pendingLobbyMid()]||{};let el=$("#signBox");const card=$("#lobby .card");if(!card)return;
+  if(!el){el=document.createElement("div");el.id="signBox";card.prepend(el)}
+  const need=M0.signup&&!(M0.reg||{})[ME.id]&&M0.hostId!==ME.id&&!isOwner()&&!(M0.cohosts||[]).includes(ME.id);el.hidden=!need;if(!need)return;
+  const u=D.users[ME.id];el.innerHTML=`<b>📋 Guest List</b><p class="note">The host asks everyone to sign up before joining.</p><input id="sgN" maxlength="40" placeholder="Your name" value="${esc(u?u.name:ME.name||"")}"><input id="sgE" type="email" maxlength="120" placeholder="Your email" value="${esc(D.me&&D.me.email||"")}"><button class="btn primary" id="sgGo">Sign up</button>`;
+  $("#sgGo").onclick=()=>api("meetSignup",{id:M0.id,name:$("#sgN").value.trim(),email:$("#sgE").value.trim()}).then(()=>refreshState()).then(()=>{toast("You're on the Guest List");signupBox()}).catch(e=>toast(e.message||"Couldn't sign up"))}
+const pendingLobbyMid=()=>lobbyMid;
+function lobbyExtras(){const M0=D.meetings[lobbyMid]||{};signupBox();let el=$("#planNote");const sub=$("#lobbySub");if(!sub)return;if(!el){el=document.createElement("p");el.id="planNote";el.className="note";sub.after(el)}
+  const at=nextAtC(M0);el.hidden=!(at&&at>kNow()+60000)&&!M0.stage;el.innerHTML=(at&&at>kNow()+60000?`📅 Planned for ${whenFmt(at)} (${inLabel(at)}). You can go in early.`:"")+(M0.stage?` 🎤 Stage Mode: ${M0.hostId===ME.id?"you're on the Stage.":"you'll join as the audience; raise your hand to ask to speak."}`:"")}
+
+/* ================= KIT: wiring into the app ================= */
+function kSheet(title,html){let m=$("#mKSheet");if(!m){m=document.createElement("div");m.className="modal";m.id="mKSheet";m.innerHTML='<div class="card"><h2 id="ksT"></h2><div id="ksB"></div><div class="row"><button class="btn primary" id="ksX">Close</button></div></div>';document.body.appendChild(m);$("#ksX").onclick=()=>m.hidden=true}
+  $("#ksT").textContent=title;$("#ksB").innerHTML=html;m.hidden=false}
+(function kitDom(){
+  const ppl=$("#people");if(ppl&&!$("#kit")){const a=document.createElement("aside");a.className="drawer";a.id="kit";a.hidden=true;
+    a.innerHTML=`<header>Kit <button type="button" data-kclose aria-label="Close">×</button></header><div class="kTabs" id="kitTabs"></div><div class="dbody" id="kitBody"></div>`;ppl.after(a);
+    a.querySelector("[data-kclose]").onclick=()=>toggleKit(false);
+    $("#kitTabs").onclick=e=>{const b=e.target.closest("[data-kt]");if(b){kitTab=b.dataset.kt;renderKit()}}}
+  const bp=$("#bPeople");if(bp&&!$("#bKit")){const b=document.createElement("button");b.className="tb";b.id="bKit";b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18M11 12v2h2v-2"/></svg><span>Kit</span><b class="dotN" id="kitN" hidden></b>`;bp.before(b);b.onclick=()=>toggleKit()}})();
+const _toggleDrawerK=toggleDrawer;toggleDrawer=function(){const r=_toggleDrawerK.apply(this,arguments);const k=$("#kit");if(k&&arguments[0]!=="kit"){k.hidden=true;$("#bKit")&&$("#bKit").classList.remove("on")}return r};
+
+/* messages in and out */
+const _onMsgK=onMsg;
+onMsg=async function(m){
+  if(m&&typeof m.t==="string"){
+    if(/^k[A-Z]/.test(m.t)){if(inMeet&&!waiting&&m.from!==TAB&&(!m.to||m.to===TAB))try{kitMsg(m)}catch(e){console.error("kit",e)}return}
+    if(m.t==="state"&&m.info&&inMeet){const p=parts.get(m.from);if(m.info.hand&&!(p&&p.hand))K.handAt.set(m.from,kNow());if(!m.info.hand)K.handAt.delete(m.from);if(!$("#kit").hidden&&kitTab==="hands")setTimeout(renderKit,50)}
+    if(m.t==="cc"&&inMeet){if(m.lang)ccLangOf.set(m.from,String(m.lang));if(m.fin&&typeof m.text==="string")wrapLine(kName(m.from),clean(m.text.slice(0,240)))}
+    if(m.t==="lower"&&inMeet&&!$("#kit").hidden&&kitTab==="hands")setTimeout(renderKit,50)}
+  return _onMsgK.apply(this,arguments)};
+const _sendK=send;send=function(o){if(o&&o.t==="cc"){o.lang=ccLang();if(o.fin&&typeof o.text==="string"){wrapLine(ME.name,o.text);coachHear(o.text)}}return _sendK.apply(this,arguments)};
+const _addChatK=addChat;addChat=function(from,text,priv){try{if(!priv&&inMeet&&typeof text==="string")WR.chat.push({n:clean(String(from)),t:clean(text.slice(0,500)),at:kNow()})}catch(e){}return _addChatK.apply(this,arguments)};
+const _myInfoK=myInfo;myInfo=function(){const i=_myInfoK.apply(this,arguments);i.status=kStatus.v||"";return i};
+
+/* status chips on video tiles */
+function stChip(st){const s=STATUSES.find(x=>x[0]===st&&st);if(!s)return null;const c=document.createElement("span");c.className="stChip";c.textContent=s[1];return c}
+const _tileK=tile;tile=function(p){const d=_tileK.apply(this,arguments);try{const c=stChip(p&&(p.me?kStatus.v:p.status));if(c)d.appendChild(c)}catch(e){}return d};
+const _buildSelfK=buildSelf;buildSelf=function(){const r=_buildSelfK.apply(this,arguments);try{const st=$("#selfTile");st.querySelectorAll(".stChip").forEach(x=>x.remove());const c=stChip(kStatus.v);if(c)st.appendChild(c)}catch(e){}return r};
+
+/* joining and leaving */
+const _goLiveK=goLive;
+goLive=async function(){const r=await _goLiveK.apply(this,arguments);if(WR.mid!==mid){kResetAll();wrapReset()}setTimeout(()=>{if(inMeet&&!waiting)send({t:"kQ"})},1500);stageEnforce();agendaBar();timerShow();return r};
+const _leaveK=leave;
+leave=function(){let save=false;try{save=inMeet&&!waiting&&WR.mid===mid&&hostLike()}catch(e){}
+  if(save)try{wrapSaveNow(true)}catch(e){}
+  const r=_leaveK.apply(this,arguments);WR.mid=null;kResetAll();document.body.classList.remove("audience");
+  ["#agBar","#sandT","#coachBox","#cueBox","#holdPill","#spinBox","#actBox","#stagePill","#wbShow","#hostLeader"].forEach(s=>{const el=$(s);if(el)el.hidden=true});cueRun=false;try{const h=$("#wbReel");if(h)h.innerHTML="";reelKey=""}catch(e){}
+  const k=$("#kit");if(k)k.hidden=true;$("#bKit")&&$("#bKit").classList.remove("on");try{if(floatWin)floatWin.close();if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{})}catch(e){}return r};
+
+/* home screen + lobby */
+let baseHashDone=false,pendingDM=(location.hash.match(/dm=([A-Za-z0-9_-]+)/)||[])[1]||null;
+const _renderHomeK=renderHome;
+renderHome=function(){const r=_renderHomeK.apply(this,arguments);try{
+    for(const m of Object.values(D.meetings))if(m.startAt||m.base){const b=$(`#myMtgs [data-start="${m.id}"]`);if(b){const row=b.closest(".mtg");row&&row.remove()}}
+    if(!$("#myMtgs").children.length)$("#myMtgs").innerHTML='<p class="empty">No meetings running. Start one, or plan one in your Lineup.</p>';
+    renderLineup();
+    if(!baseHashDone&&pendingBase){baseHashDone=true;setTimeout(baseFromHash,50)}
+    if(pendingDM&&ME&&ME.kind==="acct"&&D.users[pendingDM]){const who=pendingDM;pendingDM=null;setTimeout(()=>{try{openDM(who)}catch(e){}},80)}}catch(e){console.error("lineup",e)}return r};
+const _goLobbyK=goLobby;
+goLobby=function(id){lobbyMid=id;const r=_goLobbyK.apply(this,arguments);try{lobbyExtras();setTimeout(lobbyExtras,600)}catch(e){}return r};
+let kStageSig="";
+const _onStateK=onState;
+onState=function(){_onStateK.apply(this,arguments);try{
+    if($("#lobby")&&!$("#lobby").hidden)lobbyExtras();
+    if(inMeet){const M0=D.meetings[mid]||{},sig=JSON.stringify([M0.stage,M0.speakers,M0.cohosts]);if(sig!==kStageSig){kStageSig=sig;stageEnforce();refreshTiles()}}
+    else if($("#home")&&!$("#home").hidden)renderLineup()}catch(e){}};
+
+/* Cameras Only in the gallery */
+const _buildGalleryK=buildGallery;
+buildGallery=function(){if(!camsOnly)return _buildGalleryK.apply(this,arguments);const hidden=[];for(const p of parts.values())if(!p.me&&!p.cam&&!p.sharing&&!p.demo){hidden.push(p);}
+  const saved=hidden.map(p=>[p.key,p]);saved.forEach(([k])=>parts.delete(k));try{return _buildGalleryK.apply(this,arguments)}finally{saved.forEach(([k,p])=>parts.set(k,p))}};
+
+addEventListener("hashchange",()=>{const u=(location.hash.match(/dm=([A-Za-z0-9_-]+)/)||[])[1];if(u&&ME&&ME.kind==="acct"&&D&&D.users&&D.users[u]){history.replaceState(null,"",location.pathname);try{openDM(u)}catch(e){}}});
+function wireOfflineMail(){const f=$("#offForm");if(!f)return;const msg=(t,bad)=>{const e=$("#offMsg");e.textContent=t;e.hidden=!t;e.classList.toggle("err",!!bad)};
+  $("#offOn").onchange=e=>api("ownerNotifySet",{on:e.target.checked}).then(()=>{toast(e.target.checked?"Offline messages will be emailed to you":"Offline message emails are off");openOwnerPanel()}).catch(x=>{msg(x.message,true);e.target.checked=!e.target.checked});
+  f.onsubmit=e=>{e.preventDefault();const v=$("#offEmail").value.trim();msg("Saving…");api("ownerNotifySet",{email:v}).then(()=>{toast("Saved. Offline messages go to "+(v||"your account email"));openOwnerPanel()}).catch(x=>msg(x.message,true))};
+  const t=$("#offTest");if(t)t.onclick=()=>{msg("Sending a test email…");api("ownerNotifyTest").then(r=>msg("Sent to "+(r&&r.to||"you")+". Check the inbox (and spam).")).catch(x=>msg(x.message,true))};
+  const r=$("#offReset");if(r)r.onclick=()=>api("ownerNotifySet",{email:""}).then(()=>{toast("Using your account email");openOwnerPanel()}).catch(x=>msg(x.message,true))}
+
+/* ================= LOBBY REEL + SHOWTIME COUNTDOWN (waiting room show) ================= */
+const SHOW={seq:-1,recv:0,state:null,left:0,n:10,beepAt:-1,mine:false,doneSeq:-1};
+function showRec(){return (D.meetings[mid]||D.meetings[lobbyMid]||{}).show||null}
+function showLeft(){if(!SHOW.state)return 0;return SHOW.state==="run"?Math.max(0,SHOW.left-(kNow()-SHOW.recv)):SHOW.left}
+function showSync(){const s=showRec();const seq=s?s.seq:0;if(seq===SHOW.seq&&(s?SHOW.state:!SHOW.state))return;
+  SHOW.seq=seq;SHOW.recv=kNow();SHOW.state=s?s.state:null;SHOW.left=s?s.left:0;SHOW.n=s?s.n:SHOW.n;SHOW.beepAt=-1;lobbyShowDraw()}
+/* lobby setup inside the create / plan forms */
+function lobbySetupHTML(){const forced=D.rules.waiting,allowed=D.rules.hostWaiting||D.rules.waiting||isOwner();
+  return `<details class="kDet lobbySet"><summary>🚪 Waiting room &amp; Lobby Reel (optional)</summary>
+    <label class="kChk"><input type="checkbox" id="lsWait" ${forced?"checked disabled":""} ${!allowed?"disabled":""}> <span><b>Waiting room</b>: people wait until you let them in${forced?" (the owner has it on for every meeting)":!allowed?" (the owner has turned this off)":""}</span></label>
+    <p class="note">While they wait, play a video for them (your sizzle reel, trailer or intro). It plays with sound.</p>
+    <label class="btn small" style="cursor:pointer">🎞 Choose a video (MP4, up to 50 MB)<input type="file" id="lsFile" accept="video/mp4,video/webm,video/quicktime" hidden></label><small class="note" id="lsName"></small>
+    <input id="lsLink" placeholder="…or paste a YouTube or video link" autocomplete="off">
+    <label class="kChk"><input type="checkbox" id="lsLoop" checked> <span>Loop the video until the show starts</span></label></details>`}
+function lobbySetupWire(){const f=$("#lsFile");if(f)f.onchange=()=>{const x=f.files[0];$("#lsName").textContent=x?x.name+" · "+(x.size/1048576).toFixed(1)+" MB":"";if(x&&$("#lsWait")&&!$("#lsWait").disabled)$("#lsWait").checked=true};
+  const l=$("#lsLink");if(l)l.oninput=()=>{if(l.value.trim()&&$("#lsWait")&&!$("#lsWait").disabled)$("#lsWait").checked=true}}
+function lobbyApply(id){const w=$("#lsWait"),f=$("#lsFile"),l=$("#lsLink"),lp=$("#lsLoop");if(!w)return;
+  const wait=w.checked&&!w.disabled,file=f&&f.files[0],link=l&&l.value.trim(),loop=!lp||lp.checked;
+  (async()=>{try{if(wait)await act("meetingSet",{id,patch:{waiting:true}});if(file)await reelUpload(id,file,loop);else if(link)await reelLink(id,link,loop)}catch(e){toast((e&&e.message)||"Couldn't set up the waiting room")}})()}
+async function reelUpload(id,file,loop){
+  if(!/^video\/(mp4|webm|quicktime)$/.test(file.type))throw new Error("Use an MP4, WebM or MOV video.");if(file.size>50*1048576)throw new Error("Videos can be up to 50 MB. Try a shorter or smaller video.");
+  toast("Uploading your Lobby Reel… keep this screen open");
+  const r=await api("reelSign",{id,type:file.type,size:file.size});
+  if(sb&&sb.storage&&sb.storage.from){const up=await sb.storage.from(r.bucket).uploadToSignedUrl(r.path,r.token,file,{contentType:file.type,upsert:true});if(up.error)throw new Error("Upload failed: "+up.error.message)}
+  else{const res=await fetch(r.signedUrl,{method:"PUT",headers:{"content-type":file.type,"x-upsert":"true"},body:file});if(!res.ok)throw new Error("Upload failed ("+res.status+")")}
+  await act("meetingSet",{id,patch:{reel:{url:r.url,kind:"file",loop,name:file.name,path:r.path}}});toast("🎞 Lobby Reel is ready")}
+async function reelLink(id,link,loop){const yt=ytId(link);if(!yt&&!/^https:\/\//i.test(link))throw new Error("Paste a YouTube link or a link that starts with https://");
+  await act("meetingSet",{id,patch:{reel:{url:yt?"https://www.youtube.com/watch?v="+yt:link,kind:yt?"youtube":"link",loop,name:yt?"YouTube video":link.split("/").pop().slice(0,60)}}});toast("🎞 Lobby Reel is set")}
+
+/* host controls (Kit → Host) */
+KIT_DRAW.lobby=()=>{const M0=D.meetings[mid]||{},R=M0.reel,S=M0.show,wl=waitList.size,forced=D.rules.waiting,allowed=D.rules.hostWaiting||forced||isOwner();
+  const st=SHOW.state,left=showLeft();
+  return `<label class="kChk"><input type="checkbox" id="lbWait" ${M0.waiting||forced?"checked":""} ${forced||!allowed?"disabled":""}> <span><b>🚪 Waiting room</b>: people wait until you let them in${forced?" (the owner has it on)":!allowed?" (the owner has turned this off)":""}</span></label>
+  <div class="kRow"><b style="flex:1">${wl} waiting</b>${wl?`<button type="button" class="btn small" id="lbAdmit">Let everyone in now</button>`:""}</div>
+  <h3 class="kQh">🎞 Lobby Reel</h3><p class="kHint">Plays with sound for everyone in the waiting room.</p>
+  ${R?`<div class="kHand"><b>${esc(R.name||"Lobby video")}</b><small>${R.kind==="youtube"?"YouTube":R.kind==="file"?"Uploaded":"Link"}</small></div>
+    <label class="kChk"><input type="checkbox" id="lbLoop" ${R.loop?"checked":""}> <span>Loop it</span></label>
+    <div class="kRow"><button type="button" class="btn small" id="lbPrev">Preview</button><button type="button" class="btn small" id="lbDel">Remove</button></div>`:'<p class="kEmpty">No Lobby Reel yet.</p>'}
+  <div class="kRow"><label class="btn small" style="cursor:pointer">🎞 ${R?"Replace with a video":"Upload a video"}<input type="file" id="lbFile" accept="video/mp4,video/webm,video/quicktime" hidden></label></div>
+  <form class="kRow" id="lbLinkF"><input id="lbLink" placeholder="or paste a YouTube / video link" autocomplete="off"><button class="btn small">Use link</button></form>
+  <h3 class="kQh">🎬 Showtime Countdown</h3><p class="kHint">An old-school film countdown with sound takes over the waiting room. At zero, everyone waiting is let in and the meeting starts with you.</p>
+  <div class="kRow"><label style="flex:1">Count down from<input type="number" id="lbN" min="3" max="60" value="${S?S.n:SHOW.n||10}"></label></div>
+  <div class="kRow">${!st||st==="done"?`<button type="button" class="btn small primary" id="lbGo">▶ Start countdown</button>`:st==="run"?`<button type="button" class="btn small" id="lbPause">⏸ Pause</button>`:`<button type="button" class="btn small primary" id="lbResume">▶ Resume</button>`}
+    ${st&&st!=="done"?`<button type="button" class="btn small" id="lbRestart">↺ Restart</button><button type="button" class="btn small" id="lbCancel">Cancel</button>`:""}</div>
+  <p class="kHint" id="lbStat">${st==="run"?"Counting down: "+Math.ceil(left/1000):st==="pause"?"Paused at "+Math.ceil(left/1000):st==="done"?"The show has started.":""}</p>`};
+function showSet(state,leftMs){const n=Math.max(3,Math.min(60,+(($("#lbN")||{}).value)||SHOW.n||10));SHOW.mine=state==="run";
+  return act("meetingSet",{id:mid,patch:{show:state?{state,left:leftMs,n}:null}}).then(()=>{send({t:"pmShow"});showSync();renderKit()}).catch(()=>{})}
+KIT_WIRE.lobby=()=>{const M0=D.meetings[mid]||{};
+  const w=$("#lbWait");w.onchange=()=>act("meetingSet",{id:mid,patch:{waiting:w.checked}}).then(()=>{toast(w.checked?"Waiting room is on":"Waiting room is off");renderKit()}).catch(()=>{w.checked=!w.checked});
+  const ad=$("#lbAdmit");if(ad)ad.onclick=()=>{admitEveryone();renderKit()};
+  const lp=$("#lbLoop");if(lp)lp.onchange=()=>act("meetingSet",{id:mid,patch:{reelLoop:lp.checked}}).then(()=>send({t:"pmShow"})).catch(()=>{});
+  const pv=$("#lbPrev");if(pv)pv.onclick=()=>reelPreview(M0.reel);
+  const dl=$("#lbDel");if(dl)dl.onclick=()=>act("meetingSet",{id:mid,patch:{reel:null}}).then(()=>{send({t:"pmShow"});renderKit()}).catch(()=>{});
+  $("#lbFile").onchange=e=>{const f=e.target.files[0];if(!f)return;reelUpload(mid,f,lp?lp.checked:true).then(()=>{send({t:"pmShow"});renderKit()}).catch(x=>toast(x.message||"Upload failed"))};
+  $("#lbLinkF").onsubmit=e=>{e.preventDefault();reelLink(mid,$("#lbLink").value.trim(),lp?lp.checked:true).then(()=>{send({t:"pmShow"});renderKit()}).catch(x=>toast(x.message))};
+  const n=()=>Math.max(3,Math.min(60,+$("#lbN").value||10))*1000;
+  const go=$("#lbGo");if(go)go.onclick=()=>{if(!waitList.size)toast("Nobody is waiting yet, but the countdown will still play for anyone who arrives");showSet("run",n())};
+  const pa=$("#lbPause");if(pa)pa.onclick=()=>showSet("pause",showLeft());
+  const re=$("#lbResume");if(re)re.onclick=()=>showSet("run",showLeft());
+  const rs=$("#lbRestart");if(rs)rs.onclick=()=>showSet("run",n());
+  const ca=$("#lbCancel");if(ca)ca.onclick=()=>showSet(null,0)};
+KIT_TABS.splice(KIT_TABS.length-1,0,["lobby","🚪 Lobby"]);
+const _kitDrawFilterL=renderKit;renderKit=function(){if(kitTab==="lobby"&&!hostLike())kitTab="ask";return _kitDrawFilterL.apply(this,arguments)};
+function admitEveryone(){for(const k of [...waitList.keys()])lk("admit",{identity:k}).catch(()=>{});waitList.clear();updateWaitUI()}
+
+/* the waiting room screen */
+let reelEl=null,reelKey="",soundBtn=null,leaderRaf=0,leaderCtx=null;
+function lobbyShowDraw(){const box=$("#waitBox");if(!box)return;const M0=D.meetings[mid]||{};
+  const showing=waiting&&!box.hidden,R=M0.reel,st=SHOW.state;
+  let stage=$("#wbShow");if(!stage){stage=document.createElement("div");stage.id="wbShow";stage.innerHTML=`<div id="wbReel"></div><canvas id="wbLeader" hidden></canvas><div id="wbCap"><b></b><span></span></div><button type="button" id="wbSound" hidden>🔊 Tap for sound</button><button type="button" id="wbLeave">Leave</button>`;document.body.appendChild(stage);$("#wbLeave").onclick=()=>$("#bLeave").click();
+    $("#wbSound").onclick=()=>{const v=$("#wbReel video");if(v){v.muted=false;v.play().catch(()=>{})}try{leaderAudio().resume()}catch(e){}$("#wbSound").hidden=true}}
+  const counting=showing&&(st==="run"||st==="pause");const reelOn=showing&&R&&!counting;
+  stage.hidden=!showing||!inMeet||(!R&&!counting);box.classList.toggle("show",!stage.hidden);
+  $("#wbCap b").textContent=M0.title||"";$("#wbCap span").textContent=counting?(st==="pause"?"The countdown is paused":"Starting in…"):"Waiting for the host to let you in";
+  const key=reelOn?R.url+"|"+R.loop:"";if(key!==reelKey){reelKey=key;const host=$("#wbReel");host.innerHTML="";
+    if(reelOn){if(R.kind==="youtube"){const id=ytId(R.url);host.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&controls=0&modestbranding=1${R.loop?"&loop=1&playlist="+id:""}" allow="autoplay; encrypted-media" title="Lobby video"></iframe>`}
+      else{const v=document.createElement("video");v.src=R.url;v.playsInline=true;v.loop=!!R.loop;v.autoplay=true;v.setAttribute("playsinline","");host.appendChild(v);v.muted=false;
+        v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});$("#wbSound").hidden=false})}}}
+  const cv=$("#wbLeader");cv.hidden=!counting;if(counting&&!leaderRaf)leaderLoop();if(!counting){cancelAnimationFrame(leaderRaf);leaderRaf=0}}
+function reelPreview(R){if(!R)return;const yt=R.kind==="youtube"?ytId(R.url):null;
+  kSheet("🎞 Lobby Reel preview",yt?`<div style="aspect-ratio:16/9"><iframe style="width:100%;height:100%;border:0;border-radius:12px" src="https://www.youtube.com/embed/${yt}?autoplay=1&rel=0" allow="autoplay; encrypted-media"></iframe></div>`:`<video src="${esc(R.url)}" controls autoplay playsinline style="width:100%;border-radius:12px"></video>`);
+  const x=$("#ksX");if(x){const old=x.onclick;x.onclick=()=>{$("#ksB").innerHTML="";old&&old()}}}
+function leaderAudio(){if(!leaderCtx)leaderCtx=new (window.AudioContext||window.webkitAudioContext)();return leaderCtx}
+function leaderBeep(f,dur,vol){try{const c=leaderAudio();if(c.state==="suspended")c.resume();const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.setValueAtTime(vol,t+dur-.02);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+function leaderLoop(){const cv=$("#wbLeader")||$("#hostLeader canvas");const go=()=>{leaderRaf=requestAnimationFrame(go);$$("#wbLeader:not([hidden]),#hostLeader:not([hidden]) canvas").forEach(c=>drawLeader(c))};go()}
+function drawLeader(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.max(2,Math.round(r.width*dpr)),H=Math.max(2,Math.round(r.height*dpr));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const x=cv.getContext("2d"),left=showLeft(),sec=Math.ceil(left/1000),frac=1-((left%1000)||1000)/1000,cx=W/2,cy=H/2,R=Math.min(W,H)*.36,paused=SHOW.state==="pause",t=performance.now();
+  const flick=paused?1:.92+Math.random()*.08;x.fillStyle=`rgb(${Math.round(198*flick)},${Math.round(186*flick)},${Math.round(160*flick)})`;x.fillRect(0,0,W,H);
+  x.fillStyle="rgba(60,45,30,.55)";x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,Math.hypot(W,H),-Math.PI/2,-Math.PI/2+frac*Math.PI*2);x.closePath();x.fill();
+  x.strokeStyle="rgba(30,22,14,.85)";x.lineWidth=Math.max(2,4*dpr);x.beginPath();x.moveTo(0,cy);x.lineTo(W,cy);x.moveTo(cx,0);x.lineTo(cx,H);x.stroke();
+  x.lineWidth=Math.max(3,7*dpr);x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.lineWidth=Math.max(2,4*dpr);x.beginPath();x.arc(cx,cy,R*.82,0,7);x.stroke();
+  x.fillStyle="#1a120a";x.font=`800 ${Math.round(R*1.2)}px Outfit,system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(sec>0?String(sec):"★",cx,cy+R*.04);
+  if(!paused){x.fillStyle="rgba(20,14,8,.35)";for(let i=0;i<3;i++){const sx=Math.random()*W;x.fillRect(sx,0,Math.max(1,dpr),H)}for(let i=0;i<40;i++){x.fillRect(Math.random()*W,Math.random()*H,2*dpr,2*dpr)}}
+  const g=x.createRadialGradient(cx,cy,Math.min(W,H)*.3,cx,cy,Math.hypot(W,H)*.6);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.55)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(paused){const bh=Math.max(14,H*.12);x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,H-bh,W,bh);x.fillStyle="#fff";x.font=`700 ${Math.round(bh*.5)}px system-ui,sans-serif`;x.fillText("⏸ Paused by the host",cx,H-bh/2)}
+  if(SHOW.state==="run"&&sec!==SHOW.beepAt&&(waiting||SHOW.mine||!$("#hostLeader")||!$("#hostLeader").hidden)){SHOW.beepAt=sec;if(sec>0)leaderBeep(sec<=3?1320:1000,.09,.25);else leaderBeep(1000,.6,.35)}}
+/* the host sees a small preview of the countdown, and lets everyone in at zero */
+function hostLeaderDraw(){let el=$("#hostLeader");if(!el){el=document.createElement("div");el.id="hostLeader";el.innerHTML='<canvas></canvas><small>Countdown in the waiting room</small>';$("#meet").appendChild(el);el.onclick=()=>{kitTab="lobby";toggleKit(true)}}
+  const on=inMeet&&!waiting&&hostLike()&&(SHOW.state==="run"||SHOW.state==="pause");el.hidden=!on;if(on&&!leaderRaf)leaderLoop()}
+setInterval(()=>{try{showSync()}catch(e){}
+  if(!inMeet)return;hostLeaderDraw();if(waiting)lobbyShowDraw();
+  if(!$("#kit").hidden&&kitTab==="lobby"){const s=$("#lbStat");if(s&&SHOW.state==="run")s.textContent="Counting down: "+Math.ceil(showLeft()/1000)}
+  if(SHOW.state==="run"&&showLeft()<=0&&SHOW.doneSeq!==SHOW.seq){SHOW.doneSeq=SHOW.seq;
+    if(hostLike()&&!waiting&&(SHOW.mine||[...parts.values()].filter(p=>!p.demo&&p.who&&(p.me?hostLike():false)).length)){const lead=SHOW.mine;
+      if(lead){admitEveryone();act("meetingSet",{id:mid,patch:{show:{state:"done",left:0,n:SHOW.n}}}).then(()=>send({t:"pmShow"})).catch(()=>{});toast("🎬 Showtime! Everyone waiting is coming in.");if(!camOn)setCam(true)}}}
+  if(!SHOW.state||SHOW.state==="done"){if(leaderRaf&&!waiting){cancelAnimationFrame(leaderRaf);leaderRaf=0}}},250);
+
+const _onMsgL=onMsg;onMsg=async function(m){if(m&&m.t==="pmShow"&&inMeet&&m.from!==TAB){refreshState();return}return _onMsgL.apply(this,arguments)};
+const _stopWaitingL=stopWaiting;stopWaiting=function(){const r=_stopWaitingL.apply(this,arguments);try{const h=$("#wbReel");if(h)h.innerHTML="";reelKey="";const st=$("#wbShow");if(st)st.hidden=true;$("#waitBox").classList.remove("show")}catch(e){}return r};
+const _startWaitingL=startWaiting;startWaiting=function(){const r=_startWaitingL.apply(this,arguments);setTimeout(()=>{try{showSync();lobbyShowDraw()}catch(e){}},50);return r};
+const _updateWaitUIL=updateWaitUI;updateWaitUI=function(){const r=_updateWaitUIL.apply(this,arguments);try{if(!$("#kit").hidden&&kitTab==="lobby"&&document.activeElement?.id!=="lbN"&&document.activeElement?.id!=="lbLink")renderKit()}catch(e){}return r};
 
 /* ================= START ================= */
 (async()=>{
