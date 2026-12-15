@@ -841,6 +841,29 @@ html[data-ui-theme] .stage {
 .crewOpt{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:2px solid transparent;background:var(--panel2);color:var(--ink);font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;touch-action:manipulation}
 .crewOpt img{width:36px;height:36px;flex:none}.crewOpt small{display:block;color:var(--mute);font-weight:400;font-size:11px}.crewOpt.on{border-color:var(--brand)}
 .ubadge.chk{width:1.1em;height:1.1em}.nm .ubadge.chk{width:16px;height:16px}
+#netq{display:none!important}
+#netW{position:absolute;z-index:7;top:calc(76px + env(safe-area-inset-top,0px));left:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);color:#fff;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;opacity:.8;transition:opacity .2s}
+#netW:hover,#netW:focus-visible{opacity:1}
+#netW.lobby{top:10px;left:10px;opacity:.95}
+#netW .bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+#netW .bars i{display:block;width:4px;border-radius:1.5px;background:rgba(255,255,255,.28)}
+#netW .bars i:nth-child(1){height:4px}#netW .bars i:nth-child(2){height:7px}#netW .bars i:nth-child(3){height:10px}#netW .bars i:nth-child(4){height:14px}
+#netW,#netPop .t,#netLobby{--nc:#3ddc84}
+#netW[data-b="2"],#netPop .t[data-b="2"],#netLobby[data-b="2"]{--nc:#f5b301}
+#netW[data-b="1"],#netPop .t[data-b="1"],#netLobby[data-b="1"]{--nc:#ff7a45}
+#netW[data-b="0"],#netPop .t[data-b="0"],#netLobby[data-b="0"]{--nc:#ff4d4f}
+#netW .bars i.on{background:var(--nc)}
+#netW .lbl:empty{display:none}
+#netW[data-b="0"],#netW[data-b="1"],#netW[data-b="2"]{opacity:1;border-color:var(--nc)}
+#netPop{position:fixed;z-index:85;background:rgba(14,14,18,.96);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.5);font-size:13px;display:grid;gap:8px}
+#netPop .t{color:var(--nc);font-size:14px}
+#netPop p{margin:0;line-height:1.4}
+#netPop .rows{display:grid;grid-template-columns:auto auto;gap:4px 12px;opacity:.9}
+#netPop .rows b{text-align:right;white-space:nowrap}
+#netPop .acts{display:flex;gap:8px;flex-wrap:wrap}
+#netPop .netWarnT{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.9;color:#fff}
+#netLobby{display:grid;gap:2px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--nc);font-size:13px;color:var(--ink)}
+#netLobby span{opacity:.8}
 </style>
 </head>
 <body>
@@ -941,6 +964,7 @@ html[data-ui-theme] .stage {
         <div class="camrow"><label>Camera<select class="camSel" disabled><option>Allow access first</option></select></label><button class="btn small camRefresh" type="button">Refresh</button></div>
         <p class="note">Using OBS, XSplit or another virtual camera? Start its virtual camera first, then tap Refresh. It appears in this list.</p>
         <label>Microphone<select class="micSel" disabled><option>Allow access first</option></select></label>
+        <div id="netLobby" hidden></div>
         <div class="mictest"><div class="mtHead"><b>Mic &amp; speaker test</b><span class="mtStat">Say something…</span></div>
           <div class="meter"><i class="lvl"></i></div>
           <div class="row"><button type="button" class="btn small primary mtRec">Record a 5-second test</button><button type="button" class="btn small mtPlay" hidden>Play it again</button><button type="button" class="btn small mtSpk">Test speakers</button></div>
@@ -4465,6 +4489,92 @@ const _onStateB=onState;
 onState=function(){_onStateB.apply(this,arguments);if(!inMeet){badgeSig="";return}try{
   const sig=JSON.stringify([brand().ownerBadge,[...new Set([...parts.values()].map(p=>p.who))].map(w=>{const u=D.users[w];return u?[w,u.verified,u.badge,u.crewRole,u.crewKeep,u.crewMid]:w})]);
   if(badgeSig&&sig!==badgeSig)refreshTiles();badgeSig=sig}catch(e){}};
+
+/* ================= CONNECTION STRENGTH BARS (before and during meetings) ================= */
+const NET={hist:[],bars:-1,ping:null,fail:0,lkQ:null,agQ:null,weakSince:0,snooze:0,tipShown:false,busy:false,popOpen:false};
+const NET_LABEL=["No connection","Very weak","Weak","Good","Strong"];
+function netScreen(){const m=$("#meet"),l=$("#lobby");return m&&!m.hidden?"meet":l&&!l.hidden?"lobby":null}
+async function netPingOnce(){
+  const urls=/^https?:$/.test(location.protocol)?[location.origin+"/?netcheck="+Date.now()]:[];
+  urls.push(CONFIG.SUPABASE_URL+"/rest/v1/?netcheck="+Date.now());
+  for(const u of urls){const ac=new AbortController(),t0=performance.now(),to=setTimeout(()=>ac.abort(),4000);
+    try{await fetch(u,{method:"HEAD",cache:"no-store",signal:ac.signal,headers:u.startsWith(CONFIG.SUPABASE_URL)?{apikey:CONFIG.SUPABASE_KEY}:{}});clearTimeout(to);return performance.now()-t0}
+    catch(e){clearTimeout(to)}}
+  return null}
+async function netTest(){if(NET.busy)return;NET.busy=true;
+  try{const r=[];for(let i=0;i<3;i++){const p=await netPingOnce();if(p!=null)r.push(p)}
+    if(r.length){r.sort((a,b)=>a-b);NET.ping=Math.round(r[Math.floor(r.length/2)]);NET.fail=0}else{NET.ping=null;NET.fail++}}
+  finally{NET.busy=false}netUpdate(true)}
+function netScore(){if(navigator.onLine===false)return 0;let b=4;const why=[];
+  if(NET.fail>=2)return 0;
+  const p=NET.ping;if(p!=null){const s=p<150?4:p<300?3:p<600?2:1;if(s<b){b=s}}
+  const c=navigator.connection;if(c){if(c.downlink){const d=c.downlink;b=Math.min(b,d>=4?4:d>=1.5?3:d>=.7?2:1)}
+    if(c.effectiveType==="slow-2g"||c.effectiveType==="2g")b=Math.min(b,1);else if(c.effectiveType==="3g")b=Math.min(b,2)}
+  if(netScreen()==="meet"){if(NET.lkQ)b=Math.min(b,{excellent:4,good:3,poor:1,lost:0}[NET.lkQ]??4);
+    if(NET.agQ)b=Math.min(b,[4,4,3,2,2,1,0][NET.agQ]??4)}
+  return b}
+function netUpdate(sample){const scr=netScreen();if(!scr){netHide();return}
+  if(sample){NET.hist.push(netScore());if(NET.hist.length>3)NET.hist.shift()}
+  if(!NET.hist.length)NET.hist.push(netScore());
+  const cur=netScore();let b;if(cur===0)b=0;else{const h=[...NET.hist].sort((x,y)=>x-y);b=h[Math.floor(h.length/2)];if(cur<b&&NET.hist.slice(-2).every(x=>x<=cur))b=cur}
+  NET.bars=b;netDraw(scr);netAdvice(scr)}
+function netEl(){let w=$("#netW");if(!w){w=document.createElement("button");w.type="button";w.id="netW";w.setAttribute("aria-label","Internet connection strength");
+    w.innerHTML=`<span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl"></span>`;w.onclick=e=>{e.stopPropagation();NET.popOpen=!NET.popOpen;netPop()}}return w}
+function netDraw(scr){const w=netEl(),host=scr==="meet"?$("#meet"):$("#lobby .preview");if(host&&w.parentElement!==host)host.appendChild(w);
+  w.className=scr;w.hidden=false;const b=NET.bars<0?4:NET.bars;w.dataset.b=b;
+  w.querySelectorAll("i").forEach((i,n)=>i.classList.toggle("on",n<b));
+  const lbl=w.querySelector(".lbl");lbl.textContent=scr==="lobby"||b<=2?NET_LABEL[b]:"";
+  w.title="Your internet: "+NET_LABEL[b]+(NET.ping!=null?` (${NET.ping} ms)`:"")+". Tap for details.";
+  const ln=$("#netLobby");if(ln){ln.hidden=scr!=="lobby";if(scr==="lobby"){ln.dataset.b=b;
+    ln.innerHTML=`<b>Your internet: ${NET_LABEL[b]}</b>`+(b<=2?`<span>${netTip(b)}</span>`:`<span>You're good to join.</span>`)}}
+  if(NET.popOpen)netPop()}
+function netHide(){const w=$("#netW");if(w)w.hidden=true;const p=$("#netPop");if(p)p.hidden=true;NET.popOpen=false;NET.tipShown=false;NET.weakSince=0}
+function netWarnKey(){return "wecam.netWarn."+(ME&&ME.id||"guest")}
+function netWarnOn(){try{return localStorage.getItem(netWarnKey())!=="off"}catch(e){return true}}
+function netSetWarn(on){try{localStorage.setItem(netWarnKey(),on?"on":"off")}catch(e){}}
+function netTip(b){return b===0?"You're offline or the internet isn't reaching wecamIvan. Check your Wi‑Fi or mobile data."
+  :"Try moving closer to your Wi‑Fi router or to a spot with better signal. Turning off your video, or closing other apps and downloads, also helps."}
+function netAdvice(scr){const b=NET.bars,now=Date.now();
+  if(scr!=="meet"){NET.weakSince=0;return}
+  if(b<=2){if(!NET.weakSince)NET.weakSince=now;
+    if(!NET.tipShown&&netWarnOn()&&now-NET.weakSince>=8000&&now>NET.snooze){NET.tipShown=true;NET.popOpen=true;netPop(true)}}
+  else{NET.weakSince=0;if(NET.tipShown){NET.tipShown=false;if(NET.popOpen){NET.popOpen=false;netPop()}toast("Your internet is better now")}}}
+function netSnooze(){NET.snoozeN=(NET.snoozeN||0)+1;NET.snooze=Date.now()+[5,15,30][Math.min(NET.snoozeN,3)-1]*60000}
+function netPop(auto){let p=$("#netPop");if(!p){p=document.createElement("div");p.id="netPop";p.hidden=true;document.body.appendChild(p)}
+  const w=$("#netW");if(!NET.popOpen||!w||w.hidden){p.hidden=true;return}
+  const b=NET.bars<0?4:NET.bars,c=navigator.connection||{},inM=netScreen()==="meet";
+  const type=c.type==="wifi"?"Wi‑Fi":c.type==="cellular"?"Mobile data":c.type==="ethernet"?"Cable":"";
+  const rows=[["Signal",NET_LABEL[b]],NET.ping!=null?["Response time",NET.ping+" ms"]:null,c.downlink?["Download speed (estimate)","about "+c.downlink+" Mbps"]:null,type?["Connected by",type]:null,
+    inM&&(NET.lkQ||NET.agQ)?["Video connection",NET.lkQ?{excellent:"Excellent",good:"Good",poor:"Poor",lost:"Lost"}[NET.lkQ]:["Unknown","Excellent","Good","Fair","Poor","Very poor","Down"][NET.agQ]]:null].filter(Boolean);
+  const html=`<b class="t" data-b="${b}">${b===0?"No internet connection":b<=2?"Your internet is weak":"Your internet: "+NET_LABEL[b]}</b>
+    ${b<=2?`<p>${netTip(b)}</p>`:""}
+    <div class="rows">${rows.map(([k,v])=>`<span>${k}</span><b>${esc(String(v))}</b>`).join("")}</div>
+    <div class="acts">${inM&&b<=2&&typeof camOn!=="undefined"&&camOn?`<button class="btn small" id="netCam">Turn off my video</button>`:""}<button class="btn small" id="netAgain">Test again</button>${b<=2&&netWarnOn()?`<button class="btn small" id="netNever">Don't show again</button>`:""}<button class="btn small primary" id="netOk">${b<=2?"Got it":"Close"}</button></div>
+    <label class="tog netWarnT"><input type="checkbox" id="netWarn"${netWarnOn()?" checked":""}> Warn me when my internet is weak</label>`;
+  const same=p._h===html&&!p.hidden;if(!same){p._h=html;p.innerHTML=html}
+  p.hidden=false;const r=w.getBoundingClientRect(),pw=Math.min(300,innerWidth-24);p.style.width=pw+"px";
+  p.style.left=Math.max(12,Math.min(innerWidth-pw-12,r.left))+"px";p.style.top=Math.min(innerHeight-p.offsetHeight-12,r.bottom+8)+"px";
+  if(same)return;
+  $("#netOk").onclick=()=>{NET.popOpen=false;if(NET.bars<=2)netSnooze();netPop()};
+  $("#netWarn").onchange=e=>{netSetWarn(e.target.checked);p._h="";netPop();toast(e.target.checked?"You'll be warned when your internet is weak":"Weak-internet warnings are off. The bars still show your signal.");};
+  const nv=$("#netNever");if(nv)nv.onclick=()=>{netSetWarn(false);NET.popOpen=false;netPop();toast("Weak-internet warnings are off. Tap the signal bars any time to turn them back on.")};
+  $("#netAgain").onclick=()=>{$("#netAgain").textContent="Testing…";NET.hist=[];netTest()};
+  const nc=$("#netCam");if(nc)nc.onclick=()=>{try{$("#bCam").click()}catch(e){}NET.popOpen=false;netSnooze();netPop();toast("Video off. You can turn it back on any time.")}}
+document.addEventListener("click",e=>{if(NET.popOpen&&e.target.isConnected&&!e.target.closest("#netPop,#netW")){NET.popOpen=false;if(NET.bars<=2)netSnooze();netPop()}});
+addEventListener("resize",()=>{if(NET.popOpen)netPop()});
+addEventListener("offline",()=>{NET.hist=[0];netUpdate()});addEventListener("online",()=>{NET.hist=[];netTest()});
+try{navigator.connection&&navigator.connection.addEventListener("change",()=>netUpdate(true))}catch(e){}
+/* feed the video service's own quality reports in */
+const _onQualityN=onQuality;
+onQuality=function(q,p){try{if(room&&p===room.localParticipant){const Q=LK.ConnectionQuality||{};
+  NET.lkQ=q===Q.Excellent||q==="excellent"?"excellent":q===Q.Good||q==="good"?"good":q===Q.Poor||q==="poor"?"poor":q===Q.Lost||q==="lost"?"lost":null;netUpdate(true)}}catch(e){}
+  return _onQualityN.apply(this,arguments)};
+function netHookAgora(){try{if(room&&room.cl&&!room.cl.__netq){room.cl.__netq=1;room.cl.on("network-quality",s=>{NET.agQ=Math.max(s.uplinkNetworkQuality||0,s.downlinkNetworkQuality||0);netUpdate()})}}catch(e){}}
+let netLastScr=null,netLastRun=0;
+setInterval(()=>{const scr=netScreen();
+  if(scr!==netLastScr){netLastScr=scr;NET.hist=[];NET.tipShown=false;NET.weakSince=0;if(scr!=="meet"){NET.lkQ=null;NET.agQ=null}if(!scr){netHide();return}netLastRun=0}
+  if(!scr||document.hidden)return;netHookAgora();
+  if(Date.now()-netLastRun>=(scr==="lobby"?5000:8000)){netLastRun=Date.now();netTest()}else netUpdate()},1000);
 
 /* ================= START ================= */
 (async()=>{
