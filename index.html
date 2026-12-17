@@ -1318,6 +1318,14 @@ body.glow4::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:
 .sn4 button{position:absolute;right:4px;top:3px;border:0;background:none;cursor:pointer;font-size:14px}
 /* Look sync */
 body.look4 #meet video{filter:var(--look4)}
+
+/* kit28 hover names */
+#tip28{position:fixed;z-index:2147483000;pointer-events:none;max-width:min(280px,calc(100vw - 16px));background:rgba(14,16,19,.96);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:6px 10px;font:600 12.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#tip28.on{opacity:1;transform:none}
+#tip28 b{font-weight:650}
+#tip28 small{flex-basis:100%;font-weight:450;opacity:.75;font-size:11.5px}
+#tip28 kbd{font:600 11px/1 ui-monospace,Consolas,monospace;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:2px 5px}
+@media (prefers-reduced-motion:reduce){#tip28{transition:none}}
 </style>
 </head>
 <body>
@@ -8053,6 +8061,90 @@ const _leaveZ=leave;leave=function(){try{BB.on=false;BB.pos={};BB.priv={};BB.meg
 const _mfDocsZ=mfDocs;mfDocs=function(){const r=_mfDocsZ.apply(this,arguments);try{
   if(WK.park.length)r.L.splice(Math.max(0,r.L.length-3),0,{id:"park",name:"Parking lot",text:WK.park.map(x=>(x.done?"[done] ":"[ ] ")+x.text+(x.who?" ("+pN(x.who)+")":"")).join("\n")});
   if(Object.keys(CS.v).length)r.L.splice(Math.max(0,r.L.length-3),0,{id:"cons",name:"Consensus",text:(CS.q||"Consensus")+"\nGroup: "+consAvg()+"% · "+Object.keys(CS.v).length+" answered"})}catch(e){}return r};
+
+/* ================= kit28: hover names (tooltips) ================= */
+{
+const TIP_KEY="wecam.tips";
+function tipsOn(){try{return localStorage.getItem(TIP_KEY)!=="0"}catch(e){return true}}
+const TIP_KEYS={bMic:"M",bCam:"V",bChat:"C",bPeople:"P",bKit:"K",bView:"G",bCC:"T",bFull:"F"};
+const TIP_NAMES={bMic:"Microphone",bCam:"Camera",bShare:"Share your screen",bBoard:"Whiteboard",bCC:"Live captions",bRec:"Record",
+  bReact:"Reactions",bFx:"Background & effects",bView:"Change layout",bPeople:"People",bChat:"Chat",bFull:"Full screen",
+  bSet:"Settings",bLeave:"Leave meeting",bKit:"Kit: party, games and work tools",bFlip:"Switch camera",bTorch:"Flashlight",
+  bAudio:"Sound output",clock:"How long this meeting has been running",count:"How many people are here. Click to see them",usePill:"Video minutes left this month",useChip:"Free video minutes left this month (only you see this)",copyLink:"Copy the invite link",copyLink2:"Copy the invite link",bMedia:"Audio & video",bTabs:"Tabs bar",selfTile:"Your video"};
+const TIP_TABS={av:"Audio & video: camera, flashlight, sound, effects",talk:"Talk: chat, people, reactions, captions",
+  share:"Share: screen, whiteboard, record",more:"More: Kit, layout, full screen"};
+const TIP_EMO={"👍":"Thumbs up","❤️":"Love","😂":"Laugh","👏":"Clap","🎉":"Celebrate","😮":"Wow","😢":"Sad","🔥":"Fire","✋":"Raise hand",
+  "🙏":"Thank you","💯":"100","🤔":"Thinking","👋":"Wave","😍":"Love it","🥳":"Party","😎":"Cool","🙌":"Hooray","👎":"Thumbs down",
+  "⭐":"Star","✅":"Yes","❌":"No","⏳":"Timer","🔊":"Sound","🔇":"Muted","📌":"Pin","✏️":"Edit","🗑️":"Delete","🗑":"Delete",
+  "📋":"Copy","⬇️":"Download","📥":"Download","📤":"Share","⚙️":"Settings","✕":"Close","×":"Close","⋯":"More","…":"More","↩":"Undo","🔍":"Search"};
+const LETTER=/[A-Za-zÀ-ɏ\u0400-\u04FF\u0600-\u06FF\u0900-\u097F\u4e00-\u9fff]/;
+let tipEl=null,tipT=0,tipFor=null,heldAt=0;
+function tipBox(){if(!tipEl){tipEl=document.createElement("div");tipEl.id="tip28";tipEl.setAttribute("role","tooltip");tipEl.hidden=true;document.body.appendChild(tipEl)}return tipEl}
+function visText(el){return (el.innerText||el.textContent||"").replace(/\s+/g," ").trim()}
+function cut(el){return el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2}
+function tipLabel(el){
+  if(el.title){el.dataset.tip=el.title;if(!el.getAttribute("aria-label"))el.setAttribute("aria-label",el.title);el.removeAttribute("title")}
+  if(el.dataset.tip)return {name:el.dataset.tip};
+  const id=el.id;
+  if(el.classList.contains("mhM")){const on=typeof micOn!=="undefined"&&micOn;return {name:on?"Mute microphone":"Unmute microphone",key:"M"}}
+  if(el.classList.contains("mhC")){const on=typeof camOn!=="undefined"&&camOn;return {name:on?"Turn camera off":"Turn camera on",key:"V"}}
+  if(id==="selfTile"){const bar=document.getElementById("bLeave");return bar&&el.parentElement===bar.parentElement?{name:"Your video"}:null}
+  if(el.classList.contains("tb")){const sp=el.querySelector("span"),t=sp?sp.textContent.trim():"";
+    return {name:t||TIP_NAMES[id]||"",hint:t&&TIP_NAMES[id]&&TIP_NAMES[id].toLowerCase()!==t.toLowerCase()?TIP_NAMES[id]:"",key:TIP_KEYS[id]}}
+  if(el.classList.contains("tab4")){const k=el.dataset.tab;return {name:TIP_TABS[k]||visText(el)}}
+  if(id&&TIP_NAMES[id]&&id!=="selfTile")return id==="usePill"||id==="useChip"||id==="count"?{name:visText(el)||TIP_NAMES[id],hint:TIP_NAMES[id]}: {name:TIP_NAMES[id],key:TIP_KEYS[id]};
+  if(el.dataset.react)return {name:TIP_EMO[el.dataset.react]||"React "+el.dataset.react};
+  const aria=el.getAttribute("aria-label");const txt=visText(el);
+  if(aria&&aria!==txt)return {name:aria};
+  if(txt&&!LETTER.test(txt)){const n=TIP_EMO[txt]||TIP_EMO[txt.replace(/\uFE0F/g,"")];if(n)return {name:n};return null}
+  if(txt&&cut(el))return {name:txt};
+  const inner=el.querySelector(".nm,span,b,small");if(inner&&cut(inner)){const t=visText(inner);if(t)return {name:t}}
+  return null}
+const TIP_SEL=".mh,#selfTile,#clock,#count,#usePill,#useChip,button,a[href],[role=button],.tb,.tab4,select,summary,label.kChk,.badge,.pill,.chip,[data-tip],[title],.nm,.tile .nm,input[type=range]";
+function tipShow(el){const L=tipLabel(el);if(!L||!L.name)return;const b=tipBox();
+  b.textContent="";const n=document.createElement("b");n.textContent=L.name;b.appendChild(n);
+  if(L.hint){const h=document.createElement("small");h.textContent=L.hint;b.appendChild(h)}
+  if(L.key){const k=document.createElement("kbd");k.textContent=L.key;b.appendChild(k)}
+  b.hidden=false;b.style.left="0px";b.style.top="0px";
+  const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(vw-w-8,x));
+  let y=r.top-h-8;if(y<8)y=r.bottom+8;if(y+h>vh-8)y=Math.max(8,vh-h-8);
+  b.style.left=x+"px";b.style.top=y+"px";b.classList.add("on");tipFor=el}
+function tipHide(e){if(e&&e.type&&Date.now()-heldAt<1700&&e.type!=="scroll")return;clearTimeout(tipT);tipFor=null;if(tipEl){tipEl.classList.remove("on");tipEl.hidden=true}}
+document.addEventListener("pointerover",e=>{
+  if(e.pointerType&&e.pointerType!=="mouse")return;if(!tipsOn())return;
+  const t0=e.target;let el=t0.closest&&t0.closest(TIP_SEL);if(!el&&t0.nodeType===1&&t0.children.length===0&&t0.textContent.trim()&&cut(t0))el=t0;if(!el||el===tipFor)return;
+  if(el.closest("#tip28"))return;if(el.title){el.dataset.tip=el.title;if(!el.getAttribute("aria-label"))el.setAttribute("aria-label",el.title);el.removeAttribute("title")}
+  tipHide();tipT=setTimeout(()=>{if(el.isConnected&&el.matches(":hover"))tipShow(el)},380)},true);
+document.addEventListener("pointerout",e=>{if(e.pointerType&&e.pointerType!=="mouse")return;if(!tipFor&&!tipT)return;const to=e.relatedTarget;const cur=tipFor;
+  if(cur&&to&&cur.contains(to))return;tipHide()},true);
+["scroll","keydown","blur"].forEach(t=>addEventListener(t,tipHide,true));
+addEventListener("pointerdown",e=>{if(!e.pointerType||e.pointerType==="mouse")tipHide()},true);
+/* phones and tablets: press and hold a button to see its name (that tap is then not used) */
+let pressT=0,eatClick=false;
+document.addEventListener("pointerdown",e=>{if(!e.pointerType||e.pointerType==="mouse"||!tipsOn())return;clearTimeout(pressT);
+  const el=e.target.closest&&e.target.closest(TIP_SEL);if(!el||el.closest("#tip28"))return;const x=e.clientX,y=e.clientY;
+  const stop=()=>{clearTimeout(pressT);removeEventListener("pointermove",mv,true);removeEventListener("pointerup",stop,true);removeEventListener("pointercancel",stop,true)};
+  const mv=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>10)stop()};
+  addEventListener("pointermove",mv,true);addEventListener("pointerup",stop,true);addEventListener("pointercancel",stop,true);
+  pressT=setTimeout(()=>{stop();const L=tipLabel(el);if(!L||!L.name)return;tipShow(el);heldAt=Date.now();eatClick=true;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+    tipT=setTimeout(()=>{heldAt=0;tipHide()},1800)},480)},true);
+document.addEventListener("click",e=>{if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("contextmenu",e=>{if(tipFor&&tipFor.contains(e.target))e.preventDefault()},true);
+/* keep the name current while it shows (Mute -> Unmute) and drop it if the button goes away */
+setInterval(()=>{if(!tipFor||!tipEl||tipEl.hidden)return;if(!tipFor.isConnected||!tipFor.getClientRects().length){tipHide();return}const f=tipFor,t=tipT;tipShow(f);tipT=t},600);
+
+document.addEventListener("focusin",e=>{if(!tipsOn())return;const el=e.target.closest&&e.target.closest(".tb,.tab4");
+  if(el&&el.matches(":focus-visible")){tipHide();tipShow(el)}});
+document.addEventListener("focusout",tipHide);
+/* on/off switch next to Hold to Speak */
+setInterval(()=>{const h=document.getElementById("mHold");if(!h||document.getElementById("mTips"))return;
+  const lab=h.closest("label");if(!lab)return;const l=document.createElement("label");l.className="kChk";
+  l.innerHTML='<input type="checkbox" id="mTips"> <span><b>Hover names</b>: show what a button is when you point at it with the mouse, or press and hold it on a phone</span>';
+  lab.after(l);const c=l.querySelector("input");c.checked=tipsOn();
+  c.onchange=()=>{try{localStorage.setItem(TIP_KEY,c.checked?"1":"0")}catch(x){}if(!c.checked)tipHide()}},800);
+window.tipHide28=tipHide;
+}
 
 /* ================= START ================= */
 (async()=>{
