@@ -1426,6 +1426,13 @@ html[data-wci][data-motion4d] .card,html[data-wci][data-motion4d] .bar,html[data
 .wciSw em{position:absolute;top:6px;right:8px;font:700 10px/1 Inter,sans-serif;font-style:normal;color:#fff;opacity:.8;letter-spacing:.04em}
 .wciOpts{gap:14px;flex-wrap:wrap;margin-top:10px}
 .wciOpts select{margin-left:6px}
+
+/* lobby device picker (kit33) */
+.gate33{max-width:420px}
+.gate33btns{justify-content:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.gate33st{font-size:13px;color:var(--mute);margin:10px auto 0}
+.gate33st b{color:var(--ink)}
+.spkRow[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -8842,6 +8849,212 @@ openOwnerPanel = function () {
   return r;
 };
 try { applyInterfaceLookAndTheme(); } catch (e) {}
+
+/* ================= Camera, microphone and speaker: pick any device, any time =================
+   • The lobby no longer opens your built-in camera first. Pick a camera and a microphone from the lists (or tap the
+     buttons in the preview). wecamIvan only asks the browser for the device you picked.
+   • Your picks are remembered for next time.
+   • Camera off in a meeting = the camera is released (its light goes off). Camera on = it's opened again (the browser
+     may ask again). Same for the microphone when you mute and unmute.
+   • Pick the speaker you hear the meeting on (on browsers that support choosing a speaker).               */
+function micKey() { return "wecam.mic." + (ME && ME.id || "anon"); }
+function micSaved() { try { return localStorage.getItem(micKey()) || ""; } catch (e) { return ""; } }
+function micSave(id) { try { if (id) localStorage.setItem(micKey(), id); } catch (e) {} }
+function spkKey() { return "wecam.spk." + (ME && ME.id || "anon"); }
+function spkSaved() { try { return localStorage.getItem(spkKey()) || ""; } catch (e) { return ""; } }
+function spkSave(id) { try { localStorage.setItem(spkKey(), id || ""); } catch (e) {} }
+function spkOk() { return typeof HTMLMediaElement !== "undefined" && "setSinkId" in HTMLMediaElement.prototype; }
+const DEVK = { cam: false, mic: false, spk: false, camIds: [], micIds: [], spkIds: [] };
+function devLive(kind) { const t = kind === "video" ? stream?.getVideoTracks()[0] : stream?.getAudioTracks()[0]; return t && t.readyState === "live" ? t : null; }
+function devRelease(kind) { if (!stream) return; (kind === "video" ? stream.getVideoTracks() : stream.getAudioTracks()).forEach(t => { try { t.stop(); } catch (e) {} }); }
+
+/* ---- the lists (camera, microphone, speaker) in the lobby, Settings and the Sound sheet ---- */
+listDevices = async function () {
+  if (!hasMedia) return;
+  let devs = []; try { devs = await navigator.mediaDevices.enumerateDevices(); } catch (e) {}
+  const cams = devs.filter(d => d.kind === "videoinput" && d.deviceId), mics = devs.filter(d => d.kind === "audioinput" && d.deviceId && d.deviceId !== "communications"),
+    spks = devs.filter(d => d.kind === "audiooutput" && d.deviceId && d.deviceId !== "communications" && d.deviceId !== "default");
+  DEVK.cam = cams.some(d => d.label); DEVK.mic = mics.some(d => d.label); DEVK.spk = spks.some(d => d.label);
+  DEVK.camIds = cams.map(d => d.deviceId); DEVK.micIds = mics.map(d => d.deviceId); DEVK.spkIds = spks.map(d => d.deviceId);
+  const VIRT = /obs|xsplit|virtual|vcam|ndi|manycam|snap camera|camo\b|droidcam|iriun|epoccam|mmhmm|streamlabs|vmix|elgato/i;
+  const lv = devLive("video"), la = devLive("audio");
+  const cv = (lv && lv.getSettings().deviceId) || camSaved(), ca = (la && la.getSettings().deviceId) || micSaved(), cs = spkSaved();
+  const fill = (sel, list, cur, word, known, ico) => {
+    if (!known) { sel.innerHTML = `<option value="">Choose a ${word}…</option><option value="__ask">${ico} Show my ${word}s (asks permission)</option>`; sel.value = ""; sel.disabled = false; return; }
+    const has = list.some(d => d.deviceId === cur);
+    sel.innerHTML = (has ? "" : `<option value="" selected>Pick a ${word}…</option>`) + list.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cur ? " selected" : ""}>${esc((d.label || word[0].toUpperCase() + word.slice(1) + " " + (i + 1)) + (word === "camera" && VIRT.test(d.label) ? " · virtual camera" : ""))}</option>`).join("");
+    sel.disabled = !list.length;
+  };
+  $$(".camSel").forEach(s => fill(s, cams, cv, "camera", DEVK.cam && cams.length, "📷"));
+  $$(".micSel").forEach(s => fill(s, mics, ca, "microphone", DEVK.mic && mics.length, "🎙"));
+  $$(".spkSel").forEach(s => {
+    const row = s.closest("label"); if (row) row.hidden = !spkOk();
+    if (!spkOk()) return;
+    s.innerHTML = `<option value="">System default</option>` + (DEVK.spk ? spks.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cs ? " selected" : ""}>${esc(d.label || "Speaker " + (i + 1))}</option>`).join("") : `<option value="__ask">🔊 Show my speakers (asks microphone permission)</option>`);
+    if (!DEVK.spk || !spks.some(d => d.deviceId === cs)) s.value = "";
+    s.disabled = false;
+  });
+  devLobbyState();
+};
+
+/* ---- open exactly the device that was picked ---- */
+function devPut(kind, nt) {
+  if (!stream) stream = new MediaStream();
+  (kind === "video" ? stream.getVideoTracks() : stream.getAudioTracks()).forEach(t => { try { t.stop(); } catch (e) {} stream.removeTrack(t); });
+  stream.addTrack(nt);
+  if (kind === "video") {
+    try { applyQuality(true); } catch (e) {}
+    if (typeof fxRun !== "undefined" && fxRun && fxSrc) { fxSrc.srcObject = new MediaStream([nt]); fxSrc.play().catch(() => {}); } else viewStream = new MediaStream([nt]);
+    attachLocal(); if (!inMeet && !(typeof fxRun !== "undefined" && fxRun)) { try { applyFx(); } catch (e) {} }
+  } else { setupAudio(); try { applyMicConstraints(); } catch (e) {} }
+}
+function devErr(kind, e) {
+  const w = kind === "video" ? "camera" : "microphone", n = e && e.name;
+  const msg = n === "NotAllowedError" ? "The browser blocked the " + w + ". Click the camera icon in the address bar, choose Allow, then pick it again."
+    : n === "NotFoundError" ? "That " + w + " wasn't found. Plug it in (or start your virtual camera), then pick it again."
+    : n === "NotReadableError" ? "That " + w + " is busy. Close other apps using it (Zoom, Teams, OBS preview…), then pick it again."
+    : "Couldn't start that " + w + (n ? " (" + n + ")" : "") + ".";
+  const g = $("#gateErr"); if (g && $("#lobby") && !$("#lobby").hidden) { g.textContent = msg; g.hidden = false; } else toast(msg);
+}
+async function devStart(kind, id) {
+  if (!hasMedia) return false;
+  const g = $("#gateErr"); if (g) g.hidden = true;
+  const c = id ? { deviceId: { exact: id } } : (kind === "video" ? (isPhone ? { facingMode: "user" } : true) : true);
+  let nt;
+  try {
+    if (kind === "video" && isPhone) devRelease("video");          // phones can only open one camera at a time
+    nt = (await withTO(navigator.mediaDevices.getUserMedia({ [kind]: c }), 15000, "device")).getTracks()[0];
+  } catch (e) {
+    if (id && (e.name === "OverconstrainedError" || e.name === "NotFoundError")) { try { localStorage.removeItem(kind === "video" ? camKey() : micKey()); } catch (x) {} }
+    devErr(kind, e); await listDevices(); return false;
+  }
+  devPut(kind, nt);
+  const did = nt.getSettings && nt.getSettings().deviceId; if (did) (kind === "video" ? camSave : micSave)(did);
+  await listDevices(); return true;
+}
+/* the preview area in the lobby: buttons until a camera is on */
+function devLobbyState() {
+  const lob = $("#lobby"); if (!lob || lob.hidden || inMeet) return;
+  const v = devLive("video"), a = devLive("audio");
+  const gate = $("#gate"); if (gate) gate.hidden = !!v;
+  const st = $("#gateDevs"); if (st) st.innerHTML = a ? `🎙 Microphone ready: <b>${esc(a.label || "microphone")}</b>` : "";
+  const j = $("#join"); if (j) j.disabled = !(v || a);
+  const fx = $("#lobbyFx"); if (fx) fx.disabled = !v;
+}
+async function devLobbyInit() {
+  await listDevices();
+  if (!$("#lobby") || $("#lobby").hidden) return;
+  const tasks = [];
+  if (DEVK.mic && micSaved() && DEVK.micIds.includes(micSaved()) && !devLive("audio")) tasks.push(devStart("audio", micSaved()));
+  if (DEVK.cam && camSaved() && DEVK.camIds.includes(camSaved()) && !devLive("video") && !$("#startNoCam").checked) tasks.push(devStart("video", camSaved()));
+  await Promise.all(tasks); devLobbyState();
+}
+
+/* ---- lobby: no automatic built-in camera any more ---- */
+(function () {
+  const gate = $("#gate"); if (!gate) return;
+  gate.innerHTML = `<div class="gate33">
+    <div class="logo" style="font-size:26px">we<b>Cam</b><small>Ivan</small></div>
+    <p id="gateMsg">Choose the camera and microphone you want. wecamIvan only asks permission for the ones you pick.</p>
+    <div class="row gate33btns"><button class="btn" type="button" id="gateCam">📷 Choose a camera</button><button class="btn" type="button" id="gateMic">🎙 Choose a microphone</button></div>
+    <button class="btn primary" type="button" id="allow">Use my usual camera &amp; mic</button>
+    <p class="gate33st" id="gateDevs"></p>
+    <p class="err" id="gateErr" hidden></p></div>`;
+  $("#gateCam").onclick = () => devStart("video", "");
+  $("#gateMic").onclick = () => devStart("audio", "");
+  $("#allow").onclick = () => askAccess();
+  $$(".micSel").forEach(s => { const l = s.closest("label"); if (l && !l.nextElementSibling?.querySelector?.(".spkSel")) l.insertAdjacentHTML("afterend", '<label class="spkRow">Speaker<select class="spkSel"></select></label>'); });
+})();
+/* "Use my usual camera & mic" (also used by calls and Home Base drop-in): your saved picks, or the device's defaults */
+askAccess = async function () {
+  try { if (typeof lobbyCamTools === "function") lobbyCamTools(); } catch (e) {}
+  const go = async kind => { const id = kind === "video" ? camSaved() : micSaved(); if (await devStart(kind, id)) return true; return id ? devStart(kind, "") : false; };
+  const want = [devLive("audio") ? null : go("audio")];
+  if (!$("#startNoCam").checked && !devLive("video")) want.push(go("video"));
+  await Promise.all(want.filter(Boolean)); devLobbyState();
+};
+const _goLobby33 = goLobby;
+goLobby = function () {
+  const r = _goLobby33.apply(this, arguments);
+  try { const m = $("#gateMsg"); if (m && hasMedia) m.textContent = "Choose the camera and microphone you want. wecamIvan only asks permission for the ones you pick."; devLobbyInit(); } catch (e) {}
+  return r;
+};
+
+/* ---- picking from a list ---- */
+const _switchDevice33 = switchDevice;
+switchDevice = async function (kind, id) {
+  if (id === "__ask") { await devStart(kind, ""); return; }
+  if (!id) return;
+  (kind === "video" ? camSave : micSave)(id);
+  if (!inMeet) { await devStart(kind, id); return; }                       // lobby: open it now (asks permission for that device)
+  const on = kind === "video" ? camOn : (micOn && soundHere);
+  if (!on || !devLive(kind)) { await listDevices(); toast((kind === "video" ? "Camera" : "Microphone") + " saved. It's used when you turn it on."); return; }
+  return _switchDevice33.apply(this, arguments);
+};
+document.addEventListener("change", e => {
+  if (!e.target.matches(".spkSel")) return;
+  const v = e.target.value;
+  if (v === "__ask") { devStart("audio", micSaved()).then(listDevices); return; }
+  spkSave(v); spkApplyAll(true); $$(".spkSel").forEach(s => { if (s !== e.target) s.value = v; });
+  toast(v ? "Sound now plays on " + (e.target.selectedOptions[0]?.textContent || "that speaker") : "Sound plays on your system's default speaker");
+});
+/* Refresh works without a camera running */
+document.addEventListener("click", e => { const b = e.target.closest(".camRefresh"); if (!b) return; e.stopImmediatePropagation(); listDevices().then(() => toast("Device list updated")); }, true);
+
+/* ---- camera off / mute really let go of the device; on / unmute open it again ---- */
+const _setCam0_33 = setCam0;
+setCam0 = function () { const r = _setCam0_33.apply(this, arguments); if (inMeet && !camOn) devRelease("video"); return r; };
+const _setMic0_33 = setMic0;
+setMic0 = function () { const r = _setMic0_33.apply(this, arguments); if (inMeet && !micOn) devRelease("audio"); return r; };
+const _join33 = join;
+join = async function () {
+  const r = await _join33.apply(this, arguments);
+  try { if (inMeet) { if (!camOn) devRelease("video"); if (!micOn) devRelease("audio"); } } catch (e) {}
+  return r;
+};
+
+/* ---- speaker: every sound the meeting plays follows your pick ---- */
+const SPKC = new Set();
+function spkApplyEl(el, force) { if (!spkOk() || !el || !el.setSinkId || (el.muted && el.tagName === "VIDEO")) return; const want = spkSaved(); if (force || (el.sinkId || "") !== want) el.setSinkId(want).catch(() => {}); }
+function spkApplyAll(force) {
+  if (!spkOk()) return;
+  $$("audio,video").forEach(el => spkApplyEl(el, force));
+  const want = spkSaved();
+  SPKC.forEach(c => { if (c.state === "closed") { SPKC.delete(c); return; } if (c.setSinkId && (typeof c.sinkId === "string" ? c.sinkId : "") !== want) c.setSinkId(want).catch(() => {}); });
+}
+try {
+  if (window.Audio) { const A0 = window.Audio; const A1 = function (src) { const a = arguments.length ? new A0(src) : new A0(); spkApplyEl(a); return a; }; A1.prototype = A0.prototype; window.Audio = A1; }
+  ["AudioContext", "webkitAudioContext"].forEach(k => { const C0 = window[k]; if (!C0) return; const C1 = function () { const c = new C0(...arguments); SPKC.add(c); const w = spkSaved(); if (w && c.setSinkId) c.setSinkId(w).catch(() => {}); return c; }; C1.prototype = C0.prototype; window[k] = C1; });
+} catch (e) {}
+new MutationObserver(ms => { if (!spkSaved()) return; for (const m of ms) m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches("audio,video")) spkApplyEl(n); n.querySelectorAll && n.querySelectorAll("audio,video").forEach(x => spkApplyEl(x)); }); }).observe(document.documentElement, { childList: true, subtree: true });
+setInterval(() => { if (spkSaved()) spkApplyAll(); }, 2500);
+/* the Sound sheet (next to Leave) gets the speaker list too */
+const _openAudioSheet33 = openAudioSheet;
+openAudioSheet = async function () {
+  const r = await _openAudioSheet33.apply(this, arguments);
+  try { const ms = $("#audio8Body .micSel"); if (ms && !$("#audio8Body .spkSel")) { ms.closest("label").insertAdjacentHTML("afterend", '<label class="spkRow">Speaker<select class="spkSel"></select></label>'); listDevices(); } } catch (e) {}
+  return r;
+};
+if (hasMedia) navigator.mediaDevices.addEventListener("devicechange", () => { listDevices(); });
+/* turning a device back on opens exactly the one you picked (falls back to the device's default if it's gone) */
+const _revive33 = reviveTrack;
+reviveTrack = async function (kind, force) {
+  const cur = kind === "video" ? stream?.getVideoTracks()[0] : stream?.getAudioTracks()[0];
+  if (cur && cur.readyState === "live" && !(force && (cur.muted || force === "hard"))) return true;
+  const id = kind === "video" ? camSaved() : micSaved();
+  if (id && hasMedia) {
+    try {
+      if (kind === "video" && isPhone && cur) { try { cur.stop(); } catch (e) {} }
+      const nt = (await withTO(navigator.mediaDevices.getUserMedia({ [kind]: { deviceId: { exact: id } } }), 12000, "device")).getTracks()[0];
+      devPut(kind, nt);
+      if (kind === "video") { if (inMeet) buildSelf(); } else if (typeof fxAudioTrack !== "undefined" && fxAudioTrack) startAudioFx();
+      listDevices(); return true;
+    } catch (e) { /* the picked device is gone or busy: try the default below */ }
+  }
+  const r = await _revive33.apply(this, arguments);
+  try { listDevices(); } catch (e) {}
+  return r;
+};
 
 /* ================= START ================= */
 (async()=>{
