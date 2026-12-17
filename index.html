@@ -1296,7 +1296,7 @@ body.glow4::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:
 @keyframes sbF{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
 /* Bubbles */
 #bub4{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 30% 20%,#1b2340,#0b0e1a);overflow:hidden;touch-action:none}
-#bub4 .bubTop{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;font-size:13px;z-index:2}
+#bub4 .bubTop{position:absolute;top:calc(78px + env(safe-area-inset-top,0px));left:8px;right:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;font-size:13px;z-index:2}
 #bub4 .bubTop span{opacity:.75;flex:1;min-width:180px}
 #bub4 .bubP{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;transition:left .25s,top .25s}
 #bub4 .bubP.bubMe{cursor:grab;transition:none;z-index:2}
@@ -1318,6 +1318,114 @@ body.glow4::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:
 .sn4 button{position:absolute;right:4px;top:3px;border:0;background:none;cursor:pointer;font-size:14px}
 /* Look sync */
 body.look4 #meet video{filter:var(--look4)}
+
+/* kit28 hover names */
+#tip28{position:fixed;z-index:2147483000;pointer-events:none;max-width:min(280px,calc(100vw - 16px));background:rgba(14,16,19,.96);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:6px 10px;font:600 12.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#tip28.on{opacity:1;transform:none}
+#tip28 b{font-weight:650}
+#tip28 small{flex-basis:100%;font-weight:450;opacity:.75;font-size:11.5px}
+#tip28 kbd{font:600 11px/1 ui-monospace,Consolas,monospace;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:2px 5px}
+@media (prefers-reduced-motion:reduce){#tip28{transition:none}}
+/* kit30: saved LiveKit servers */
+.sv30row{border:1px solid var(--line,#2a2e37);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.sv30row.on{border-color:#4be38a;box-shadow:0 0 0 1px #4be38a inset}
+.sv30top{display:flex;align-items:center;gap:8px}
+.sv30top .sv30n{flex:1;font-weight:700}
+.sv30tag{font-size:12px;opacity:.8;white-space:nowrap}
+.sv30row.on .sv30tag{color:#4be38a;opacity:1;font-weight:700}
+#sv30msg.bad{color:#ff8a7a}
+#gallery,.scene{isolation:isolate} /* keep room seats under panels, the header and the bar */
+/* Bubbles background (kit31) */
+.mbgLayer{position:absolute;inset:0;overflow:hidden;background:#05304f;pointer-events:none}
+#bubBg{z-index:3}
+.mbgLayer.plain{background:radial-gradient(circle at 30% 20%,#1b2340,#0b0e1a)}
+.mbgLayer.photo{background-color:#111;background-size:cover;background-position:center}
+.mbgLayer canvas,.mbgLayer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#gallery.mbgOn{background-image:none!important}
+#gallery.mbgOn .tile .nm,#gallery.mbgOn .tile .name{text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#bub4.bbgOn{background:transparent}
+#bub4.bbgOn .bubTop{background:rgba(2,18,32,.55);backdrop-filter:blur(6px);border-radius:12px;padding:6px 10px}
+.bbgList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:8px 0}
+.bbgCard{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel2)}
+.bbgCard.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.bbgPrev{flex:0 0 96px;height:60px;border-radius:8px;overflow:hidden;position:relative;background:#021829}
+.bbgPrev video{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.bbgInfo{min-width:0;display:flex;flex-direction:column;gap:3px}.bbgInfo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bbgInfo small{opacity:.7;font-size:12px}
+.bbgInfo .row{gap:6px;flex-wrap:wrap}.bbgUse{color:#4ade80;font-weight:700;font-size:13px}.bbgName{width:100%;font:inherit}
+.bbgPlainPrev{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#1b2340,#0b0e1a)}
+.bbgWaterPrev{position:absolute;inset:0;background:linear-gradient(#1f8fb3,#05304f 70%,#021829)}
+.bbgWaterPrev i{position:absolute;bottom:-12px;border-radius:50%;border:1.5px solid rgba(230,250,255,.8);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9) 0 12%,rgba(180,235,255,.08) 30%,rgba(200,245,255,.25) 90%);animation:bbgRise 4s linear infinite}
+.bbgWaterPrev i:nth-child(1){left:12%;width:10px;height:10px}.bbgWaterPrev i:nth-child(2){left:34%;width:16px;height:16px;animation-delay:-1.3s;animation-duration:3.2s}
+.bbgWaterPrev i:nth-child(3){left:56%;width:7px;height:7px;animation-delay:-2.4s;animation-duration:5s}.bbgWaterPrev i:nth-child(4){left:72%;width:12px;height:12px;animation-delay:-.6s}
+.bbgWaterPrev i:nth-child(5){left:86%;width:6px;height:6px;animation-delay:-3s;animation-duration:4.6s}
+@keyframes bbgRise{to{transform:translateY(-84px)}}
+@media (prefers-reduced-motion:reduce){.bbgWaterPrev i{animation:none;bottom:20px}}
+
+/* Kit → Party → Backgrounds */
+.mbgWhere{margin:6px 0}
+.mbgGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.mbgCard{position:relative;min-width:0}
+.mbgPick{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:6px;background:var(--panel2)}
+.mbgPick:disabled{cursor:default}
+.mbgPick:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.mbgCard.on .mbgPick{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.mbgPrev{position:relative;display:block;height:64px;border-radius:8px;overflow:hidden;background:#021829;margin-bottom:3px}
+.mbgPrev video,.mbgPrev img{width:100%;height:100%;object-fit:cover;display:block}
+.mbgPick b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbgPick small{font-size:11px;opacity:.7;line-height:1.3}
+.mbgOnTag{font-style:normal;color:#4ade80;font-weight:700;font-size:11px}
+.mbgNormal{background:radial-gradient(ellipse 58% 52% at 50% 46%,#3a2219 0,#1a1210 55%,#0d0a09 100%)!important}
+.mbgDel{position:absolute;top:10px;right:10px;min-width:26px;height:26px;border-radius:13px;border:0;background:rgba(0,0,0,.65);color:#fff;font:700 12px/1 Inter,sans-serif;padding:0 8px;cursor:pointer}
+#stMbg{margin:8px 0 4px}
+
+/* ===== 3D & 4D interface styles (kit32) ===== */
+@property --wci-glow{syntax:'<color>';inherits:false;initial-value:#38bdf8}
+@property --wci-flow{syntax:'<angle>';inherits:false;initial-value:0deg}
+html[data-look="wci-obsidian-glass"]{--wci-surface:rgba(10,14,24,0.84);--wci-border:rgba(148,163,184,0.22);--wci-accent:#38bdf8;--wci-accent2:#818cf8;--wci-depth-shadow:0 26px 60px rgba(0,0,0,0.72), inset 0 1px 0 rgba(255,255,255,0.22);--wci-glow:#38bdf8}
+html[data-look="wci-frosted-ice"]{--wci-surface:rgba(30,46,72,0.56);--wci-border:rgba(186,230,253,0.38);--wci-accent:#7dd3fc;--wci-accent2:#a5b4fc;--wci-depth-shadow:0 20px 50px rgba(14,165,233,0.18), inset 0 1px 2px rgba(255,255,255,0.45);--wci-glow:#7dd3fc}
+html[data-look="wci-carbon-bevel"]{--wci-surface:rgba(18,20,24,0.92);--wci-border:rgba(255,255,255,0.14);--wci-accent:#cbd5e1;--wci-accent2:#94a3b8;--wci-depth-shadow:0 18px 0 rgba(0,0,0,0.35), 0 28px 48px rgba(0,0,0,0.8), inset 0 2px 0 rgba(255,255,255,0.12);--wci-glow:#cbd5e1}
+html[data-look="wci-liquid-aurora"]{--wci-surface:rgba(16,24,48,0.68);--wci-border:rgba(94,234,212,0.35);--wci-accent:#5eead4;--wci-accent2:#a78bfa;--wci-depth-shadow:0 24px 64px rgba(45,212,191,0.2), inset 0 1px 1px rgba(167,243,208,0.3);--wci-glow:#5eead4}
+html[data-look="wci-brushed-titanium"]{--wci-surface:linear-gradient(145deg, rgba(45,52,64,0.82), rgba(22,26,34,0.9));--wci-border:rgba(226,232,240,0.28);--wci-accent:#e2e8f0;--wci-accent2:#93c5fd;--wci-depth-shadow:0 22px 44px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.35);--wci-glow:#e2e8f0}
+html[data-look="wci-hologram-grid"]{--wci-surface:rgba(10,20,38,0.62);--wci-border:rgba(34,211,238,0.48);--wci-accent:#22d3ee;--wci-accent2:#a78bfa;--wci-depth-shadow:0 0 26px rgba(34,211,238,0.22), inset 0 0 14px rgba(34,211,238,0.14);--wci-glow:#22d3ee}
+html[data-look="wci-emerald-vault"]{--wci-surface:rgba(8,28,24,0.84);--wci-border:rgba(52,211,153,0.32);--wci-accent:#34d399;--wci-accent2:#22d3ee;--wci-depth-shadow:0 24px 56px rgba(6,78,59,0.45), inset 0 1px 0 rgba(110,231,183,0.25);--wci-glow:#34d399}
+html[data-look="wci-rose-quartz"]{--wci-surface:rgba(42,18,32,0.72);--wci-border:rgba(244,114,182,0.34);--wci-accent:#f472b6;--wci-accent2:#c084fc;--wci-depth-shadow:0 22px 52px rgba(131,24,67,0.35), inset 0 1px 0 rgba(251,207,232,0.28);--wci-glow:#f472b6}
+html[data-look="wci-velvet-matte"]{--wci-surface:rgba(20,22,30,0.96);--wci-border:rgba(148,163,184,0.1);--wci-accent:#a78bfa;--wci-accent2:#f472b6;--wci-depth-shadow:0 16px 32px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.06);--wci-glow:#a78bfa}
+html[data-look="wci-sapphire-prism"]{--wci-surface:rgba(14,24,62,0.74);--wci-border:rgba(96,165,250,0.38);--wci-accent:#60a5fa;--wci-accent2:#22d3ee;--wci-depth-shadow:0 26px 58px rgba(30,58,138,0.42), inset 0 1px 2px rgba(191,219,254,0.32);--wci-glow:#60a5fa}
+html[data-look="wci-cyber-neon"]{--wci-surface:rgba(18,10,32,0.8);--wci-border:rgba(192,132,252,0.45);--wci-accent:#c084fc;--wci-accent2:#38bdf8;--wci-depth-shadow:0 0 28px rgba(192,132,252,0.25), inset 0 0 12px rgba(56,189,248,0.16);--wci-glow:#c084fc}
+html[data-look="wci-warm-bronze"]{--wci-surface:rgba(34,24,18,0.84);--wci-border:rgba(251,191,36,0.28);--wci-accent:#fbbf24;--wci-accent2:#fb923c;--wci-depth-shadow:0 24px 52px rgba(0,0,0,0.65), inset 0 1px 0 rgba(253,230,138,0.22);--wci-glow:#fbbf24}
+html[data-look="wci-smoked-acrylic"]{--wci-surface:rgba(24,28,36,0.58);--wci-border:rgba(255,255,255,0.2);--wci-accent:#94a3b8;--wci-accent2:#cbd5e1;--wci-depth-shadow:0 30px 70px rgba(0,0,0,0.62), inset 0 1px 1px rgba(255,255,255,0.26);--wci-glow:#94a3b8}
+html[data-look="wci-slate-monolith"]{--wci-surface:rgba(15,23,42,0.92);--wci-border:rgba(71,85,105,0.5);--wci-accent:#2dd4bf;--wci-accent2:#38bdf8;--wci-depth-shadow:0 12px 0 rgba(2,6,23,0.7), 0 24px 48px rgba(0,0,0,0.75);--wci-glow:#2dd4bf}
+html[data-look="wci-solar-gold"]{--wci-surface:rgba(38,28,12,0.78);--wci-border:rgba(250,204,21,0.36);--wci-accent:#facc15;--wci-accent2:#fb923c;--wci-depth-shadow:0 22px 54px rgba(113,63,18,0.38), inset 0 1px 1px rgba(254,240,138,0.32);--wci-glow:#facc15}
+html[data-look="wci-deep-horizon"]{--wci-surface:rgba(6,16,30,0.86);--wci-border:rgba(56,189,248,0.3);--wci-accent:#38bdf8;--wci-accent2:#818cf8;--wci-depth-shadow:0 28px 66px rgba(2,6,23,0.85), inset 0 1px 0 rgba(125,211,252,0.24);--wci-glow:#38bdf8}
+html[data-wci] .card,html[data-wci] .bar,html[data-wci] .drawer,html[data-wci] #kit{--wci-glow:var(--wci-accent)}
+html[data-wci]{--wci-lift:0 0 0 transparent;--wci-tex:linear-gradient(transparent,transparent)}
+html[data-wci] .card,html[data-wci] .bar,html[data-wci] .drawer,html[data-wci] #kit{background:var(--wci-tex),var(--wci-surface);border:1px solid var(--wci-border);box-shadow:var(--wci-depth-shadow),var(--wci-lift);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+html[data-wci] .btn:not(.primary):not(.danger){border:1px solid var(--wci-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-wci] .tb{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px var(--wci-border)}
+html[data-wci] .stcard.on,html[data-wci] .seg .on,html[data-wci] .colcard.on{border-color:var(--wci-accent);box-shadow:0 0 0 1px var(--wci-accent),0 0 18px -4px var(--wci-accent)}
+html[data-wci] input:focus,html[data-wci] select:focus,html[data-wci] textarea:focus{border-color:var(--wci-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--wci-accent) 30%,transparent)}
+html[data-wci] .main .tile{box-shadow:0 0 0 1px var(--wci-border),var(--wci-depth-shadow)}
+html[data-wci] .float .tile{box-shadow:0 0 0 1.5px var(--wci-border),0 18px 40px rgba(0,0,0,.6)}
+html[data-wci] .stage{background:radial-gradient(ellipse 62% 55% at 50% 46%,color-mix(in srgb,var(--wci-accent) 16%,var(--bg)) 0,var(--bg) 78%)}
+html[data-look="wci-carbon-bevel"]{--wci-tex:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 6px)}
+html[data-look="wci-brushed-titanium"]{--wci-tex:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+html[data-look="wci-hologram-grid"]{--wci-tex:linear-gradient(rgba(34,211,238,.07) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(34,211,238,.07) 1px,transparent 1px) 0 0/22px 22px}
+html[data-look="wci-liquid-aurora"]{--wci-tex:linear-gradient(var(--wci-flow),rgba(94,234,212,.10),rgba(167,139,250,.10),rgba(94,234,212,.04))}
+html[data-depth="elevated"]{--wci-lift:0 34px 70px -22px rgba(0,0,0,.7)}
+html[data-depth="floating"]{--wci-lift:0 50px 100px -24px rgba(0,0,0,.82)}
+html[data-wci][data-depth] #home .card{transition:transform .25s ease,box-shadow .25s ease}
+html[data-wci][data-depth="elevated"] #home .card:hover{transform:translateY(-3px)}
+html[data-wci][data-depth="floating"] #home .card:hover{transform:perspective(900px) rotateX(1.2deg) rotateY(-1.2deg) translateY(-5px)}
+@keyframes wci4d{0%,100%{--wci-glow:var(--wci-accent);--wci-flow:0deg}50%{--wci-glow:var(--wci-accent2);--wci-flow:180deg}}
+html[data-wci][data-motion4d] .card,html[data-wci][data-motion4d] .bar,html[data-wci][data-motion4d] .drawer,html[data-wci][data-motion4d] #kit{animation:wci4d 9s ease-in-out infinite;border-color:color-mix(in srgb,var(--wci-glow) 55%,var(--wci-border));box-shadow:var(--wci-depth-shadow),var(--wci-lift),0 0 26px -6px var(--wci-glow)}
+@media (prefers-reduced-motion:reduce){html[data-wci][data-motion4d] .card,html[data-wci][data-motion4d] .bar,html[data-wci][data-motion4d] .drawer,html[data-wci][data-motion4d] #kit{animation:none}html[data-wci][data-depth] #home .card:hover{transform:none}}
+.wciGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.wciCard{text-align:left}
+.wciSw{position:relative;display:block;height:46px;border-radius:10px;border:1.5px solid;margin-bottom:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 18px rgba(0,0,0,.45);overflow:hidden}
+.wciSw i{position:absolute;left:10px;right:40%;bottom:10px;height:6px;border-radius:3px}
+.wciSw em{position:absolute;top:6px;right:8px;font:700 10px/1 Inter,sans-serif;font-style:normal;color:#fff;opacity:.8;letter-spacing:.04em}
+.wciOpts{gap:14px;flex-wrap:wrap;margin-top:10px}
+.wciOpts select{margin-left:6px}
 </style>
 </head>
 <body>
@@ -1576,7 +1684,7 @@ function show(id){const bt=$("#boot");if(bt)bt.remove();["auth","home","lobby","
 
 /* ================= STORAGE (shared by every tab in this browser) ================= */
 const DBK="wecam.db.v2";
-const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,audioOnly:true,whiteboard:true,annotate:true,maxDevices:4,shareTakeover:true,localMute:true,captions:true,recording:true,recordHostsOnly:false,adaptive:true,scenes:true,roomPhotos:true,hostLogos:true,breakout:true,boSwitch:true,hallway:true,hallwayMin:15,obs:true,livestream:false,dms:true,calls:true};
+const DEFAULT_RULES={guests:true,guestCreate:true,signups:true,chat:true,privateChat:true,screenShare:true,guestMin:60,maxPeople:200,maintenance:false,announcement:"",waiting:false,hostWaiting:true,passcode:false,lockAllowed:true,reports:true,badWords:false,badList:"fuck, shit, bitch, asshole, bastard, dick, piss, crap",muteOnEntry:false,selfUnmute:true,camRequired:false,cohosts:true,spotlight:true,reactions:true,chimes:true,acctMin:0,chatHostsOnly:false,editMsgs:true,shareHostsOnly:false,quality:"720",polls:true,files:true,fileMB:5,beamRelay:true,audioOnly:true,whiteboard:true,annotate:true,maxDevices:4,shareTakeover:true,localMute:true,captions:true,recording:true,recordHostsOnly:false,adaptive:true,scenes:true,roomPhotos:true,hostLogos:true,breakout:true,boSwitch:true,hallway:true,hallwayMin:15,obs:true,livestream:false,dms:true,calls:true};
 function norm(d){if(!d)return d;d.users=d.users||{};d.follows=d.follows||[];d.meetings=d.meetings||{};d.me=d.me||{};d.owner=d.owner||{hash:null,linked:[]};d.video={mode:"cloud",cloudUrl:"",selfUrl:"",agoraAppId:"",...(d.video||{})};d.rules={...DEFAULT_RULES,...(d.rules||{})};d.reports=d.reports||[];d.log=d.log||[];d.owner.linked=d.owner.linked||[];d.appBans=d.appBans||{};return d}
 function loadDB(){return D}
 function seedDB(){
@@ -2789,7 +2897,7 @@ const RULE_GROUPS=[
  ["Meeting security",[["waiting","Waiting room in every meeting (hosts let people in)"],["hostWaiting","Hosts can turn on a waiting room"],["passcode","New meetings get a passcode"],["lockAllowed","Hosts can lock their meetings"],["reports","People can report others to you"]]],
  ["In meetings",[["muteOnEntry","Everyone joins muted"],["localMute","People can mute someone just for themselves"],["adaptive","Lower video automatically on weak internet"],["selfUnmute","People can unmute themselves after a host mutes them"],["camRequired","Cameras must stay on"],["cohosts","Hosts can make co-hosts"],["spotlight","Hosts can spotlight someone for everyone"],["reactions","Reactions and raise hand"],["chimes","Sound when people join or leave"],["audioOnly","People can use audio-only mode"]]],
  ["Messages and calls (outside meetings)",[["dms","Members can text each other outside meetings"],["calls","Members can video and audio call each other"]]],
- ["Chat and sharing",[["chat","Chat"],["chatHostsOnly","Only hosts can send chat messages"],["privateChat","Private messages"],["editMsgs","People can edit and delete their own messages"],["polls","Hosts can run polls"],["files","Sending files in chat"],["screenShare","Screen sharing"],["shareHostsOnly","Only hosts can share their screen"],["shareTakeover","Anyone can take over screen sharing (no waiting)"],["captions","Live subtitles"],["recording","Recording (saved on each person's own device)"],["recordHostsOnly","Only hosts can record"],["whiteboard","Whiteboard"],["annotate","Hosts and sharers can let others draw and highlight"]]],
+ ["Chat and sharing",[["chat","Chat"],["chatHostsOnly","Only hosts can send chat messages"],["privateChat","Private messages"],["editMsgs","People can edit and delete their own messages"],["polls","Hosts can run polls"],["files","Sending files in chat"],["beamRelay","Beam Relay: Beam works on every network (uses your own relay server)"],["screenShare","Screen sharing"],["shareHostsOnly","Only hosts can share their screen"],["shareTakeover","Anyone can take over screen sharing (no waiting)"],["captions","Live subtitles"],["recording","Recording (saved on each person's own device)"],["recordHostsOnly","Only hosts can record"],["whiteboard","Whiteboard"],["annotate","Hosts and sharers can let others draw and highlight"]]],
   ["Rooms and streaming",[["scenes","Hosts can pick a meeting room style (living room, boardroom, lounge…)"],["roomPhotos","Hosts can upload a background photo for the room"],["hostLogos","Hosts can pick a logo for their meeting"],["breakout","Breakout rooms"],["boSwitch","People can switch breakout rooms (if the host allows)"],["hallway","Hallway hangout after meetings"],["obs","OBS links (show a meeting in OBS)"],["livestream","Livestream to YouTube and others (needs LiveKit Egress: paid plan or your own server)"]]],
  ["Language filter",[["badWords","Hide bad words in names and chat"]]]];
 const RULE_LABELS=[["guests","Guests can join (no account needed)"],["guestCreate","Guests can create meetings"],["signups","New accounts can sign up"],["chat","Chat in meetings"],["privateChat","Private messages to one person"],["screenShare","Screen sharing"]];
@@ -8053,6 +8161,687 @@ const _leaveZ=leave;leave=function(){try{BB.on=false;BB.pos={};BB.priv={};BB.meg
 const _mfDocsZ=mfDocs;mfDocs=function(){const r=_mfDocsZ.apply(this,arguments);try{
   if(WK.park.length)r.L.splice(Math.max(0,r.L.length-3),0,{id:"park",name:"Parking lot",text:WK.park.map(x=>(x.done?"[done] ":"[ ] ")+x.text+(x.who?" ("+pN(x.who)+")":"")).join("\n")});
   if(Object.keys(CS.v).length)r.L.splice(Math.max(0,r.L.length-3),0,{id:"cons",name:"Consensus",text:(CS.q||"Consensus")+"\nGroup: "+consAvg()+"% · "+Object.keys(CS.v).length+" answered"})}catch(e){}return r};
+
+/* ================= kit28: hover names (tooltips) ================= */
+{
+const TIP_KEY="wecam.tips";
+function tipsOn(){try{return localStorage.getItem(TIP_KEY)!=="0"}catch(e){return true}}
+const TIP_KEYS={bMic:"M",bCam:"V",bChat:"C",bPeople:"P",bKit:"K",bView:"G",bCC:"T",bFull:"F"};
+const TIP_NAMES={bMic:"Microphone",bCam:"Camera",bShare:"Share your screen",bBoard:"Whiteboard",bCC:"Live captions",bRec:"Record",
+  bReact:"Reactions",bFx:"Background & effects",bView:"Change layout",bPeople:"People",bChat:"Chat",bFull:"Full screen",
+  bSet:"Settings",bLeave:"Leave meeting",bKit:"Kit: party, games and work tools",bFlip:"Switch camera",bTorch:"Flashlight",
+  bAudio:"Sound output",clock:"How long this meeting has been running",count:"How many people are here. Click to see them",usePill:"Video minutes left this month",useChip:"Free video minutes left this month (only you see this)",copyLink:"Copy the invite link",copyLink2:"Copy the invite link",bMedia:"Audio & video",bTabs:"Tabs bar",selfTile:"Your video"};
+const TIP_TABS={av:"Audio & video: camera, flashlight, sound, effects",talk:"Talk: chat, people, reactions, captions",
+  share:"Share: screen, whiteboard, record",more:"More: Kit, layout, full screen"};
+const TIP_EMO={"👍":"Thumbs up","❤️":"Love","😂":"Laugh","👏":"Clap","🎉":"Celebrate","😮":"Wow","😢":"Sad","🔥":"Fire","✋":"Raise hand",
+  "🙏":"Thank you","💯":"100","🤔":"Thinking","👋":"Wave","😍":"Love it","🥳":"Party","😎":"Cool","🙌":"Hooray","👎":"Thumbs down",
+  "⭐":"Star","✅":"Yes","❌":"No","⏳":"Timer","🔊":"Sound","🔇":"Muted","📌":"Pin","✏️":"Edit","🗑️":"Delete","🗑":"Delete",
+  "📋":"Copy","⬇️":"Download","📥":"Download","📤":"Share","⚙️":"Settings","✕":"Close","×":"Close","⋯":"More","…":"More","↩":"Undo","🔍":"Search"};
+const LETTER=/[A-Za-zÀ-ɏ\u0400-\u04FF\u0600-\u06FF\u0900-\u097F\u4e00-\u9fff]/;
+let tipEl=null,tipT=0,tipFor=null,heldAt=0;
+function tipBox(){if(!tipEl){tipEl=document.createElement("div");tipEl.id="tip28";tipEl.setAttribute("role","tooltip");tipEl.hidden=true;document.body.appendChild(tipEl)}return tipEl}
+function visText(el){return (el.innerText||el.textContent||"").replace(/\s+/g," ").trim()}
+function cut(el){return el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+2}
+function tipLabel(el){
+  if(el.title){el.dataset.tip=el.title;if(!el.getAttribute("aria-label"))el.setAttribute("aria-label",el.title);el.removeAttribute("title")}
+  if(el.dataset.tip)return {name:el.dataset.tip};
+  const id=el.id;
+  if(el.classList.contains("mhM")){const on=typeof micOn!=="undefined"&&micOn;return {name:on?"Mute microphone":"Unmute microphone",key:"M"}}
+  if(el.classList.contains("mhC")){const on=typeof camOn!=="undefined"&&camOn;return {name:on?"Turn camera off":"Turn camera on",key:"V"}}
+  if(id==="selfTile"){const bar=document.getElementById("bLeave");return bar&&el.parentElement===bar.parentElement?{name:"Your video"}:null}
+  if(el.classList.contains("tb")){const sp=el.querySelector("span"),t=sp?sp.textContent.trim():"";
+    return {name:t||TIP_NAMES[id]||"",hint:t&&TIP_NAMES[id]&&TIP_NAMES[id].toLowerCase()!==t.toLowerCase()?TIP_NAMES[id]:"",key:TIP_KEYS[id]}}
+  if(el.classList.contains("tab4")){const k=el.dataset.tab;return {name:TIP_TABS[k]||visText(el)}}
+  if(id&&TIP_NAMES[id]&&id!=="selfTile")return id==="usePill"||id==="useChip"||id==="count"?{name:visText(el)||TIP_NAMES[id],hint:TIP_NAMES[id]}: {name:TIP_NAMES[id],key:TIP_KEYS[id]};
+  if(el.dataset.react)return {name:TIP_EMO[el.dataset.react]||"React "+el.dataset.react};
+  const aria=el.getAttribute("aria-label");const txt=visText(el);
+  if(aria&&aria!==txt)return {name:aria};
+  if(txt&&!LETTER.test(txt)){const n=TIP_EMO[txt]||TIP_EMO[txt.replace(/\uFE0F/g,"")];if(n)return {name:n};return null}
+  if(txt&&cut(el))return {name:txt};
+  const inner=el.querySelector(".nm,span,b,small");if(inner&&cut(inner)){const t=visText(inner);if(t)return {name:t}}
+  return null}
+const TIP_SEL=".mh,#selfTile,#clock,#count,#usePill,#useChip,button,a[href],[role=button],.tb,.tab4,select,summary,label.kChk,.badge,.pill,.chip,[data-tip],[title],.nm,.tile .nm,input[type=range]";
+function tipShow(el){const L=tipLabel(el);if(!L||!L.name)return;const b=tipBox();
+  b.textContent="";const n=document.createElement("b");n.textContent=L.name;b.appendChild(n);
+  if(L.hint){const h=document.createElement("small");h.textContent=L.hint;b.appendChild(h)}
+  if(L.key){const k=document.createElement("kbd");k.textContent=L.key;b.appendChild(k)}
+  b.hidden=false;b.style.left="0px";b.style.top="0px";
+  const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight,vw=innerWidth,vh=innerHeight;
+  let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(vw-w-8,x));
+  let y=r.top-h-8;if(y<8)y=r.bottom+8;if(y+h>vh-8)y=Math.max(8,vh-h-8);
+  b.style.left=x+"px";b.style.top=y+"px";b.classList.add("on");tipFor=el}
+function tipHide(e){if(e&&e.type&&Date.now()-heldAt<1700&&e.type!=="scroll")return;clearTimeout(tipT);tipFor=null;if(tipEl){tipEl.classList.remove("on");tipEl.hidden=true}}
+document.addEventListener("pointerover",e=>{
+  if(e.pointerType&&e.pointerType!=="mouse")return;if(!tipsOn())return;
+  const t0=e.target;let el=t0.closest&&t0.closest(TIP_SEL);if(!el&&t0.nodeType===1&&t0.children.length===0&&t0.textContent.trim()&&cut(t0))el=t0;if(!el||el===tipFor)return;
+  if(el.closest("#tip28"))return;if(el.title){el.dataset.tip=el.title;if(!el.getAttribute("aria-label"))el.setAttribute("aria-label",el.title);el.removeAttribute("title")}
+  tipHide();tipT=setTimeout(()=>{if(el.isConnected&&el.matches(":hover"))tipShow(el)},380)},true);
+document.addEventListener("pointerout",e=>{if(e.pointerType&&e.pointerType!=="mouse")return;if(!tipFor&&!tipT)return;const to=e.relatedTarget;const cur=tipFor;
+  if(cur&&to&&cur.contains(to))return;tipHide()},true);
+["scroll","keydown","blur"].forEach(t=>addEventListener(t,tipHide,true));
+addEventListener("pointerdown",e=>{if(!e.pointerType||e.pointerType==="mouse")tipHide()},true);
+/* phones and tablets: press and hold a button to see its name (that tap is then not used) */
+let pressT=0,eatClick=false;
+document.addEventListener("pointerdown",e=>{if(!e.pointerType||e.pointerType==="mouse"||!tipsOn())return;clearTimeout(pressT);
+  const el=e.target.closest&&e.target.closest(TIP_SEL);if(!el||el.closest("#tip28"))return;const x=e.clientX,y=e.clientY;
+  const stop=()=>{clearTimeout(pressT);removeEventListener("pointermove",mv,true);removeEventListener("pointerup",stop,true);removeEventListener("pointercancel",stop,true)};
+  const mv=ev=>{if(Math.hypot(ev.clientX-x,ev.clientY-y)>10)stop()};
+  addEventListener("pointermove",mv,true);addEventListener("pointerup",stop,true);addEventListener("pointercancel",stop,true);
+  pressT=setTimeout(()=>{stop();const L=tipLabel(el);if(!L||!L.name)return;tipShow(el);heldAt=Date.now();eatClick=true;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+    tipT=setTimeout(()=>{heldAt=0;tipHide()},1800)},480)},true);
+document.addEventListener("click",e=>{if(eatClick){eatClick=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("contextmenu",e=>{if(tipFor&&tipFor.contains(e.target))e.preventDefault()},true);
+/* keep the name current while it shows (Mute -> Unmute) and drop it if the button goes away */
+setInterval(()=>{if(!tipFor||!tipEl||tipEl.hidden)return;if(!tipFor.isConnected||!tipFor.getClientRects().length){tipHide();return}const f=tipFor,t=tipT;tipShow(f);tipT=t},600);
+
+document.addEventListener("focusin",e=>{if(!tipsOn())return;const el=e.target.closest&&e.target.closest(".tb,.tab4");
+  if(el&&el.matches(":focus-visible")){tipHide();tipShow(el)}});
+document.addEventListener("focusout",tipHide);
+/* on/off switch next to Hold to Speak */
+setInterval(()=>{const h=document.getElementById("mHold");if(!h||document.getElementById("mTips"))return;
+  const lab=h.closest("label");if(!lab)return;const l=document.createElement("label");l.className="kChk";
+  l.innerHTML='<input type="checkbox" id="mTips"> <span><b>Hover names</b>: show what a button is when you point at it with the mouse, or press and hold it on a phone</span>';
+  lab.after(l);const c=l.querySelector("input");c.checked=tipsOn();
+  c.onchange=()=>{try{localStorage.setItem(TIP_KEY,c.checked?"1":"0")}catch(x){}if(!c.checked)tipHide()}},800);
+window.tipHide28=tipHide;
+}
+
+/* ================= Beam Relay ⚡ — makes Beam work on every network (invented by Immanuel Massiah) =================
+   Beam first tries to connect the two devices directly. Some networks (offices, schools, hotels, some mobile carriers)
+   block that. When they do, both devices switch to Beam Relay: your own small relay server (not LiveKit, Cloudflare
+   or Agora), reached over the same secure connection web pages use, which those networks allow.
+   - End-to-end encrypted: the two devices agree on a fresh key (ECDH) that only they know. Every piece is sealed with
+     AES-GCM before it leaves the sender, so the relay only ever sees scrambled bytes. It can't read or change them.
+   - Your wecamIvan server hands each device a one-time ticket for one transfer, so only people in your meetings can use it.
+   - Uses no meeting minutes and none of LiveKit's data. No secret keys are in this file. */
+const BRL = { tried: 0 };
+const brB64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const brUnB64 = t => Uint8Array.from(atob(String(t)), c => c.charCodeAt(0));
+
+/* 1. Beam's connection step, with the relay as a backup instead of giving up */
+bmPc = function (tr) {
+  const pc = new RTCPeerConnection({ iceServers: BEAM_ICE }); tr.pc = pc;
+  pc.onicecandidate = e => { if (e.candidate && !tr.relay) bmSend(tr.peer, { t: "kBmSig", bid: tr.bid, cand: e.candidate.toJSON() }); };
+  const blocked = () => { if (!tr.open && !tr.done) brStart(tr); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === "failed") blocked(); };
+  tr.cto = setTimeout(blocked, 12000);   // no direct connection after 12 seconds: use the relay
+  return pc;
+};
+
+/* 2. the two devices tell each other "switch to the relay", with their half of the new key */
+const _bmMsgRelay = bmMsg;
+bmMsg = function (m) {
+  if (m && m.t === "kBmRelay") {
+    const tr = BM.out.get(m.bid) || BM.inc.get(m.bid);
+    if (!tr || tr.peer !== m.from || tr.done || typeof m.pub !== "string" || m.pub.length > 200) return;
+    if (tr.dir === "in" && !tr.accepted) return;
+    tr.relayPeerPub = m.pub;
+    if (!tr.relay) brStart(tr); else brMaybe(tr);
+    return;
+  }
+  return _bmMsgRelay.apply(this, arguments);
+};
+
+async function brStart(tr) {
+  if (tr.relay || tr.done) return;
+  tr.relay = { started: false };
+  clearTimeout(tr.cto);
+  try { tr.pc && tr.pc.close(); } catch (e) { /* already closed */ }
+  bmSet(tr, "This network blocks direct connections. Switching to Beam Relay…");
+  const head = tr.card && tr.card.querySelector(".bmHead small"); if (head) head.textContent = "via Beam Relay · encrypted · no minutes";
+  try {
+    tr.relay.kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+    const pub = brB64(new Uint8Array(await crypto.subtle.exportKey("raw", tr.relay.kp.publicKey)));
+    bmSend(tr.peer, { t: "kBmRelay", bid: tr.bid, pub });
+    brMaybe(tr);
+  } catch (e) { bmEnd(tr, "Beam Relay couldn't start on this device."); }
+}
+
+/* 3. once both halves of the key are here: make the shared key, get a ticket, connect */
+async function brMaybe(tr) {
+  const R = tr.relay;
+  if (!R || R.started || !R.kp || !tr.relayPeerPub || tr.done) return;
+  R.started = true;
+  let key, ticket;
+  try {
+    const peer = await crypto.subtle.importKey("raw", brUnB64(tr.relayPeerPub), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    key = await crypto.subtle.deriveKey({ name: "ECDH", public: peer }, R.kp.privateKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  } catch (e) { return bmEnd(tr, "Beam Relay couldn't set up encryption."); }
+  try { ticket = await api("beamRelay", { meetingId: mid, bid: tr.bid, role: tr.dir === "out" ? "s" : "r" }); }
+  catch (e) { return bmEnd(tr, "Beam Relay: " + (e.message || "couldn't get a ticket.")); }
+  if (!ticket || !ticket.url) {
+    const why = ticket && ticket.reason === "off" ? "The owner has turned Beam Relay off."
+      : isOwner() ? "Beam Relay isn't set up yet. See START-HERE.md, section 22, to switch it on."
+      : "Beam Relay isn't set up for wecamIvan yet.";
+    return bmEnd(tr, "Couldn't connect the two devices directly, and the relay isn't available. " + why + " Small files still work with 📎.");
+  }
+  let ws;
+  try { ws = new WebSocket(ticket.url); } catch (e) { return bmEnd(tr, "Couldn't reach Beam Relay."); }
+  ws.binaryType = "arraybuffer";
+  R.ws = ws;
+  const wait = setTimeout(() => { if (!tr.open && !tr.done) { try { ws.close(); } catch (e) { } bmEnd(tr, "Beam Relay couldn't pair the two devices in time."); } }, 70000);
+  ws.onmessage = ev => {
+    if (ev.data === "wait") return bmSet(tr, "Waiting for " + tr.name + " on Beam Relay…");
+    if (ev.data !== "go" || tr.open) return;
+    clearTimeout(wait);
+    const ch = brChannel(tr, ws, key, tr.dir === "out" ? 0 : 1);
+    tr.ch = ch; tr.open = true; tr.viaRelay = true; BRL.tried++;
+    if (tr.dir === "out") {
+      ch.onmessage = e => { if (typeof e.data === "string") { try { const j = JSON.parse(e.data); if (j.got) bmDone(tr); } catch (x) { } } };
+      ch.onclose = () => { if (!tr.done) bmEnd(tr, "The relay connection closed before the files finished."); };
+      bmPump(tr);
+    } else {
+      tr.t0 = performance.now();
+      bmSet(tr, "Receiving from " + tr.name + " through Beam Relay…");
+      ch.onmessage = e => { tr.q = (tr.q || Promise.resolve()).then(() => bmHandle(tr, e.data)).catch(x => bmEnd(tr, "Saving failed: " + (x && x.message || "unknown problem"))); };
+      ch.onclose = () => { if (!tr.done) bmEnd(tr, "The relay connection closed before the files finished."); };
+    }
+  };
+  ws.onclose = () => { clearTimeout(wait); if (!tr.open && !tr.done) bmEnd(tr, "Beam Relay closed the connection (it may be busy or at its monthly limit)."); };
+}
+
+/* 4. an encrypted pipe through the relay that behaves like Beam's direct channel (send, bufferedAmount, events) */
+function brChannel(tr, ws, key, dir) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const ad = enc.encode("wecamIvan-beam|" + tr.bid);
+  const ivFor = (d, n) => { const b = new Uint8Array(12); b[0] = d; const v = new DataView(b.buffer); v.setUint32(4, Math.floor(n / 4294967296)); v.setUint32(8, n >>> 0); return b; };
+  const low = new Set();
+  let sendN = 0, recvN = 0, queued = 0, sent = 0, acked = 0, used = 0, ackedOut = 0, closed = false;
+  let out = Promise.resolve(), inn = Promise.resolve();
+  const ch = {
+    readyState: "open", onmessage: null, onclose: null, bufferedAmount: 0,
+    addEventListener(t, f) { if (t === "bufferedamountlow") low.add(f); },
+    removeEventListener(t, f) { low.delete(f); },
+    send(x) {
+      if (closed) throw new Error("connection closed");
+      const isText = typeof x === "string";
+      const body = isText ? enc.encode(x) : new Uint8Array(x instanceof ArrayBuffer ? x : x.buffer);
+      queued += body.length; update();
+      seal(isText ? 1 : 0, body).then(() => { queued -= body.length; if (!isText) sent += body.length; update(); });
+    },
+    close() { if (closed) return; closed = true; ch.readyState = "closed"; try { ws.close(); } catch (e) { } }
+  };
+  function update() {
+    ch.bufferedAmount = queued + Math.max(0, sent - acked);
+    if (ch.bufferedAmount <= BEAM_LOW) for (const f of [...low]) { try { f(); } catch (e) { } }
+  }
+  function seal(kind, body) {
+    out = out.then(async () => {
+      if (closed) return;
+      const plain = new Uint8Array(body.length + 1); plain[0] = kind; plain.set(body, 1);
+      const iv = ivFor(dir, sendN++);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: ad }, key, plain));
+      const frame = new Uint8Array(12 + ct.length); frame.set(iv); frame.set(ct, 12);
+      ws.send(frame);
+    }).catch(() => fail());
+    return out;
+  }
+  function fail() { if (closed) return; ch.close(); if (ch.onclose) ch.onclose(); }
+  ws.onmessage = ev => {
+    if (typeof ev.data === "string") return;
+    const frame = new Uint8Array(ev.data);
+    inn = inn.then(async () => {
+      if (closed) return;
+      const iv = frame.subarray(0, 12), v = new DataView(iv.buffer, iv.byteOffset, 12);
+      const n = v.getUint32(4) * 4294967296 + v.getUint32(8);
+      if (iv[0] !== 1 - dir || n !== recvN++) throw new Error("out of order");      // blocks replayed or reordered pieces
+      const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv, additionalData: ad }, key, frame.subarray(12)));
+      const kind = plain[0], body = plain.subarray(1);
+      if (kind === 2) { const d = new DataView(body.buffer, body.byteOffset, 8); acked = d.getUint32(0) * 4294967296 + d.getUint32(4); update(); return; }
+      if (kind === 1) { if (ch.onmessage) ch.onmessage({ data: dec.decode(body) }); return; }
+      if (ch.onmessage) ch.onmessage({ data: body.slice().buffer });
+      used += body.length;
+      if (used - ackedOut >= 512 * 1024) {           // tell the sender how much has arrived, so the relay never piles up data
+        ackedOut = used;
+        const a = new Uint8Array(8), d = new DataView(a.buffer); d.setUint32(0, Math.floor(used / 4294967296)); d.setUint32(4, used >>> 0);
+        seal(2, a);
+      }
+    }).catch(() => fail());
+  };
+  ws.onclose = () => { if (!closed) { closed = true; ch.readyState = "closed"; if (ch.onclose) ch.onclose(); } };
+  return ch;
+}
+
+/* 5. owner switch: App rules → Beam Relay */
+try {
+  for (const g of RULE_GROUPS) {
+    const i = g[1].findIndex(x => x[0] === "files");
+    if (i >= 0 && !g[1].some(x => x[0] === "beamRelay")) { g[1].splice(i + 1, 0, ["beamRelay", "Beam Relay: Beam works on every network (uses your own relay server)"]); break; }
+  }
+} catch (e) { /* rules list not available */ }
+
+/* ================= Owner settings → Video: two saved LiveKit servers, one tap to switch =================
+   Save your laptop's server and your Oracle Cloud server once. Then one tap moves new meetings to either one.
+   The keys stay in Supabase secrets (LIVEKIT_SELF_API_KEY / LIVEKIT_SELF_API_SECRET): use the same pair on both servers. */
+const SV30 = { armed: null, timer: 0 };
+function sv30List() {
+  const saved = (D.video && Array.isArray(D.video.selfSaved)) ? D.video.selfSaved : [];
+  return [0, 1].map(i => ({ name: (saved[i] && saved[i].name) || (i ? "Oracle Cloud" : "My laptop"), url: (saved[i] && saved[i].url) || "" }));
+}
+function sv30Active(url) { return !!url && D.video && D.video.mode === "self" && D.video.selfUrl === url; }
+function sv30Live() {   // meetings running right now on "My LiveKit server"
+  try { return Object.values(D.meetings || {}).filter(m => !isOver(m) && !m.call && (m.svc ? m.svc === "self" : !m.provider || m.provider === "livekit") && D.video.mode === "self").length; } catch (e) { return 0; }
+}
+function sv30Html() {
+  const L = sv30List();
+  return `<div class="sec sv30"><b>My LiveKit servers</b>
+    <p class="note">Save two servers, for example your laptop and Oracle Cloud, then switch between them with one tap. Use the same API key and secret on both. They're kept in Supabase as LIVEKIT_SELF_API_KEY and LIVEKIT_SELF_API_SECRET.</p>
+    ${L.map((s, i) => `<div class="sv30row${sv30Active(s.url) ? " on" : ""}" data-sv="${i}">
+      <div class="sv30top"><input type="text" class="sv30n" maxlength="30" value="${esc(s.name)}" aria-label="Server ${i + 1} name">
+        <span class="sv30tag">${sv30Active(s.url) ? "● In use" : s.url ? "Saved" : "Not saved yet"}</span></div>
+      <input type="text" class="sv30u" placeholder="wss://…" autocapitalize="off" spellcheck="false" value="${esc(s.url)}" aria-label="Server ${i + 1} address">
+      <div class="row"><button type="button" class="btn small" data-svsave="${i}">Save</button>
+        <button type="button" class="btn small primary" data-svuse="${i}" ${s.url && !sv30Active(s.url) ? "" : "disabled"}>${sv30Active(s.url) ? "In use" : "Switch to this one"}</button>
+        <button type="button" class="btn small" data-svtest="${i}" ${s.url ? "" : "disabled"}>Test</button></div>
+      </div>`).join("")}
+    <p class="note" id="sv30msg">Switch when no meetings are running: people already in a meeting stay on the old server, and new joiners would go to the new one.</p></div>`;
+}
+function sv30Wire() {
+  const box = $(".sv30"); if (!box) return;
+  const msg = (t, bad) => { const m = $("#sv30msg"); if (m) { m.textContent = t; m.classList.toggle("bad", !!bad); } };
+  const read = () => [...box.querySelectorAll(".sv30row")].map(r => ({ name: r.querySelector(".sv30n").value.trim(), url: r.querySelector(".sv30u").value.trim() }));
+  const valid = u => /^wss?:\/\/[a-z0-9.-]+(:\d+)?(\/\S*)?$/i.test(u);
+  box.querySelectorAll("[data-svsave]").forEach(b => b.onclick = () => {
+    const list = read(), i = +b.dataset.svsave;
+    if (list[i].url && !valid(list[i].url)) return msg("\"" + (list[i].name || "Server") + "\": the address must start with wss://", true);
+    msg("Saving…");
+    act("videoSaved", { list }).then(() => {
+      // if you edited the address of the server that's in use, move to the new address too
+      const was = sv30List()[i];
+      if (D.video.mode === "self" && D.video.selfUrl && list[i].url && D.video.selfUrl !== list[i].url && b.closest(".sv30row").classList.contains("on"))
+        return act("video", { mode: "self", url: list[i].url }).then(() => { toast("Saved, and now using the new address"); openOwnerPanel("video"); });
+      toast("Saved " + (list[i].name || "server")); openOwnerPanel("video");
+    }).catch(e => msg(e.message, true));
+  });
+  box.querySelectorAll("[data-svuse]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.svuse, s = sv30List()[i];
+    if (!s.url) return;
+    const live = sv30Live();
+    if (live && SV30.armed !== i) {
+      SV30.armed = i; clearTimeout(SV30.timer); SV30.timer = setTimeout(() => { SV30.armed = null; }, 4000);
+      b.textContent = "Tap again to switch";
+      return msg(live + (live === 1 ? " meeting is" : " meetings are") + " running now. If you switch, its people stay on the old server and new joiners go to " + s.name + ". Tap again to switch anyway.", true);
+    }
+    SV30.armed = null; msg("Switching to " + s.name + "…");
+    act("video", { mode: "self", url: s.url }).then(() => {
+      toast("Switched to " + s.name + ". New meetings use it now.");
+      try { renderUsePill(); } catch (e) { }
+      openOwnerPanel("video");
+    }).catch(e => msg(e.message, true));
+  });
+  box.querySelectorAll("[data-svtest]").forEach(b => b.onclick = () => {
+    const s = sv30List()[+b.dataset.svtest]; if (!s.url) return;
+    msg("Testing " + s.name + "…");
+    const web = s.url.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 8000);
+    fetch(web, { mode: "no-cors", signal: ctl.signal }).then(() => { clearTimeout(t); msg("✓ " + s.name + " answered. It's online."); })
+      .catch(() => { clearTimeout(t); msg("✗ " + s.name + " didn't answer. Is it switched on, and is the address right?", true); });
+  });
+}
+const _openOwnerPanel30 = openOwnerPanel;
+openOwnerPanel = function (tab) {
+  const r = _openOwnerPanel30.apply(this, arguments);
+  try {
+    if (ownerTab === "video" && !$(".sv30")) {
+      const after = $("#vSelfBox") && $("#vSelfBox").closest(".sec");
+      if (after) { after.insertAdjacentHTML("afterend", sv30Html()); sv30Wire(); }
+    }
+  } catch (e) { console.warn("saved servers", e); }
+  return r;
+};
+
+/* ================= Animated meeting backgrounds =================
+   Two places get a background layer:
+     • the Bubbles room (Kit → Party → Bubbles)
+     • the "everyone at once" view (the 4-squares button), when the room style is the plain Honeycomb look
+   Choices: "water" (default: realistic 3D bubbles rising through water, drawn live, no file), "plain",
+   an owner library video ("lib:<id>", Owner settings → Logos & themes) or this meeting's own upload ("m:<id>", video or photo).
+   Only verified members and the owner (as a host of the meeting) can change them; everyone in the meeting sees the result.
+   Videos always loop with no sound. */
+const MBG_SPR = { c: null };
+function mbgNew(id) { return { id, el: null, key: "", raf: 0, cv: null, ctx: null, w: 0, h: 0, dpr: 1, bubs: [], specks: [], t0: 0, ro: null, vid: null, failed: {} }; }
+const MBG = { bub: mbgNew("bubBg"), gal: mbgNew("galBg") };
+function mbgReduced() { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+function bbgState() { const b = (typeof D !== "undefined" && D && D.bubbleBg) || {}; return { pick: b.pick || "water", list: Array.isArray(b.list) ? b.list : [] }; }
+function mbgMeet() { try { return (typeof meetingRec === "function" && meetingRec()) || {}; } catch (e) { return {}; } }
+function mbgCan() { try { return !!(inMeet && (isOwner() || (hostLike() && myLv() >= 1))); } catch (e) { return false; } }
+function mbgResolve(v) {
+  if (v === "water") return { k: "water", name: "Water bubbles" };
+  if (v === "plain") return { k: "plain", name: "Plain" };
+  if (typeof v === "string" && v.startsWith("lib:")) { const x = bbgState().list.find(y => y.id === v.slice(4)); if (x) return { k: "video", url: x.url, name: x.name }; }
+  if (typeof v === "string" && v.startsWith("m:")) { const x = (mbgMeet().bgMedia || []).find(y => y.id === v.slice(2)); if (x) return { k: x.kind === "photo" ? "photo" : "video", url: x.url, name: x.name }; }
+  return null;
+}
+function mbgBubChoice() {   // this meeting's pick, else the owner's app-wide default for Bubbles, else water
+  const m = mbgMeet(), r = mbgResolve(m.bg && m.bg.bub); if (r) return r;
+  const st = bbgState(); if (st.pick === "plain") return { k: "plain" };
+  if (st.pick !== "water") { const r2 = mbgResolve("lib:" + st.pick); if (r2) return r2; }
+  return { k: "water" };
+}
+function mbgGalChoice() { const m = mbgMeet(), r = mbgResolve(m.bg && m.bg.gal); return r && r.k !== "plain" ? r : null; }   // null = the normal look
+
+/* ---- the water scene (one engine, any number of layers) ---- */
+function mbgSprite() {   // one detailed bubble, drawn once and stamped many times at different sizes
+  const S = 128, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d"), r = S / 2 - 2, m = S / 2;
+  let gr = g.createRadialGradient(m, m, r * 0.15, m, m, r);           // clear middle, brighter rim: how a real bubble looks in water
+  gr.addColorStop(0, "rgba(180,235,255,0.03)"); gr.addColorStop(0.62, "rgba(170,230,255,0.06)");
+  gr.addColorStop(0.86, "rgba(200,245,255,0.28)"); gr.addColorStop(0.96, "rgba(235,252,255,0.75)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, r, 0, Math.PI * 2); g.fill();
+  gr = g.createLinearGradient(0, S, 0, 0);                              // a touch of the water's blue reflected in the lower edge
+  gr.addColorStop(0, "rgba(60,170,220,0.22)"); gr.addColorStop(0.5, "rgba(60,170,220,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, r * 0.97, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(m - r * 0.38, m - r * 0.42); g.rotate(-0.7);   // the main shine from the light above
+  gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.36); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, r * 0.34, r * 0.18, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = r * 0.05;     // a thin curved glint on the far side
+  g.beginPath(); g.arc(m, m, r * 0.72, 0.15 * Math.PI, 0.42 * Math.PI); g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(m + r * 0.45, m + r * 0.4, r * 0.06, 0, Math.PI * 2); g.fill();
+  return c;
+}
+function mbgNewBub(h, anywhere) {
+  const z = Math.random() ** 1.6;                                      // 0 = far away, 1 = close to you
+  const r = 2 + z * 26 + (Math.random() < 0.04 ? 14 : 0);
+  return { x: Math.random(), y: anywhere ? Math.random() * h : h + r + Math.random() * 120, r, z,
+    v: 18 + r * 3.2 + Math.random() * 14, ph: Math.random() * 6.28, wob: 0.6 + Math.random() * 1.6, amp: 3 + r * 0.35, sq: 0.04 + Math.random() * 0.05 };
+}
+function mbgSize(S) {
+  const c = S.cv; if (!c) return; const b = c.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1);
+  if (b.width < 2) return; S.dpr = d; S.w = b.width; S.h = b.height; c.width = Math.round(b.width * d); c.height = Math.round(b.height * d);
+  const n = Math.max(40, Math.min(110, Math.round(b.width * b.height / 11000)));
+  while (S.bubs.length < n) S.bubs.push(mbgNewBub(b.height, true));
+  if (S.bubs.length > n) { for (let i = S.bubs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.bubs[i], S.bubs[j]] = [S.bubs[j], S.bubs[i]]; } S.bubs.length = n; }   // drop a random mix, not just the big ones
+  if (!S.specks.length) for (let i = 0; i < 70; i++) S.specks.push({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random() * 1.4, v: 2 + Math.random() * 6, ph: Math.random() * 6.28 });
+  S.bubs.sort((a, b) => a.z - b.z);
+}
+function mbgFrame(S, now) {
+  const c = S.cv, g = S.ctx; if (!c || !g || !S.w) return;
+  const t = now / 1000, dt = Math.min(0.05, S.t0 ? t - S.t0 : 0.016); S.t0 = t;
+  const W = S.w, H = S.h; g.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  let gr = g.createLinearGradient(0, 0, 0, H);                         // deep water: bright near the surface, dark below
+  gr.addColorStop(0, "#1f8fb3"); gr.addColorStop(0.35, "#0b5d84"); gr.addColorStop(0.75, "#05304f"); gr.addColorStop(1, "#021829");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.save(); g.globalCompositeOperation = "lighter";                    // sun rays from the surface, slowly swaying
+  for (let i = 0; i < 6; i++) {
+    const cx = W * (0.08 + i * 0.17) + Math.sin(t * 0.21 + i * 1.7) * W * 0.05, sw = W * (0.05 + (i % 3) * 0.025), lean = W * 0.18;
+    const a = 0.05 + 0.035 * Math.sin(t * 0.5 + i * 2.1);
+    gr = g.createLinearGradient(0, 0, 0, H * 0.95); gr.addColorStop(0, `rgba(170,235,255,${a + 0.04})`); gr.addColorStop(1, "rgba(170,235,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.moveTo(cx - sw * 0.5, 0); g.lineTo(cx + sw * 0.5, 0); g.lineTo(cx + sw * 1.6 + lean, H); g.lineTo(cx - sw * 0.2 + lean, H); g.closePath(); g.fill();
+  }
+  for (let i = 0; i < 26; i++) {                                       // shimmering light at the surface
+    const x = ((i * 97.3) % 1) * W + Math.sin(t * 0.7 + i) * 30, y = 6 + ((i * 41.7) % 1) * H * 0.12, rw = 30 + (i % 5) * 18;
+    g.fillStyle = `rgba(200,245,255,${0.035 + 0.03 * Math.sin(t * 1.3 + i * 1.9)})`; g.beginPath(); g.ellipse(x % (W + 60) - 30, y, rw, rw * 0.22, Math.sin(i) * 0.4, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+  g.fillStyle = "rgba(190,230,240,0.35)";                              // tiny specks drifting in the water
+  for (const p of S.specks) { p.y -= p.v * dt / H; if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
+    g.globalAlpha = 0.25 + 0.25 * Math.sin(t + p.ph); g.fillRect((p.x * W + Math.sin(t * 0.4 + p.ph) * 8), p.y * H, p.s, p.s); }
+  g.globalAlpha = 1;
+  const spr = MBG_SPR.c;
+  for (const b of S.bubs) {                                          // the bubbles: far ones small, slow and faint; near ones big and fast
+    b.y -= b.v * dt; if (b.y < -b.r * 2) Object.assign(b, mbgNewBub(H, false));
+    const x = b.x * W + Math.sin(t * b.wob + b.ph) * b.amp, s = 1 + Math.sin(t * b.wob * 2.3 + b.ph) * b.sq;
+    g.globalAlpha = 0.35 + b.z * 0.65; const rw = b.r * 2 * s, rh = b.r * 2 / s;
+    g.drawImage(spr, x - rw / 2, b.y - rh / 2, rw, rh);
+  }
+  g.globalAlpha = 1;
+  gr = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.3, W / 2, H * 0.5, Math.max(W, H) * 0.75);   // soft dark edges
+  gr.addColorStop(0, "rgba(0,10,20,0)"); gr.addColorStop(1, "rgba(0,10,20,0.45)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+function mbgLoop(S, now) { S.raf = 0; if (S.key !== "water:" || !S.el || S.el.hidden || document.hidden) return; mbgFrame(S, now); if (!mbgReduced()) S.raf = requestAnimationFrame(t => mbgLoop(S, t)); }
+function mbgKick(S) { if (!S.raf && S.key === "water:" && S.el && !S.el.hidden) S.raf = requestAnimationFrame(t => mbgLoop(S, t)); }
+document.addEventListener("visibilitychange", () => { mbgKick(MBG.bub); mbgKick(MBG.gal); });
+
+/* ---- put a layer just behind an element and show a choice in it (null hides it) ---- */
+function mbgSet(S, before, ch) {
+  if (!ch || !before) { if (S.el) { S.el.hidden = true; if (S.vid) try { S.vid.pause(); } catch (e) {} } return; }
+  if (!S.el || !S.el.isConnected) { S.el = document.createElement("div"); S.el.id = S.id; S.el.className = "mbgLayer"; S.el.setAttribute("aria-hidden", "true"); S.key = ""; }
+  if (S.el.parentNode !== before.parentNode || S.el.nextSibling !== before) before.parentNode.insertBefore(S.el, before);
+  S.el.hidden = false;
+  if ((ch.k === "video" || ch.k === "photo") && S.failed[ch.url]) ch = { k: "water" };   // a broken file falls back to the water
+  const key = ch.k + ":" + (ch.url || "");
+  if (S.key !== key) {
+    S.key = key; S.el.innerHTML = ""; S.el.className = "mbgLayer"; S.el.style.backgroundImage = ""; S.vid = null; S.cv = null; S.ctx = null;
+    if (S.ro) { S.ro.disconnect(); S.ro = null; }
+    if (ch.k === "water") {
+      S.cv = document.createElement("canvas"); S.el.appendChild(S.cv); S.ctx = S.cv.getContext("2d");
+      if (!MBG_SPR.c) MBG_SPR.c = mbgSprite();
+      S.ro = new ResizeObserver(() => { mbgSize(S); if (mbgReduced()) mbgFrame(S, performance.now()); }); S.ro.observe(S.el); mbgSize(S);
+    } else if (ch.k === "plain") S.el.classList.add("plain");
+    else if (ch.k === "photo") {
+      const url = ch.url; S.el.classList.add("photo"); S.el.style.backgroundImage = `url("${String(url).replace(/["\\]/g, "")}")`;
+      const probe = new Image(); probe.onerror = () => { S.failed[url] = 1; S.key = ""; mbgRefresh(); }; probe.src = url;
+    } else {
+      const v = document.createElement("video"), url = ch.url; v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "auto"; v.src = url;
+      v.onerror = () => { S.failed[url] = 1; S.key = ""; mbgRefresh(); };
+      v.onended = () => { try { v.currentTime = 0; v.play(); } catch (e) {} };      // belt and braces for the loop
+      S.el.appendChild(v); S.vid = v;
+    }
+  }
+  if (S.vid && S.vid.paused) S.vid.play().catch(() => {});
+  mbgKick(S);
+}
+function mbgBubApply() {
+  const room = $("#bub4"), on = !!(room && !room.hidden);
+  if (room) room.classList.toggle("bbgOn", on);
+  mbgSet(MBG.bub, on ? room : null, on ? mbgBubChoice() : null);
+}
+function mbgGalApply() {
+  const g = $("#gallery"), bubOn = !!($("#bub4") && !$("#bub4").hidden);
+  let show = !!(g && !g.hidden && inMeet && !bubOn); try { if (show && typeof sceneMode === "function" && sceneMode()) show = false; } catch (e) {}
+  const ch = show ? mbgGalChoice() : null; if (g) g.classList.toggle("mbgOn", !!ch);
+  mbgSet(MBG.gal, ch ? g : null, ch);
+}
+function mbgRefresh() { try { mbgBubApply(); } catch (e) { console.warn("bubbles background", e); } try { mbgGalApply(); } catch (e) { console.warn("gallery background", e); } }
+const _bubDraw31 = bubDraw;
+bubDraw = function () { const r = _bubDraw31.apply(this, arguments); mbgRefresh(); return r; };
+setInterval(mbgRefresh, 900);   // follows view changes and other people's picks on every screen
+Y.h.kMbg = () => { refreshState().then(mbgRefresh).catch(() => {}); if (XK.tool.party === "mbg") renderKit(); };
+
+/* ---- Kit → 🎉 Party → 🎬 Backgrounds: pick what everyone sees (verified members and the owner, as a host) ---- */
+const MBGU = { where: "bub", busy: false, msg: "", armed: null, armT: 0 };
+XT.party.push(["mbg", "🎬 Backgrounds"]);
+function mbgCards(w) {
+  const m = mbgMeet(), cur = (m.bg && m.bg[w]) || "", lib = bbgState().list, own = Array.isArray(m.bgMedia) ? m.bgMedia : [], can = mbgCan();
+  const card = (val, title, sub, prev, del) => `<div class="mbgCard${cur === val ? " on" : ""}">
+      <button type="button" class="mbgPick" data-mbgpick="${esc(val)}"${can ? "" : " disabled"}><span class="mbgPrev">${prev}</span><b>${title}</b><small>${sub}</small>${cur === val ? '<i class="mbgOnTag">● Showing</i>' : ""}</button>
+      ${del && can ? `<button type="button" class="mbgDel" data-mbgdel="${esc(del)}" title="Delete" aria-label="Delete">${MBGU.armed === del ? "Tap again" : "×"}</button>` : ""}</div>`;
+  const vprev = u => `<video src="${esc(u)}" muted loop playsinline preload="metadata"></video>`;
+  return `<div class="mbgGrid">
+    ${card("", w === "bub" ? "App default" : "Normal look", w === "bub" ? "What the owner picked for every meeting" : "The usual plain background", w === "bub" ? '<span class="bbgWaterPrev"><i></i><i></i><i></i><i></i><i></i></span>' : '<span class="bbgPlainPrev mbgNormal"></span>')}
+    ${card("water", "Water bubbles", "3D bubbles rising through water", '<span class="bbgWaterPrev"><i></i><i></i><i></i><i></i><i></i></span>')}
+    ${w === "bub" ? card("plain", "Plain dark blue", "No animation", '<span class="bbgPlainPrev"></span>') : ""}
+    ${lib.map(v => card("lib:" + v.id, esc(v.name), "Owner's video · loops", vprev(v.url))).join("")}
+    ${own.map(v => card("m:" + v.id, esc(v.name), (v.kind === "photo" ? "Photo" : "Video · loops") + (v.by ? " · added by " + esc(v.by) : ""), v.kind === "photo" ? `<img src="${esc(v.url)}" alt="" loading="lazy">` : vprev(v.url), v.id)).join("")}
+  </div>`;
+}
+XD.mbg = () => {
+  const w = MBGU.where, can = mbgCan();
+  return `<h3>🎬 Backgrounds</h3><p class="kHint">Animated backgrounds that <b>everyone in the meeting</b> sees. Videos loop with no sound.</p>
+    <div class="seg mbgWhere"><button type="button" data-mbgw="bub" class="${w === "bub" ? "on" : ""}">🫧 Bubbles room</button><button type="button" data-mbgw="gal" class="${w === "gal" ? "on" : ""}">⬢ Everyone at once</button></div>
+    <p class="kHint">${w === "bub" ? "Shows behind the circles when Bubbles is on." : "Shows behind everyone in the 4-squares view (the Honeycomb room style)."}</p>
+    ${can ? "" : '<p class="kEmpty">🔒 Only verified members and the owner can change backgrounds, when they are a host of the meeting. You can still see what\'s showing.</p>'}
+    ${mbgCards(w)}
+    ${can ? `<div class="row"><label class="btn small primary${MBGU.busy ? " disabled" : ""}" for="mbgFile">${MBGU.busy ? "Uploading…" : "＋ Upload a video or photo"}</label><input type="file" id="mbgFile" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp" hidden></div>
+      <p class="kHint">Videos: MP4, WebM or MOV up to 50 MB. Photos: JPG, PNG or WebP. Up to 12 per meeting.</p>` : ""}
+    <p class="kHint mbgMsg"${MBGU.msg ? "" : " hidden"}>${esc(MBGU.msg)}</p>`;
+};
+function mbgSay(t) { MBGU.msg = t || ""; const m = $(".mbgMsg"); if (m) { m.hidden = !t; m.textContent = t || ""; } }
+async function mbgPick(w, val) {
+  const patch = { bg: { [w]: val || "default" } };
+  try { if (w === "gal" && val && typeof sceneMode === "function" && sceneMode()) patch.scene = { ...sceneOf(meetingRec().scene), style: "honeycomb", photo: null, art: null }; } catch (e) {}
+  await act("meetingSet", { id: mid, patch }); send({ t: "kMbg" });
+  await refreshState().catch(() => {});
+  if (w === "gal" && val) { try { setView("gallery"); } catch (e) {} }
+  mbgRefresh(); renderKit();
+  toast(w === "bub" ? "Bubbles background changed for everyone" : "Background changed for everyone");
+}
+async function mbgUpload(file) {
+  const isV = /^video\/(mp4|webm|quicktime)$/.test(file.type), isP = /^image\/(jpeg|png|webp)$/.test(file.type);
+  if (!isV && !isP) throw new Error(file.name + ": use an MP4, WebM or MOV video, or a JPG, PNG or WebP photo.");
+  const name = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 40) || (isV ? "Video" : "Photo");
+  let r2;
+  if (isV) {
+    if (file.size > 50 * 1048576) throw new Error(file.name + " is over 50 MB. Try a shorter or smaller video.");
+    mbgSay("Uploading " + file.name + "… keep this open");
+    const r = await api("meetBgSign", { id: mid, type: file.type, size: file.size });
+    if (typeof sb !== "undefined" && sb && sb.storage && sb.storage.from) { const up = await sb.storage.from(r.bucket).uploadToSignedUrl(r.path, r.token, file, { contentType: file.type, upsert: true }); if (up.error) throw new Error("Upload failed: " + up.error.message); }
+    else { const res = await fetch(r.signedUrl, { method: "PUT", headers: { "content-type": file.type, "x-upsert": "true" }, body: file }); if (!res.ok) throw new Error("Upload failed (" + res.status + ")"); }
+    r2 = await api("meetBgAdd", { id: mid, kind: "video", path: r.path, url: r.url, name });
+  } else {
+    mbgSay("Uploading " + file.name + "…");
+    const img = await shrinkPhoto(file, 2400, 580000), r = await api("meetBgPhoto", { meetingId: mid, image: img });
+    r2 = await api("meetBgAdd", { id: mid, kind: "photo", url: r.url, name });
+  }
+  return r2 && r2.id;
+}
+XW.mbg = () => {
+  const box = $("#kitBody") || document;
+  box.querySelectorAll(".mbgCard video").forEach(v => { const c = v.closest(".mbgCard"); c.addEventListener("pointerenter", () => v.play().catch(() => {})); c.addEventListener("pointerleave", () => v.pause()); });
+  box.querySelectorAll("[data-mbgw]").forEach(b => b.onclick = () => { MBGU.where = b.dataset.mbgw; MBGU.msg = ""; renderKit(); });
+  box.querySelectorAll("[data-mbgpick]").forEach(b => b.onclick = () => { if (!mbgCan()) return; mbgPick(MBGU.where, b.dataset.mbgpick).catch(e => mbgSay(e.message)); });
+  box.querySelectorAll("[data-mbgdel]").forEach(b => b.onclick = () => {
+    const id = b.dataset.mbgdel;
+    if (MBGU.armed !== id) { MBGU.armed = id; clearTimeout(MBGU.armT); MBGU.armT = setTimeout(() => { MBGU.armed = null; if (XK.tool.party === "mbg") renderKit(); }, 4000); return renderKit(); }
+    MBGU.armed = null; act("meetBgDel", { id: mid, mediaId: id }).then(() => { send({ t: "kMbg" }); return refreshState(); }).then(() => { mbgRefresh(); renderKit(); toast("Deleted"); }).catch(() => {});
+  });
+  const f = $("#mbgFile");
+  if (f) f.onchange = async () => {
+    const file = f.files[0]; f.value = ""; if (!file || MBGU.busy) return;
+    MBGU.busy = true; renderKit();
+    try { const id = await mbgUpload(file); await refreshState().catch(() => {}); MBGU.busy = false; MBGU.msg = "";
+      if (id) await mbgPick(MBGU.where, "m:" + id); else renderKit();
+    } catch (e) { MBGU.busy = false; MBGU.msg = (e && e.message) || "Upload failed"; renderKit(); }
+  };
+};
+/* a shortcut from the Bubbles tool */
+const _XDbub31 = XD.bub;
+XD.bub = () => _XDbub31() + `<div class="row"><button type="button" class="btn small" id="bbBgGo">🎬 Change the background</button></div>`;
+const _XWbub31 = XW.bub;
+XW.bub = () => { _XWbub31(); const b = $("#bbBgGo"); if (b) b.onclick = () => { MBGU.where = "bub"; XK.tool.party = "mbg"; renderKit(); }; };
+/* ---- Owner settings → Logos & themes ---- */
+const BBGU = { busy: false, armed: null, armT: 0 };
+function bbgOwnerHtml() {
+  const st = bbgState(), card = (id, title, sub, prev, extra = "") => `<div class="bbgCard${st.pick === id ? " on" : ""}" data-bbgid="${esc(id)}">
+      <div class="bbgPrev">${prev}</div><div class="bbgInfo"><b>${title}</b><small>${sub}</small>
+      <div class="row">${st.pick === id ? '<span class="bbgUse">● In use</span>' : `<button type="button" class="btn small primary" data-bbguse="${esc(id)}">Use this</button>`}${extra}</div></div></div>`;
+  return `<div class="sec bbgSec"><b>🎬 Meeting background videos</b>
+    <p class="note">Your video list. In any meeting, verified members and you can show one of these behind everyone: in Bubbles, or in the 4-squares view (Kit → Party → 🎬 Backgrounds). The card marked <b>In use</b> is the default Bubbles background for every meeting. Videos always loop with no sound. MP4, WebM or MOV, up to 50 MB each.</p>
+    <div class="bbgList">
+      ${card("water", "Water bubbles", "Animated 3D bubbles rising through water. The default.", '<span class="bbgWaterPrev"><i></i><i></i><i></i><i></i><i></i></span>')}
+      ${card("plain", "Plain dark blue", "The simple look, with no animation.", '<span class="bbgPlainPrev"></span>')}
+      ${st.list.map(v => card(v.id, esc(v.name), "Your video · loops", `<video src="${esc(v.url)}" muted loop playsinline preload="metadata"></video>`,
+        `<button type="button" class="btn small" data-bbgren="${esc(v.id)}">Rename</button><button type="button" class="btn small danger" data-bbgdel="${esc(v.id)}">${BBGU.armed === v.id ? "Tap again to delete" : "Delete"}</button>`)).join("")}
+    </div>
+    <div class="row"><label class="btn small primary${BBGU.busy ? " disabled" : ""}" for="bbgFile">${BBGU.busy ? "Uploading…" : "＋ Upload a video"}</label><input type="file" id="bbgFile" accept="video/mp4,video/webm,video/quicktime" multiple hidden>
+      <span class="note">${st.list.length}/30 videos</span></div>
+    <p class="note" id="bbgMsg" hidden></p></div>`;
+}
+function bbgRedraw() { const old = $(".bbgSec"); if (!old) return; old.insertAdjacentHTML("afterend", bbgOwnerHtml()); old.remove(); bbgWire(); }
+async function bbgUploadOne(file, msg) {
+  if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) throw new Error(file.name + ": use an MP4, WebM or MOV video.");
+  if (file.size > 50 * 1048576) throw new Error(file.name + " is over 50 MB. Try a shorter or smaller video.");
+  msg("Uploading " + file.name + "… keep this screen open");
+  const r = await api("bubbleBgSign", { type: file.type, size: file.size });
+  if (sb && sb.storage && sb.storage.from) { const up = await sb.storage.from(r.bucket).uploadToSignedUrl(r.path, r.token, file, { contentType: file.type, upsert: true }); if (up.error) throw new Error("Upload failed: " + up.error.message); }
+  else { const res = await fetch(r.signedUrl, { method: "PUT", headers: { "content-type": file.type, "x-upsert": "true" }, body: file }); if (!res.ok) throw new Error("Upload failed (" + res.status + ")"); }
+  await act("bubbleBgAdd", { path: r.path, url: r.url, name: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").slice(0, 40) || "Video" });
+}
+function bbgWire() {
+  const sec = $(".bbgSec"); if (!sec) return;
+  const msg = (t, bad) => { const m = $("#bbgMsg"); if (!m) return; m.hidden = !t; m.textContent = t || ""; m.style.color = bad ? "var(--brand)" : ""; };
+  sec.querySelectorAll(".bbgCard video").forEach(v => {   // previews play while you point at them (or tap on a phone)
+    const card = v.closest(".bbgCard"); card.addEventListener("pointerenter", () => v.play().catch(() => {})); card.addEventListener("pointerleave", () => v.pause());
+    v.addEventListener("click", () => v.paused ? v.play().catch(() => {}) : v.pause());
+  });
+  const f = $("#bbgFile");
+  if (f) f.onchange = async () => {
+    const files = [...f.files]; f.value = ""; if (!files.length || BBGU.busy) return;
+    BBGU.busy = true; bbgRedraw(); let ok = 0, err = "";
+    for (const x of files) { try { await bbgUploadOne(x, t => { const m = $("#bbgMsg"); if (m) { m.hidden = false; m.textContent = t; } }); ok++; } catch (e) { err = (e && e.message) || "Upload failed"; } }
+    BBGU.busy = false; await refreshState().catch(() => {}); bbgRedraw();
+    const m2 = $("#bbgMsg"); if (m2) { m2.hidden = false; m2.textContent = err ? (ok ? "Added " + ok + ". " : "") + err : "Added " + ok + " video" + (ok === 1 ? "" : "s") + ". Tap Use this to make it the Bubbles default, or pick it in any meeting from Kit → Party → 🎬 Backgrounds."; }
+  };
+  sec.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+    if (d.bbguse) act("bubbleBgPick", { pick: d.bbguse }).then(() => { refreshState().catch(() => {}).then(() => { bbgRedraw(); mbgRefresh(); }); toast("Default Bubbles background changed"); }).catch(x => msg(x.message, true));
+    if (d.bbgren) { const v = bbgState().list.find(x => x.id === d.bbgren); if (!v) return; const card = b.closest(".bbgCard"), info = card.querySelector(".bbgInfo b");
+      info.innerHTML = `<input type="text" maxlength="40" class="bbgName" value="${esc(v.name)}">`; const inp = info.querySelector("input"); inp.focus(); inp.select();
+      const save = () => { const n = inp.value.trim(); if (!n || n === v.name) return bbgRedraw(); act("bubbleBgEdit", { id: v.id, name: n }).then(() => refreshState()).then(bbgRedraw).catch(x => msg(x.message, true)); };
+      inp.onkeydown = k => { if (k.key === "Enter") save(); if (k.key === "Escape") bbgRedraw(); }; inp.onblur = save; }
+    if (d.bbgdel) {
+      if (BBGU.armed !== d.bbgdel) { BBGU.armed = d.bbgdel; clearTimeout(BBGU.armT); BBGU.armT = setTimeout(() => { BBGU.armed = null; bbgRedraw(); }, 4000); return bbgRedraw(); }
+      BBGU.armed = null; act("bubbleBgRemove", { id: d.bbgdel }).then(() => refreshState()).then(() => { bbgRedraw(); toast("Video deleted"); mbgRefresh(); }).catch(x => msg(x.message, true));
+    }
+  };
+}
+const _openOwnerPanel31 = openOwnerPanel;
+openOwnerPanel = function (tab) {
+  const r = _openOwnerPanel31.apply(this, arguments);
+  try {
+    if (ownerTab === "brand" && !$(".bbgSec")) {
+      const col = $("[data-bcolors]"), after = col && col.closest(".sec");
+      if (after) { after.insertAdjacentHTML("afterend", bbgOwnerHtml()); bbgWire(); }
+    }
+  } catch (e) { console.warn("bubbles background settings", e); }
+  return r;
+};
+
+/* shortcut from Room style (Talk → People → Room style) to the backgrounds for the 4-squares view */
+function mbgOpenKit(w) { MBGU.where = w; XK.tool.party = "mbg"; try { kitTab = "party"; } catch (e) {} const k = $("#kit"); if (!k || k.hidden) $("#bKit").click(); else renderKit(); }
+const _renderStyleModal31 = renderStyleModal;
+renderStyleModal = function () {
+  const r = _renderStyleModal31.apply(this, arguments);
+  try { const tabs = $("#stTabs"); if (tabs && mbgCan() && !$("#stMbg")) { tabs.insertAdjacentHTML("afterend", '<button type="button" class="btn small" id="stMbg">🎬 Animated or video background (everyone at once)</button>');
+    $("#stMbg").onclick = () => { $("#mStyle").hidden = true; mbgOpenKit("gal"); }; } } catch (e) {}
+  return r;
+};
+
+/* ================= 16 more Interface Looks (3D & 4D) + Depth intensity + 4D motion =================
+   Owner settings → Logos & themes → Interface Look & 3D Depth. From the owner's 3D/4D style pack, adapted to wecamIvan's
+   real panels (cards, the meeting bar, drawers, Kit, tiles). Saved in branding.look / branding.depth / branding.motion4d,
+   so everyone sees the owner's pick. */
+const WCI_LOOKS = [{"id": "wci-obsidian-glass", "name": "Obsidian Glass (3D)", "mode": "3D Glass", "desc": "Dark volcanic glass with a sky-blue edge", "surface": "rgba(10,14,24,0.84)", "border": "rgba(148,163,184,0.22)", "accent": "#38bdf8"}, {"id": "wci-frosted-ice", "name": "Frosted Ice (3D)", "mode": "3D Glass", "desc": "Pale frosted panels with an icy glow", "surface": "rgba(30,46,72,0.56)", "border": "rgba(186,230,253,0.38)", "accent": "#7dd3fc"}, {"id": "wci-carbon-bevel", "name": "Carbon Bevel (3D)", "mode": "3D Architectural", "desc": "Carbon-fibre panels with a hard bevelled edge", "surface": "rgba(18,20,24,0.92)", "border": "rgba(255,255,255,0.14)", "accent": "#cbd5e1"}, {"id": "wci-liquid-aurora", "name": "Liquid Aurora (4D)", "mode": "4D Chromatic", "desc": "Teal and violet light that slowly flows", "surface": "rgba(16,24,48,0.68)", "border": "rgba(94,234,212,0.35)", "accent": "#5eead4"}, {"id": "wci-brushed-titanium", "name": "Brushed Titanium (3D)", "mode": "3D Metallic", "desc": "Brushed metal with a bright top edge", "surface": "linear-gradient(145deg, rgba(45,52,64,0.82), rgba(22,26,34,0.9))", "border": "rgba(226,232,240,0.28)", "accent": "#e2e8f0"}, {"id": "wci-hologram-grid", "name": "Hologram Grid (4D)", "mode": "4D Chromatic", "desc": "Cyan hologram lines on deep blue", "surface": "rgba(10,20,38,0.62)", "border": "rgba(34,211,238,0.48)", "accent": "#22d3ee"}, {"id": "wci-emerald-vault", "name": "Emerald Vault (3D)", "mode": "3D Glass", "desc": "Deep green glass with an emerald rim", "surface": "rgba(8,28,24,0.84)", "border": "rgba(52,211,153,0.32)", "accent": "#34d399"}, {"id": "wci-rose-quartz", "name": "Rose Quartz (4D)", "mode": "4D Chromatic", "desc": "Soft pink crystal that shifts to violet", "surface": "rgba(42,18,32,0.72)", "border": "rgba(244,114,182,0.34)", "accent": "#f472b6"}, {"id": "wci-velvet-matte", "name": "Velvet Matte (3D)", "mode": "3D Minimal", "desc": "Quiet matte panels with a violet accent", "surface": "rgba(20,22,30,0.96)", "border": "rgba(148,163,184,0.1)", "accent": "#a78bfa"}, {"id": "wci-sapphire-prism", "name": "Sapphire Prism (3D)", "mode": "3D Glass", "desc": "Sapphire-blue glass that catches the light", "surface": "rgba(14,24,62,0.74)", "border": "rgba(96,165,250,0.38)", "accent": "#60a5fa"}, {"id": "wci-cyber-neon", "name": "Cyber Neon (4D)", "mode": "4D Chromatic", "desc": "Purple and blue neon glow", "surface": "rgba(18,10,32,0.8)", "border": "rgba(192,132,252,0.45)", "accent": "#c084fc"}, {"id": "wci-warm-bronze", "name": "Warm Bronze (3D)", "mode": "3D Metallic", "desc": "Dark bronze with a warm gold edge", "surface": "rgba(34,24,18,0.84)", "border": "rgba(251,191,36,0.28)", "accent": "#fbbf24"}, {"id": "wci-smoked-acrylic", "name": "Smoked Acrylic (3D)", "mode": "3D Glass", "desc": "Smoky see-through panels with big soft shadows", "surface": "rgba(24,28,36,0.58)", "border": "rgba(255,255,255,0.2)", "accent": "#94a3b8"}, {"id": "wci-slate-monolith", "name": "Slate Monolith (3D)", "mode": "3D Architectural", "desc": "Solid slate blocks with a teal accent", "surface": "rgba(15,23,42,0.92)", "border": "rgba(71,85,105,0.5)", "accent": "#2dd4bf"}, {"id": "wci-solar-gold", "name": "Solar Gold (4D)", "mode": "4D Chromatic", "desc": "Golden glow that warms to orange", "surface": "rgba(38,28,12,0.78)", "border": "rgba(250,204,21,0.36)", "accent": "#facc15"}, {"id": "wci-deep-horizon", "name": "Deep Horizon (3D)", "mode": "3D Glass", "desc": "Night-sea blue with a sky-blue horizon line", "surface": "rgba(6,16,30,0.86)", "border": "rgba(56,189,248,0.3)", "accent": "#38bdf8"}];
+WCI_LOOKS.forEach(l => { LOOK_MODES[l.id] = { name: l.name, desc: l.mode + " · " + l.desc, wci: l }; });
+const WCI_DEPTHS = [["standard", "Standard"], ["elevated", "Elevated"], ["floating", "Floating"]];
+function wciMotionOn(b) { b = b || brand(); const L = LOOK_MODES[b.look], m = b.motion4d || "auto"; if (m === "on") return true; if (m === "off") return false; return !!(L && L.wci && L.wci.mode.startsWith("4D")); }
+const _applyLook32 = applyInterfaceLookAndTheme;
+applyInterfaceLookAndTheme = function () {
+  _applyLook32.apply(this, arguments);
+  const b = brand(), root = document.documentElement, L = LOOK_MODES[b.look];
+  if (L && L.wci) root.dataset.wci = "1"; else delete root.dataset.wci;
+  const d = ["elevated", "floating"].includes(b.depth) ? b.depth : ""; if (d) root.dataset.depth = d; else delete root.dataset.depth;
+  if (wciMotionOn(b)) root.dataset.motion4d = "1"; else delete root.dataset.motion4d;
+};
+const _lookControls32 = lookAndInterfaceControls;
+lookAndInterfaceControls = function () {
+  const html = _lookControls32.apply(this, arguments), b = brand(), cur = b.look || "stage";
+  const cut = html.lastIndexOf('<div class="sec">', html.indexOf("<b>Site colours")); if (cut < 0) return html;
+  const card = ([k, v]) => `<button type="button" class="stcard${cur === k ? " on" : ""}${v.wci ? " wciCard" : ""}" data-blook="${k}">${v.wci ? `<span class="wciSw" style="background:${v.wci.surface};border-color:${v.wci.border}"><i style="background:${v.wci.accent}"></i><em>${v.wci.mode.startsWith("4D") ? "4D" : "3D"}</em></span>` : ""}<b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`;
+  const all = Object.entries(LOOK_MODES), classic = all.filter(([, v]) => !v.wci), pack = all.filter(([, v]) => v.wci);
+  const depth = ["elevated", "floating"].includes(b.depth) ? b.depth : "standard", mo = b.motion4d || "auto";
+  return `<div class="sec">
+    <b>Interface Look &amp; 3D Depth</b>
+    <p class="note">Changes the look of the whole app for everyone: panels, buttons, the meeting bar and video tiles.</p>
+    <span class="lbl">Classic looks</span><div class="stylegrid">${classic.map(card).join("")}</div>
+    <span class="lbl">3D &amp; 4D styles (${pack.length})</span><div class="stylegrid wciGrid">${pack.map(card).join("")}</div>
+    <div class="row wciOpts"><label>Depth <select id="wciDepth">${WCI_DEPTHS.map(([k, n]) => `<option value="${k}"${depth === k ? " selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>4D motion <select id="wciMotion"><option value="auto"${mo === "auto" ? " selected" : ""}>Automatic (on for 4D styles)</option><option value="on"${mo === "on" ? " selected" : ""}>On</option><option value="off"${mo === "off" ? " selected" : ""}>Off</option></select></label></div>
+    <p class="note">Depth makes the 3D &amp; 4D styles' panels sit higher, with bigger shadows and a lift when you point at a card. 4D motion slowly shifts the edge light between two colours. It turns itself off for anyone whose device asks for less motion.</p>
+  </div>
+  ` + html.slice(cut);
+};
+const _openOwnerPanel32 = openOwnerPanel;
+openOwnerPanel = function () {
+  const r = _openOwnerPanel32.apply(this, arguments);
+  try {
+    const d = $("#wciDepth"), m = $("#wciMotion");
+    if (d) d.onchange = () => brandSave({ depth: d.value }, "Depth changed");
+    if (m) m.onchange = () => brandSave({ motion4d: m.value }, "4D motion changed");
+  } catch (e) { console.warn("look options", e); }
+  return r;
+};
+try { applyInterfaceLookAndTheme(); } catch (e) {}
 
 /* ================= START ================= */
 (async()=>{
