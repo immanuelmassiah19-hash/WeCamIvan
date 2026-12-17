@@ -1433,6 +1433,32 @@ html[data-wci][data-motion4d] .card,html[data-wci][data-motion4d] .bar,html[data
 .gate33st{font-size:13px;color:var(--mute);margin:10px auto 0}
 .gate33st b{color:var(--ink)}
 .spkRow[hidden]{display:none!important}
+/* computers: sideways rows show a thin scrollbar when you point at them, and a grab cursor (kit34) */
+@media (hover:hover) and (pointer:fine){
+  #kit .kTabs,.stGroups,.stSecs,#meet[data-bar="tabs"] .bar,#barTray,#tabTray,#seats4,#song4 .sgFaces,#wbBar{scrollbar-width:thin;scrollbar-color:transparent transparent}
+  #kit .kTabs:hover,.stGroups:hover,.stSecs:hover,#meet[data-bar="tabs"] .bar:hover,#barTray:hover,#tabTray:hover,#seats4:hover,#song4 .sgFaces:hover,#wbBar:hover{scrollbar-color:color-mix(in srgb,var(--ink) 35%,transparent) transparent}
+  #kit .kTabs::-webkit-scrollbar,.stGroups::-webkit-scrollbar,.stSecs::-webkit-scrollbar{display:block;height:6px}
+  #kit .kTabs:hover::-webkit-scrollbar-thumb,.stGroups:hover::-webkit-scrollbar-thumb,.stSecs:hover::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 35%,transparent);border-radius:3px}
+}
+.hsDragging,.hsDragging *{cursor:grabbing!important;user-select:none!important;scroll-behavior:auto!important}
+/* lobby: the device picker never gets cut off on small screens (kit33) */
+.preview.gateOn{aspect-ratio:auto;min-height:220px}
+.preview.gateOn .gate{position:relative;inset:auto;min-height:220px}
+.preview.gateOn #pv{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:600px){.gate33 .logo{display:none}.gate33 p{margin:4px auto 10px;font-size:14px}.gate33btns .btn{padding:8px 12px}}
+/* Full Sensor + tap to focus (kit35) */
+.tile.fsv video{object-fit:contain!important;background:#000}
+.preview.fsv #pv{object-fit:contain;background:#000}
+.camx{display:grid;gap:6px;margin:2px 0 6px}
+.camx .tog{display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px;line-height:1.4}
+.camx .tog input{margin-top:3px;flex:0 0 auto}
+.camx .tog[hidden]{display:none}
+.fsNow{color:var(--mute);font-size:12px;margin-left:26px}
+.fsNow:empty{display:none}
+.tfRing{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid #ffd54a;border-radius:10px;pointer-events:none;z-index:5;animation:tfRing 1s ease-out forwards;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.tfRing.auto{border-radius:50%;color:#ffd54a;font:700 10px/60px Inter,sans-serif;text-align:center;letter-spacing:.06em}
+@keyframes tfRing{0%{transform:scale(1.35);opacity:0}15%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.tfRing{animation:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -8936,7 +8962,7 @@ async function devStart(kind, id) {
 function devLobbyState() {
   const lob = $("#lobby"); if (!lob || lob.hidden || inMeet) return;
   const v = devLive("video"), a = devLive("audio");
-  const gate = $("#gate"); if (gate) gate.hidden = !!v;
+  const gate = $("#gate"); if (gate) { gate.hidden = !!v; const pv = gate.closest(".preview"); if (pv) pv.classList.toggle("gateOn", !v); }
   const st = $("#gateDevs"); if (st) st.innerHTML = a ? `🎙 Microphone ready: <b>${esc(a.label || "microphone")}</b>` : "";
   const j = $("#join"); if (j) j.disabled = !(v || a);
   const fx = $("#lobbyFx"); if (fx) fx.disabled = !v;
@@ -9055,6 +9081,212 @@ reviveTrack = async function (kind, force) {
   try { listDevices(); } catch (e) {}
   return r;
 };
+
+/* ================= Mouse & trackpad on computers (Windows, Mac, Chromebook) =================
+   Rows that scroll sideways (the Kit's tabs, the meeting bar in tabs mode, Room style groups, seat rows…) were made for
+   finger swipes. On a computer:
+   • the mouse wheel now scrolls them sideways,
+   • you can click-and-drag them like on a phone,
+   • a thin scrollbar shows when you point at them.
+   Works for every sideways row, including ones added later. */
+const HS = { drag: null, eatClick: false };
+function hsIsX(el) {
+  if (!el || el.nodeType !== 1 || el === document.body || el === document.documentElement) return false;
+  const cs = getComputedStyle(el);
+  return (cs.overflowX === "auto" || cs.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 2;
+}
+function hsCanY(el) { const cs = getComputedStyle(el); return (cs.overflowY === "auto" || cs.overflowY === "scroll") && el.scrollHeight > el.clientHeight + 2; }
+function hsFind(t) { for (let el = t; el && el !== document.body; el = el.parentElement) { if (hsIsX(el)) return el; if (hsCanY(el)) return null; } return null; }
+function hsSkip(t) { return !!(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"],[draggable="true"],.noHs,canvas,video')); }
+document.addEventListener("wheel", e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;     // pinch-zoom or a real sideways swipe: leave it alone
+  const el = hsFind(e.target); if (!el) return;
+  const step = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientWidth : 1);
+  const before = el.scrollLeft; el.scrollLeft += step;
+  if (el.scrollLeft !== before) e.preventDefault();                     // only take over while there's room to scroll
+}, { passive: false });
+document.addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse" || e.button !== 0 || hsSkip(e.target)) return;
+  const el = hsFind(e.target); if (!el) return;
+  HS.drag = { el, x: e.clientX, left: el.scrollLeft, moved: false, id: e.pointerId };
+}, true);
+document.addEventListener("pointermove", e => {
+  const d = HS.drag; if (!d || e.pointerId !== d.id) return;
+  const dx = e.clientX - d.x;
+  if (!d.moved && Math.abs(dx) < 6) return;
+  if (!d.moved) { d.moved = true; d.el.classList.add("hsDragging"); try { window.getSelection().removeAllRanges(); } catch (x) {} }
+  d.el.scrollLeft = d.left - dx; e.preventDefault();
+}, true);
+function hsEnd(e) {
+  const d = HS.drag; if (!d || (e && e.pointerId !== d.id)) return; HS.drag = null;
+  d.el.classList.remove("hsDragging");
+  if (d.moved) { HS.eatClick = true; setTimeout(() => HS.eatClick = false, 60); }
+}
+document.addEventListener("pointerup", hsEnd, true);
+document.addEventListener("pointercancel", hsEnd, true);
+document.addEventListener("click", e => { if (HS.eatClick) { HS.eatClick = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // a drag isn't a tap
+/* keyboard: arrow keys move a focused sideways row */
+document.addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const t = document.activeElement; if (!t || hsSkip(t)) return;
+  const el = hsFind(t); if (!el || !/^(BUTTON|A)$/.test(t.tagName)) return;
+  const sib = e.key === "ArrowRight" ? t.nextElementSibling : t.previousElementSibling;
+  if (sib && sib.focus && /^(BUTTON|A)$/.test(sib.tagName)) { e.preventDefault(); sib.focus(); sib.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+});
+
+/* ================= Tap to focus + Full Sensor =================
+   • Tap to focus: tap your own video (lobby preview, your tile, the self view) and the camera focuses and sets its
+     brightness for that spot. Double-tap goes back to automatic. Shown only on cameras that allow it (most Android
+     phones in Chrome and the Android app; iPhone browsers and most computer webcams don't let websites focus).
+   • Full Sensor (optional, Settings → Camera): instead of cutting the picture down to widescreen, wecamIvan uses the
+     whole shape of your camera's sensor (most phones are 4:3) and zooms out as wide as the camera allows. Everyone
+     sees your whole picture: your tile shows it uncropped on every screen.                                          */
+const CX = { tfT: 0, last: 0, sig: "" };
+function fsKey() { return "wecam.fullsensor." + (ME && ME.id || "anon"); }
+function fsOn() { try { return localStorage.getItem(fsKey()) === "1"; } catch (e) { return false; } }
+function tfKey() { return "wecam.tapfocus." + (ME && ME.id || "anon"); }
+function tfOn() { try { return localStorage.getItem(tfKey()) !== "0"; } catch (e) { return true; } }
+function camT() { const t = stream?.getVideoTracks()[0]; return t && t.readyState === "live" ? t : null; }
+function camCaps(t) { try { return t && t.getCapabilities ? t.getCapabilities() : {}; } catch (e) { return {}; } }
+
+/* ---- Full Sensor ---- */
+function fsShape(t) {
+  const c = camCaps(t), W = c.width && c.width.max, H = c.height && c.height.max;
+  if (W && H && W > 0 && H > 0) return { ratio: W / H, W, H, known: true };
+  return { ratio: isPhone ? 4 / 3 : 16 / 9, W: 0, H: 0, known: false };      // iPhone Safari doesn't say: phone sensors are 4:3
+}
+async function fsApply(t) {
+  t = t || camT(); if (!t || !t.applyConstraints) return false;
+  const q = (typeof QUALITY !== "undefined" && QUALITY[D.rules.quality]) || [1280, 720];
+  const sh = fsShape(t);
+  let h = q[1], w = Math.round(h * sh.ratio);                                   // same height as the quality setting, the sensor's own shape
+  if (sh.H && h > sh.H) { h = sh.H; w = Math.round(h * sh.ratio); }
+  const c = camCaps(t), base = { width: { ideal: w }, height: { ideal: h }, aspectRatio: { ideal: sh.ratio } };
+  if (c.resizeMode && c.resizeMode.includes && c.resizeMode.includes("none")) base.resizeMode = { ideal: "none" };   // whole frames, no crop
+  try { await t.applyConstraints(base); } catch (e) { try { await t.applyConstraints({ aspectRatio: { ideal: sh.ratio } }); } catch (x) {} }
+  if (c.zoom && typeof c.zoom.min === "number") { try { await t.applyConstraints({ advanced: [{ zoom: c.zoom.min }] }); } catch (e) {} }   // widest view
+  return true;
+}
+const _applyQuality35 = applyQuality;
+applyQuality = function (force) {
+  if (fsOn() && camT()) { try { lastQ = D.rules.quality; } catch (e) {} fsApply(); return; }
+  return _applyQuality35.apply(this, arguments);
+};
+async function fsSet(on) {
+  try { localStorage.setItem(fsKey(), on ? "1" : "0"); } catch (e) {}
+  const t = camT();
+  if (t) {
+    if (on) await fsApply(t);
+    else { try { await t.applyConstraints({ aspectRatio: { ideal: 16 / 9 } }); } catch (e) {} _applyQuality35(true); }
+    if (inMeet && room && !screenTrack) { await new Promise(r => setTimeout(r, 400)); try { lkSwap("video", true); } catch (e) {} }
+  }
+  try { if (inMeet) broadcastState(); } catch (e) {}
+  camxSync(); setTimeout(camxSync, 900);
+  toast(on ? "Full Sensor on: everyone sees your camera's whole picture" : "Full Sensor off: widescreen picture");
+}
+const _myInfo35 = myInfo;
+myInfo = function () { const o = _myInfo35.apply(this, arguments); o.fs = !!(fsOn() && camOn && camT() && !screenTrack); return o; };
+
+/* every screen shows a Full Sensor person's whole picture (no cropping) */
+function fsTiles() {
+  try {
+    $$(".tile[data-id]").forEach(el => { const p = parts.get(el.dataset.id); el.classList.toggle("fsv", !!(p && p.fs && !el.classList.contains("screen"))); });
+    const pv = $("#pv"), box = pv && pv.closest(".preview"); if (box) box.classList.toggle("fsv", fsOn() && !!camT());
+  } catch (e) {}
+}
+setInterval(fsTiles, 700);
+
+/* ---- Tap to focus (improves the existing one: right spot even when the video is cropped, works on your own tile
+        anywhere in the meeting, re-tap any time, double-tap for automatic, can be switched off) ---- */
+function tfIos() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.wecamFocus); }
+function tfCan(t) {
+  t = t || camT(); if (!t) return false; if (tfIos()) return true;
+  const c = camCaps(t), sc = navigator.mediaDevices && navigator.mediaDevices.getSupportedConstraints ? navigator.mediaDevices.getSupportedConstraints() : {};
+  const fm = c.focusMode || [], em = c.exposureMode || [];
+  return !!((sc.pointsOfInterest || c.pointsOfInterest) && (fm.length || em.length)) || fm.includes("single-shot");
+}
+/* where on the camera picture was tapped (handles cropping, letterboxing and the mirror) */
+function tfPoint(v, cx, cy) {
+  const r = v.getBoundingClientRect(), vw = v.videoWidth, vh = v.videoHeight; if (!r.width) return null;
+  let x, y;
+  if (vw && vh) {
+    const fit = getComputedStyle(v).objectFit, s = fit === "contain" ? Math.min(r.width / vw, r.height / vh) : fit === "fill" ? 0 : Math.max(r.width / vw, r.height / vh);
+    if (s) { const dw = vw * s, dh = vh * s; x = (cx - r.left - (r.width - dw) / 2) / dw; y = (cy - r.top - (r.height - dh) / 2) / dh; }
+  }
+  if (x === undefined) { x = (cx - r.left) / r.width; y = (cy - r.top) / r.height; }
+  if (x < 0 || x > 1 || y < 0 || y > 1) return null;                 // tapped the black bars
+  const tf = getComputedStyle(v).transform; let mir = v.classList.contains("mirror");
+  if (tf && tf !== "none") { const m = tf.match(/matrix\(([^,]+)/); if (m) mir = parseFloat(m[1]) < 0; }
+  if (mir) x = 1 - x;
+  return { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000 };
+}
+tapFocus = async function (v, cx, cy) {
+  const t = afTrack(); if (!t || !tfOn() || !tfCan(t)) return;
+  const now = Date.now(), dbl = now - CX.last < 320; CX.last = now;
+  clearTimeout(CX.tfT); AF.busy = false;
+  if (dbl) { afRing(cx, cy); try { await camAutofocus(t, true); } catch (e) {} toast("Focus back to automatic"); return; }
+  const p = tfPoint(v, cx, cy); if (!p) return;
+  afRing(cx, cy);
+  const c = afCaps(t), fm = c.focusMode || [], em = c.exposureMode || [];
+  const sc = navigator.mediaDevices.getSupportedConstraints ? navigator.mediaDevices.getSupportedConstraints() : {};
+  if (!((sc.pointsOfInterest || c.pointsOfInterest) || fm.includes("single-shot")) && tfIos()) { try { window.webkit.messageHandlers.wecamFocus.postMessage({ x: p.x, y: p.y, back: camFacingNow() === "environment" }); } catch (e) {} return; }
+  const adv = { pointsOfInterest: [{ x: p.x, y: p.y }] };
+  if (fm.includes("single-shot")) adv.focusMode = "single-shot"; else if (fm.includes("continuous")) adv.focusMode = "continuous";
+  if (em.includes("single-shot")) adv.exposureMode = "single-shot"; else if (em.includes("continuous")) adv.exposureMode = "continuous";
+  AF.busy = true;
+  try { await t.applyConstraints({ advanced: [adv] }); } catch (e) {}
+  CX.tfT = setTimeout(() => { AF.busy = false; }, 6000);              // keeps your spot; automatic focus resumes on a new camera or double-tap
+};
+/* your own tile anywhere in the meeting (gallery, speaker view, rooms) also takes a tap */
+const TFP = { down: null };
+document.addEventListener("pointerdown", e => {
+  const tile = e.target.closest && e.target.closest(".tile[data-id]");
+  TFP.down = tile && inMeet && tile.dataset.id === TAB && !tile.closest("#selfTile") && !e.target.closest("#pv,.pvWrap,#selfTile") ? { x: e.clientX, y: e.clientY, t: Date.now(), tile } : null;
+}, true);
+document.addEventListener("pointerup", e => {
+  const d = TFP.down; TFP.down = null; if (!d) return;
+  if (Date.now() - d.t > 400 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10) return;
+  if (e.target.closest && e.target.closest("button,a,input,select,textarea,label")) return;
+  if (d.tile.classList.contains("screen") || !camOn) return;
+  const v = d.tile.querySelector("video"); if (v) tapFocus(v, e.clientX, e.clientY);
+}, true);
+
+/* ---- the switches, under Camera in the lobby and in Settings ---- */
+function camxRow() {
+  return `<div class="camx">
+    <label class="tog"><input type="checkbox" class="fsTog"><span><b>Full Sensor</b>: use your camera's whole picture instead of cutting it to widescreen. Everyone sees all of it.</span></label>
+    <small class="fsNow"></small>
+    <label class="tog tfRow" hidden><input type="checkbox" class="tfTog"><span><b>Tap to focus</b>: tap your own video to focus there. Double-tap for automatic.</span></label>
+  </div>`;
+}
+function camxMount() { $$(".camrow").forEach(r => { if (!r.parentElement.querySelector(":scope > .camx")) r.insertAdjacentHTML("afterend", camxRow()); }); camxSync(); }
+function camxSync() {
+  const t = camT(), can = tfCan(t), s = t && t.getSettings ? t.getSettings() : {};
+  $$(".fsTog").forEach(x => x.checked = fsOn());
+  $$(".tfTog").forEach(x => x.checked = tfOn());
+  $$(".tfRow").forEach(x => x.hidden = !can);
+  const sh = t ? fsShape(t) : null;
+  const nice = r => Math.abs(r - 4 / 3) < .04 ? "4:3" : Math.abs(r - 16 / 9) < .04 ? "16:9" : Math.abs(r - 3 / 2) < .04 ? "3:2" : Math.abs(r - 1) < .04 ? "1:1" : r.toFixed(2) + ":1";
+  $$(".fsNow").forEach(x => {
+    if (!t || !s.width) { x.textContent = ""; return; }
+    let msg = "Now: " + s.width + "×" + s.height + " (" + nice(s.width / s.height) + ")";
+    if (sh && sh.known) msg += Math.abs(sh.ratio - 16 / 9) < .04 ? " · this camera's sensor is already widescreen" : " · sensor shape " + nice(sh.ratio);
+    x.textContent = msg;
+  });
+}
+document.addEventListener("change", e => {
+  if (e.target.matches(".fsTog")) fsSet(e.target.checked);
+  if (e.target.matches(".tfTog")) { try { localStorage.setItem(tfKey(), e.target.checked ? "1" : "0"); } catch (x) {} camxSync(); }
+});
+camxMount();
+const _listDevices35 = listDevices;
+listDevices = async function () { const r = await _listDevices35.apply(this, arguments); camxMount(); return r; };
+/* a camera that was just opened gets Full Sensor straight away */
+const _devPut35 = devPut;
+devPut = function (kind, nt) { const r = _devPut35.apply(this, arguments); if (kind === "video" && fsOn()) fsApply(nt).then(camxSync); else setTimeout(camxSync, 300); return r; };
+const _revive35 = reviveTrack;
+reviveTrack = async function (kind) { const r = await _revive35.apply(this, arguments); if (kind === "video" && r && fsOn()) { await fsApply(); camxSync(); } return r; };
+setInterval(() => { if (document.hidden) return; const sig = (camT() ? camT().id : "") + fsOn(); if (sig !== CX.sig) { CX.sig = sig; camxSync(); } }, 1200);
 
 /* ================= START ================= */
 (async()=>{
