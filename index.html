@@ -1260,6 +1260,64 @@ body.glow4::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:
 .afRing{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid #ffd23f;border-radius:10px;pointer-events:none;z-index:80;animation:afR .9s ease-out forwards}
 @keyframes afR{0%{transform:scale(1.5);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.afRing{animation:none;opacity:.9}}
+/* Beam */
+.beam4{display:flex;flex-direction:column;gap:6px;min-width:220px}
+.beam4 .bmHead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.beam4 .bmHead small{opacity:.7;font-size:11px}
+.beam4 .bmFiles{font-size:13px;overflow-wrap:anywhere}
+.beam4 .bmBar{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden}
+.beam4 .bmBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb000,#ff6b4a);transition:width .2s}
+.beam4 .bmTxt{font-size:12px;opacity:.85;font-variant-numeric:tabular-nums}
+.beam4 .bmTxt.bad{color:#ff7b72;opacity:1}
+.beam4 .bmBtns,.beam4 .bmLinks{display:flex;gap:6px;flex-wrap:wrap}
+.beam4 .bmLinks a{text-decoration:none}
+/* Tabs bottom bar */
+#meet[data-bar="tabs"] .bar{justify-content:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+#meet[data-bar="tabs"] .bar::-webkit-scrollbar{display:none}
+.tab4{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:6px 10px;border:0;border-radius:14px;background:rgba(255,255,255,.06);color:inherit;cursor:pointer;font:inherit;position:relative;flex:0 0 auto}
+.tab4 i{font-style:normal;font-size:19px;line-height:1}
+.tab4 span{font-size:11px;opacity:.85;white-space:nowrap}
+.tab4.on{background:var(--accent,#ff6b4a);color:#fff}
+.tab4.dot::after{content:"";position:absolute;top:5px;right:12px;width:8px;height:8px;border-radius:50%;background:#ff4d4d}
+#tabTray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px;padding:10px 12px;max-width:calc(100vw - 24px);overflow-x:auto;background:rgba(20,22,31,.94);backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45);scroll-snap-type:x proximity}
+#tabTray::before{content:attr(data-label);position:absolute;top:-22px;left:14px;font-size:11px;opacity:.7}
+#tabTray .tb{flex:0 0 auto;scroll-snap-align:start}
+#tabTray .hid4{display:none!important}
+@media (max-width:600px){.tab4{min-width:54px;padding:6px 6px}.tab4 span{font-size:10px}}
+#stand4{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:25;background:rgba(20,22,31,.92);color:#fff;border-radius:999px;padding:6px 16px;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#stand4.over{background:#b3261e}#stand4 small{opacity:.75;font-weight:400;margin-left:6px}
+.shelf4 .kQt span{overflow-wrap:anywhere}
+/* Soundboard */
+.sbGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:8px 0}
+.sbGrid button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid rgba(128,128,128,.3);border-radius:12px;background:rgba(255,255,255,.05);color:inherit;cursor:pointer;font:inherit}
+.sbGrid button:active{transform:scale(.95);background:rgba(255,176,0,.2)}
+.sbGrid i{font-style:normal;font-size:22px}.sbGrid span{font-size:11px;text-align:center;line-height:1.2}
+.sbFloat{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(20,22,31,.9);color:#fff;padding:6px 14px;border-radius:999px;z-index:60;pointer-events:none;animation:sbF 1.8s ease-out forwards}
+@keyframes sbF{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+/* Bubbles */
+#bub4{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 30% 20%,#1b2340,#0b0e1a);overflow:hidden;touch-action:none}
+#bub4 .bubTop{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#fff;font-size:13px;z-index:2}
+#bub4 .bubTop span{opacity:.75;flex:1;min-width:180px}
+#bub4 .bubP{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;transition:left .25s,top .25s}
+#bub4 .bubP.bubMe{cursor:grab;transition:none;z-index:2}
+#bub4 .bubP video{width:clamp(64px,10vw,110px);aspect-ratio:1;object-fit:cover;border-radius:50%;background:#222;border:3px solid rgba(255,255,255,.35);box-shadow:0 0 0 8px rgba(130,180,255,.12),0 0 40px rgba(130,180,255,.25)}
+#bub4 .bubP.bubMe video{border-color:#ffb000}
+#bub4 .bubP.priv video{border-color:#a78bfa;box-shadow:0 0 0 10px rgba(167,139,250,.25)}
+#bub4 .bubP.mega video{border-color:#ff4d4d;box-shadow:0 0 0 10px rgba(255,77,77,.3)}
+#bub4 .bubP b{font-size:12px;background:rgba(0,0,0,.45);padding:1px 8px;border-radius:8px}
+#bub4 .bubP small{font-size:10px;opacity:.7}
+/* Consensus */
+.consBar{height:10px;border-radius:5px;background:linear-gradient(90deg,#f87171,#fbbf24,#5eead4);position:relative;margin:6px 0}
+.consBar i{position:absolute;top:-4px;width:4px;height:18px;background:#fff;border-radius:2px;transform:translateX(-2px);left:0}
+.consBar i{left:auto}
+.consDist{display:flex;align-items:flex-end;gap:4px;height:50px}
+.consDist span{flex:1;background:rgba(255,176,0,.6);border-radius:4px 4px 0 0;min-height:2px}
+/* Stage notes */
+#sn4{position:absolute;inset:0;pointer-events:none;z-index:4}
+.sn4{position:absolute;pointer-events:auto;background:#ffd23f;color:#111;font-weight:600;font-size:13px;padding:5px 26px 5px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:grab;touch-action:none;max-width:60%}
+.sn4 button{position:absolute;right:4px;top:3px;border:0;background:none;cursor:pointer;font-size:14px}
+/* Look sync */
+body.look4 #meet video{filter:var(--look4)}
 </style>
 </head>
 <body>
@@ -2548,7 +2606,7 @@ function addFileMsg(from,f,priv,mine,toName,id,fromKey){
 $("#chatFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const R=D.rules,max=(R.fileMB||0)*1048576;
   if(!R.files&&!isOwner())return toast("The owner has turned off file sharing");if(f.size>max&&!isOwner())return toast("Files can be up to "+R.fileMB+" MB");
   const to=$("#chatTo").value,p=parts.get(to);
-  if(!room||!room.localParticipant.sendFile)return toast(room&&room.isAgora?"Sending files isn't available in meetings that run on Agora yet. Share a link instead.":"File sharing needs the latest video tools. Reload wecamIvan.");
+  if(!room||!room.localParticipant.sendFile)return toast("File sharing needs the latest video tools. Reload wecamIvan.");
   const opt={topic:"wecam-file",attributes:{priv:to?"1":"0"}};if(to)opt.destinationIdentities=[to];
   toast("Sending "+f.name+"…");
   room.localParticipant.sendFile(f,opt).then(()=>{const rd=new FileReader();rd.onload=()=>addFileMsg(ME.name,{name:f.name.slice(0,120),size:f.size,data:rd.result},!!to,true,p?.name,uid(8),TAB);rd.readAsDataURL(f)}).catch(()=>toast("That file couldn't be sent."))};
@@ -3914,7 +3972,7 @@ function openStreamModal(){if(!hostLike())return;$("#mStream").hidden=false;rend
 function renderStreamModal(){const box=$("#streamBody"),M0=meetingRec(),R=D.rules,own=isOwner(),agora=M0.provider==="agora"||M0.provider==="cf";
   const lay=box._lay||"scene",clear=!!box._clear,link=obsLink(lay,clear),live=M0.stream&&M0.stream.id;
   box.innerHTML=`<h2>OBS &amp; livestream</h2>
-    ${R.obs||own?`<div class="sec2"><b>Show this meeting in OBS</b>${agora?'<p class="note">OBS works with meetings on LiveKit. This meeting runs on Agora.</p>':`
+    ${R.obs||own?`<div class="sec2"><b>Show this meeting in OBS</b>${false?'':`
       ${link?`<label>Layout<select id="obLay"><option value="scene"${lay==="scene"?" selected":""}>Room style (what everyone sees)</option><option value="speaker"${lay==="speaker"?" selected":""}>Speaker: whoever is talking, big</option><option value="gallery"${lay==="gallery"?" selected":""}>Grid of everyone</option></select></label>
       <label class="tog"><input type="checkbox" id="obClear"${clear?" checked":""}> See-through background (for overlays)</label>
       <div class="linkbox"><input readonly id="obLink" value="${esc(link)}"><button class="btn small primary" id="obCopy">Copy</button></div>
@@ -3922,7 +3980,7 @@ function renderStreamModal(){const box=$("#streamBody"),M0=meetingRec(),R=D.rule
       <details class="note"><summary>How to add it to OBS</summary><ol><li><b>With the plugin:</b> in OBS open <b>Tools → Scripts</b>, press <b>+</b> and pick <b>wecamIvan-obs.lua</b>. Paste the link and press <b>Add to my scene</b>.</li><li><b>Without the plugin:</b> in OBS press <b>+</b> under Sources → <b>Browser</b>. Paste the link, set width 1920 and height 1080, and tick <b>Control audio via OBS</b>.</li></ol><p>Anyone with this link can watch, so keep it private. Make a new link to stop an old one.</p></details>`
       :`<p class="note">OBS (or any app with a browser source) can show this meeting live, with everyone's video and sound. The link is private to you.</p><button class="btn small primary" id="obMake">Create OBS link</button>`}`}</div>`:""}
     ${R.livestream||own?`<div class="sec2"><b>Livestream to YouTube and others</b>${!R.livestream?'<p class="note">Only you can see this: livestreaming is switched off in App rules. It needs LiveKit Egress (a paid LiveKit plan or your own server with Egress).</p>':""}
-      ${agora?'<p class="note">Livestreaming works with meetings on LiveKit. This meeting runs on Agora.</p>':live?`<p class="vstat ok"><i></i><span>● Live now</span></p><button class="btn small danger" id="lsStop">Stop livestream</button>`:`
+      ${agora?'<p class="note">The Go live button works with meetings on LiveKit. This meeting runs on '+(M0.provider==="cf"?"Cloudflare":"Agora")+'. To stream it for free, add the OBS link above to OBS, then go live from OBS to YouTube, Facebook or Twitch.</p>':live?`<p class="vstat ok"><i></i><span>● Live now</span></p><button class="btn small danger" id="lsStop">Stop livestream</button>`:`
       <label>Where to<select id="lsPlat"><option value="rtmp://a.rtmp.youtube.com/live2">YouTube</option><option value="rtmps://live-api-s.facebook.com:443/rtmp">Facebook</option><option value="rtmp://live.twitch.tv/app">Twitch</option><option value="rtmps://global-live.mux.com:443/app">Mux</option><option value="">Other (enter the full address)</option></select></label>
       <label>Server address<input id="lsUrl" value="rtmp://a.rtmp.youtube.com/live2" autocomplete="off"></label>
       <label>Stream key<input id="lsKey" type="password" autocomplete="off" placeholder="From your platform's live dashboard"></label>
@@ -4033,7 +4091,7 @@ async function obsBoot(){
   try{if(egress){tk={token:q.get("token"),url:q.get("url")};const pl=JSON.parse(atob(tk.token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));meetingId=pl.video&&pl.video.room;layout="scene";try{info=await api("obsInfo",{meetingId})}catch(e){}}
     else{meetingId=h.get("obs");tk=await api("obsJoin",{meetingId,key:h.get("k")});info=tk}}
   catch(e){say(e.message);return true}
-  const r=new LK.Room({adaptiveStream:false,dynacast:false}),E=LK.RoomEvent,S=LK.Track.Source,spk=new Map();let started=false;
+  const r=(tk.provider==="agora"||tk.provider==="cf")?obsRoom(tk,h.get("k")):new LK.Room({adaptiveStream:false,dynacast:false}),E=LK.RoomEvent,S=LK.Track.Source,spk=new Map();let started=false;
   const people=()=>[...r.remoteParticipants.values()].filter(p=>{let md={};try{md=JSON.parse(p.metadata||"{}")}catch(e){}if(md.obs||md.waiting||(p.permissions&&p.permissions.hidden))return false;
     const b=info.breakout;if(b&&b.open&&b.assign&&b.assign[md.who]&&b.assign[md.who]!=="main")return false;return true});
   const mk=(p,src)=>{const d=document.createElement("div"),pub=p.getTrackPublication(src),t=pub&&pub.track&&!pub.isMuted?pub.track:null;d.className="tile obs"+(t?"":" camoff")+(spk.get(p.identity)>performance.now()?" talk":"");d.dataset.id=p.identity;let md={};try{md=JSON.parse(p.metadata||"{}")}catch(e){}
@@ -7374,6 +7432,627 @@ async function tapFocus(v,cx,cy){const t=afTrack();if(!t||AF.busy)return;const c
   /* go back to following the action after a few seconds */
   setTimeout(()=>{AF.busy=false;camAutofocus(afTrack(),true)},4000)}
 function afRing(x,y){const r=document.createElement("div");r.className="afRing";r.style.left=x+"px";r.style.top=y+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),900)}
+
+/* ================= Android app: calls ring the phone (push), ring follows Ring / Vibrate / Silent ================= */
+{const AN=window.WecamAndroid;
+if(AN&&typeof AN.pushToken==="function"){
+  let pushSent="";
+  const pushReg=()=>{try{if(!ME||ME.kind!=="acct")return;const t=AN.pushToken();if(!t)return;const k=ME.id+"|"+t;if(pushSent===k)return;pushSent=k;api("pushRegister",{token:t}).catch(()=>{pushSent=""})}catch(e){}};
+  window.wecamPushToken=()=>{pushSent="";pushReg()};
+  /* signing out: stop calls ringing this phone */
+  const lo=$("#logout");if(lo)lo.addEventListener("click",()=>{try{const t=AN.pushToken();if(t)api("pushUnregister",{token:t}).catch(()=>{})}catch(e){}pushSent=""},true);
+  /* in-app ringing goes through the phone, so it follows the phone's ring setting */
+  if(typeof AN.ringStart==="function"){
+    const _playRingA=playRing;playRing=function(){stopRing();try{const pop=$("#callPop"),id=pop&&pop.dataset.mid,m=id&&D.meetings[id],c=m&&m.call,u=c&&D.users[c.from];
+      AN.ringStart(id||"",u?u.name:"Someone",!!(c&&c.video));ringAudio={stop(){try{AN.ringStop()}catch(e){}}}}catch(e){return _playRingA.apply(this,arguments)}};
+    window.wecamRingAgain=()=>{if($("#callPop"))playRing()};
+  }
+  /* Answer / open from the phone's call notification */
+  const callIntent=()=>{if(!ME||ME.kind!=="acct"||!D||!D.meetings)return;let raw="";try{raw=AN.takeCall()}catch(e){}if(!raw)return;let c;try{c=JSON.parse(raw)}catch(e){return}
+    const m=D.meetings[c.mid];
+    if(!m||!m.call||m.call.to!==ME.id||m.ended||m.call.state!=="ringing"){toast("That call has ended.");return}
+    if(c.act==="answer"){stopRing();const p=$("#callPop");if(p)p.remove();
+      act("callAnswer",{mid:c.mid,accept:true}).then(()=>{try{closeDM()}catch(e){}$$(".modal").forEach(x=>x.hidden=true);enterCall(c.mid,!!c.video)}).catch(e=>toast(e.message))}
+    /* "show": the normal incoming call pop-up appears by itself */};
+  window.wecamCallIntent=callIntent;
+  const _onStateA=onState;onState=function(){const r=_onStateA.apply(this,arguments);try{pushReg();callIntent()}catch(e){}return r};
+}}
+
+/* ================= OBS on Cloudflare & Agora (hidden watch-only viewer) + files on Cloudflare & Agora ================= */
+/* The OBS page joins as an invisible extra person: it receives everyone's video and sound, never shows up and never sends. */
+function obsRoom(tk,key){
+  const Base=tk.provider==="cf"?CFRoom:AgoraRoom;
+  class ObsView extends Base{
+    constructor(t){super(t);this.obsView=true;this.obsKey=key;this.localParticipant.permissions={canSubscribe:true,canPublish:false,hidden:true}}
+    async connect(){
+      if(!this.isCF){this.A=await loadAgora();try{this.A.setLogLevel(3)}catch(e){}}
+      this.sigPub=await crypto.subtle.importKey("jwk",this.tk.sigPub,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+      await this.openChannel();this.state="connected";
+      if(this.isCF){await this.newSession();this.timers.push(setInterval(()=>this.speakers(),400));await this.onPresence()}
+      else await this.joinMedia();
+      /* keep the pass fresh for long streams */
+      this.timers.push(setInterval(()=>this.renew(),12*60000))}
+    track(){return Promise.resolve()}          /* never appear in the meeting */
+    async sendData(){}                          /* never send anything */
+    cfApi(op,args){return api("cf",{op,pass:this.tk.pass,sig:this.tk.sig,sid:this.sid,st:this.st,...(args||{})})}
+    async renew(){try{const t=await api("obsJoin",{meetingId:this.tk.channel,key:this.obsKey,identity:this.tk.identity});
+        this.tk.pass=t.pass;this.tk.sig=t.sig;if(t.token&&this.cl)await this.cl.renewToken(t.token)}
+      catch(e){if(/ended|isn't valid|turned off/i.test(String(e&&e.message))&&this.state==="connected"){this.state="disconnected";try{this.cleanup()}catch(x){}this.emit(LK.RoomEvent.Disconnected,LK.DisconnectReason.ROOM_DELETED)}}}
+  }
+  return new ObsView(tk)}
+
+/* ---- files in Cloudflare & Agora meetings: sent in small signed pieces over the meeting's message channel ---- */
+const FILE_CHUNK=96*1024;
+function agB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function agUnB64(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+async function agSendFile(room,f,opt){const buf=new Uint8Array(await f.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/FILE_CHUNK)),fid=uid(10),priv=opt&&opt.attributes&&opt.attributes.priv==="1"?"1":"0";
+  const o={topic:"wecam-filechunk"};if(opt&&opt.destinationIdentities)o.destinationIdentities=opt.destinationIdentities;
+  for(let i=0;i<n;i++){const part=buf.subarray(i*FILE_CHUNK,(i+1)*FILE_CHUNK);
+    const msg={fid,i,n,name:String(f.name||"file").slice(0,120),type:String(f.type||"application/octet-stream").slice(0,100),size:buf.length,priv,b:agB64(part)};
+    await room.sendData(new TextEncoder().encode(JSON.stringify(msg)),o);
+    if(i<n-1)await new Promise(r=>setTimeout(r,60))}}
+function agFileListen(room){if(room._fileListen)return;room._fileListen=true;const parts={};room._bsh=room._bsh||{};
+  room.on(LK.RoomEvent.DataReceived,(payload,p,kind,topic)=>{if(topic!=="wecam-filechunk"||!p)return;let m;try{m=JSON.parse(new TextDecoder().decode(payload))}catch(e){return}
+    if(!m||typeof m.fid!=="string"||!(m.n>0&&m.n<=300)||!(m.i>=0&&m.i<m.n)||!(m.size>=0&&m.size<=26*1048576))return;
+    const k=p.identity+"|"+m.fid;let rec=parts[k];if(!rec){rec=parts[k]={got:0,arr:new Array(m.n)};setTimeout(()=>delete parts[k],120000)}
+    if(rec.arr[m.i])return;rec.arr[m.i]=agUnB64(m.b);rec.got++;
+    if(rec.got===m.n){delete parts[k];const fn=room._bsh["wecam-file"];if(!fn)return;const chunks=rec.arr;
+      fn({info:{name:m.name,mimeType:m.type,attributes:{priv:m.priv}},readAll:async()=>chunks},{identity:p.identity})}})}
+AgoraRoom.prototype.registerByteStreamHandler=function(topic,fn){this._bsh=this._bsh||{};this._bsh[topic]=fn;agFileListen(this)};
+for(const C of [AgoraRoom,CFRoom]){const c0=C.prototype.connect;C.prototype.connect=async function(){if(!this.obsView)this.localParticipant.sendFile=(f,opt)=>agSendFile(this,f,opt);return c0.apply(this,arguments)}}
+
+/* ================= Screen bridge: share an Android phone's screen (with sound) in any meeting ================= */
+/* The Android app captures the screen, and the sound other apps play, and hands them to this page over a private
+   connection that never leaves the phone. The page shares them into the meeting like a computer would, so it works
+   the same on LiveKit, Cloudflare and Agora. wecamIvan's own meeting sound is left out, so nobody hears an echo. */
+const SB={pc:null,on:false,ac:null,node:null,aTrack:null,steer:false};
+function bridgeCan(){const A=window.WecamAndroid;return !!(A&&A.startScreenBridge&&A.canScreenBridge&&A.canScreenBridge())}
+const _startAndroidShareB=startAndroidShare;
+startAndroidShare=async function(){if(bridgeCan())return startBridgeShare();return _startAndroidShareB.apply(this,arguments)};
+async function startBridgeShare(){if(!inMeet||androidShare)return;
+  if(!D.rules.screenShare&&!isOwner())return toast("The owner has turned off screen sharing.");
+  if(D.rules.shareHostsOnly&&!hostLike()&&!isOwner())return toast("Only hosts can share their screen in this meeting.");
+  const other=[...parts.values()].find(p=>p.sharing&&!p.me&&p.who!==ME.id);
+  if(other&&!(D.rules.shareTakeover||hostLike()||isOwner()))return toast(clean(other.name)+" is sharing. Wait until they stop.");
+  const snd=await askShareSound(true);if(snd===null)return;
+  androidShare="starting";androidShareUI();
+  const pc=new RTCPeerConnection({iceServers:[]});SB.pc=pc;SB.on=true;SB.other=!!other;
+  pc.ontrack=e=>{if(SB.pc===pc&&e.track&&e.track.kind==="video")bridgeGotTrack(e.track,SB.other)};
+  pc.ondatachannel=e=>{if(SB.pc===pc&&e.channel.label==="audio")bridgeAudio(e.channel)};
+  pc.onconnectionstatechange=()=>{if(SB.pc===pc&&pc.connectionState==="failed")bridgeStop("the connection inside the app failed")};
+  try{window.WecamAndroid.startScreenBridge(!!snd)}catch(e){bridgeStop(e.message||"")}}
+window.wecamScreenBridge=async m=>{if(!m)return;
+  if(m.type==="offer"){const pc=SB.pc;if(!pc)return;
+    try{await pc.setRemoteDescription({type:"offer",sdp:m.sdp});const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+      await new Promise(r=>{if(pc.iceGatheringState==="complete")return r();const t=setTimeout(r,1500);pc.addEventListener("icegatheringstatechange",()=>{if(pc.iceGatheringState==="complete"){clearTimeout(t);r()}})});
+      window.WecamAndroid.screenBridgeAnswer(pc.localDescription.sdp)}
+    catch(e){bridgeStop("couldn't connect to the screen")}}
+  else if(m.type==="sound"){if(!m.ok)toast("Sharing without sound: "+(m.why||"the phone's sound couldn't be captured"))}
+  else if(m.type==="stopped")bridgeStop(m.why===null||m.why===undefined?null:String(m.why),true)};
+async function bridgeGotTrack(track,takeover){if(screenTrack)return;
+  screenTrack=track;screenStream=new MediaStream([track]);try{track.contentHint="detail"}catch(e){}
+  track.onended=()=>bridgeStop(null);
+  if(room&&room.state==="connected"){
+    try{screenPub=await room.localParticipant.publishTrack(track,{source:LK.Track.Source.ScreenShare,name:"screen",simulcast:true,videoEncoding:{maxBitrate:2500000,maxFramerate:15}})}
+    catch(e){toast("Screen sharing isn't allowed for you in this meeting.");bridgeStop("");return}}
+  if(takeover)send({t:"shareTake"});
+  if(WB.kind==="board"&&wbMine()){send({t:"wbX"});wbCloseLocal()}
+  wbOpen("screen",TAB,false);send({t:"wbO",kind:"screen",allow:false});
+  androidShare="on";androidShareUI();syncButtons();broadcastState();bridgePublishAudio();
+  toast("You're sharing your phone screen"+(SB.node?" with sound":"")+". Open any app; tap Stop sharing here when you're done.")}
+/* ---- phone sound: raw 48 kHz pieces → a smooth audio track (a little buffer stops crackles) ---- */
+const BRIDGE_WORKLET=`class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(48000*2);this.r=0;this.w=0;this.n=0;this.go=false;
+  this.port.onmessage=e=>{const d=e.data;for(let i=0;i<d.length;i++){this.b[this.w]=d[i];this.w=(this.w+1)%this.b.length}this.n=Math.min(this.b.length,this.n+d.length);if(this.n>2880)this.go=true}}
+  process(i,o){const out=o[0][0];if(!this.go)return true;for(let k=0;k<out.length;k++){if(this.n>0){out[k]=this.b[this.r];this.r=(this.r+1)%this.b.length;this.n--}else{out[k]=0;this.go=false}}
+  if(this.n>24000){const skip=this.n-4800;this.r=(this.r+skip)%this.b.length;this.n-=skip}return true}}registerProcessor("wecam-pcm",P);`;
+async function bridgeAudio(ch){ch.binaryType="arraybuffer";
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:48000});SB.ac=ac;try{await ac.resume()}catch(e){}
+    const dest=ac.createMediaStreamDestination();let push;
+    /* best: an audio worklet; if it doesn't load in 2 seconds, a simpler built-in player does the same job */
+    const worklet=await Promise.race([ac.audioWorklet?ac.audioWorklet.addModule(URL.createObjectURL(new Blob([BRIDGE_WORKLET],{type:"text/javascript"}))).then(()=>true,()=>false):Promise.resolve(false),new Promise(r=>setTimeout(()=>r(false),2000))]);
+    if(worklet){const node=new AudioWorkletNode(ac,"wecam-pcm",{outputChannelCount:[1]});node.connect(dest);SB.node=node;push=f=>node.port.postMessage(f,[f.buffer])}
+    else{const B=new Float32Array(48000*2);let r=0,w=0,n=0,go=false;const sp=ac.createScriptProcessor(2048,1,1);
+      sp.onaudioprocess=e=>{const out=e.outputBuffer.getChannelData(0);if(!go){out.fill(0);return}for(let k=0;k<out.length;k++){if(n>0){out[k]=B[r];r=(r+1)%B.length;n--}else{out[k]=0;go=false}}if(n>24000){const sk=n-4800;r=(r+sk)%B.length;n-=sk}};
+      const z=ac.createGain();z.gain.value=0;sp.connect(dest);sp.connect(z);z.connect(ac.destination);   /* kept running silently; never heard on the phone */
+      SB.node=sp;push=f=>{for(let i=0;i<f.length;i++){B[w]=f[i];w=(w+1)%B.length}n=Math.min(B.length,n+f.length);if(n>2880)go=true}}
+    SB.aTrack=dest.stream.getAudioTracks()[0];
+    ch.onmessage=e=>{if(!(e.data instanceof ArrayBuffer))return;const s=new Int16Array(e.data),f=new Float32Array(s.length);for(let i=0;i<s.length;i++)f[i]=s[i]/32768;push(f)};
+    bridgePublishAudio()}catch(e){toast("Sharing without sound: this phone's browser can't play it into the meeting.")}}
+async function bridgePublishAudio(){if(!SB.aTrack||!screenPub||screenAudioPub||!room)return;
+  try{screenAudioPub=await room.localParticipant.publishTrack(SB.aTrack,{source:LK.Track.Source.ScreenShareAudio,name:"screen-audio"});shareSoundOn=true;syncButtons()}catch(e){screenAudioPub=null}}
+function bridgeStop(why,fromApp){if(!SB.on)return;SB.on=false;steerAndroidOff();
+  if(!fromApp){try{window.WecamAndroid.stopScreenBridge()}catch(e){}}
+  const was=androidShare;try{if(screenTrack)stopShare(true)}catch(e){}
+  try{SB.pc&&SB.pc.close()}catch(e){}try{SB.ac&&SB.ac.close()}catch(e){}SB.pc=null;SB.ac=null;SB.node=null;SB.aTrack=null;androidShare=null;androidShareUI();
+  if(why==="denied")toast("Screen sharing was cancelled.");
+  else if(why)toast("Couldn't share your screen: "+why);
+  else if(was==="on")toast("You stopped sharing your screen.")}
+const _stopAndroidShareB=stopAndroidShare;
+stopAndroidShare=function(){if(SB.on)return bridgeStop(null);return _stopAndroidShareB.apply(this,arguments)};
+
+/* ---- Steer for Android: someone you allow can tap, swipe and type on your phone while you share ---- */
+/* It plugs into the same Steer as the Windows app: the helper taps "Ask to steer", you tap Allow. */
+if(window.WecamAndroid&&window.WecamAndroid.steerGesture&&!window.wecamDesktop){
+  const A=window.WecamAndroid,G={down:null,pts:[],stopCb:null};
+  SB.stopCb=()=>{if(RC.by){const o=RC.by;RC.by=null;send({t:"rcEnd",to:o});rcBar();toast("Steer stopped")}};
+  window.wecamDesktop={
+    get canControl(){return SB.on&&androidShare==="on"},
+    async shareKind(){return "screen"},
+    async controlStart(name){
+      if(!A.steerReady()){notice("Turn on Steer once","To let someone steer your phone, open Settings → Accessibility → wecamIvan Steer and switch it on. Then ask them to try again. You still tap Allow every time.");try{A.steerSettings()}catch(e){}return {ok:false,reason:"setup"}}
+      A.steerAllow(true);SB.steer=true;return {ok:true}},
+    controlStop(){steerAndroidOff(true)},
+    onControlStopped(cb){SB.stopCb=cb},
+    input(e){if(!SB.steer||!e)return;const now=performance.now(),cl=v=>Math.max(0,Math.min(1,+v||0)).toFixed(4);
+      if(e.k==="down"){G.down={x:e.x,y:e.y,t:now};G.pts=[[e.x,e.y]]}
+      else if(e.k==="move"&&G.down){const l=G.pts[G.pts.length-1];if(Math.hypot(e.x-l[0],e.y-l[1])>.004&&G.pts.length<200)G.pts.push([e.x,e.y])}
+      else if(e.k==="up"&&G.down){const d=G.down,dur=now-d.t;G.pts.push([e.x,e.y]);const moved=Math.hypot(e.x-d.x,e.y-d.y);
+        if(moved<.01)A.steerGesture(cl(d.x),cl(d.y),dur>550?700:60);      /* tap, or long press */
+        else A.steerGesture(G.pts.map(p=>cl(p[0])).join(","),G.pts.map(p=>cl(p[1])).join(","),Math.max(120,Math.min(dur,1500)));
+        G.down=null;G.pts=[]}
+      else if(e.k==="wheel"){const dy=+e.dy||0;if(Math.abs(dy)<4)return;const up=dy>0;A.steerGesture("0.5,0.5",up?"0.7,0.35":"0.35,0.7",250)}
+      else if(e.k==="key"&&e.down){if(e.key==="Escape"||e.key==="BrowserBack")A.steerGlobal("back");else if(e.key==="Home"&&e.alt)A.steerGlobal("home");
+        else if(e.key==="Backspace")A.steerType("",true);else if(e.key==="Enter")A.steerType("\n",false);else if(e.key&&e.key.length===1&&!e.ctrl&&!e.meta)A.steerType(e.key,false)}}};
+  /* the Steer request pops up in wecamIvan; if you're in another app, an alert brings you back */
+  const _rcPromptA=rcPrompt;rcPrompt=function(from,name){try{A.notice&&A.notice("🖱 "+clean(name)+" wants to steer your phone","Open wecamIvan to allow or say no.")}catch(e){}return _rcPromptA.apply(this,arguments)};
+}
+function steerAndroidOff(fromSteer){if(!SB.steer)return;SB.steer=false;try{window.WecamAndroid.steerAllow(false)}catch(e){}
+  if(!fromSteer&&SB.stopCb){try{SB.stopCb()}catch(e){}}}
+
+/* ================= Beam ⚡ — invented by Immanuel Massiah =================
+   Send files of any size straight from one device to another in a meeting.
+   The file travels directly between the two devices over an encrypted connection.
+   It never goes through LiveKit, Cloudflare or Agora, so it uses no meeting minutes and isn't stored anywhere.
+   Only a few tiny "hello, here's how to reach me" messages go through the meeting. */
+const BM={out:new Map(),inc:new Map()};
+const BEAM_ICE=[{urls:"stun:stun.cloudflare.com:3478"},{urls:"stun:stun.l.google.com:19302"}];
+const BEAM_CHUNK=64*1024,BEAM_HIGH=8*1048576,BEAM_LOW=1048576;
+const bmSize=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+const bmOk=()=>!!(D.rules.files||isOwner());
+/* signalling: tiny messages through the meeting (kBm*) */
+const _kitMsgBm=kitMsg;kitMsg=function(m){if(m&&/^kBm/.test(m.t)){try{bmMsg(m)}catch(e){console.error("beam",e)}return}return _kitMsgBm.apply(this,arguments)};
+function bmSend(to,o){send({...o,to})}
+function bmMsg(m){const from=m.from;
+  if(m.t==="kBmOffer"){if(!bmOk()||!Array.isArray(m.files)||!m.files.length||m.files.length>20)return;bmIncoming(m,from);return}
+  const tr=BM.out.get(m.bid)||BM.inc.get(m.bid);if(!tr||tr.peer!==from)return;
+  if(m.t==="kBmAns"){if(!m.ok){bmEnd(tr,(tr.name||"They")+" said no thanks.");return}bmConnect(tr)}
+  else if(m.t==="kBmSig"){const pc=tr.pc;if(!pc&&m.sdp&&m.sdp.type==="offer"){bmAnswer(tr,m.sdp);return}if(!pc)return;
+    if(m.sdp)pc.setRemoteDescription(m.sdp).catch(()=>{});else if(m.cand)pc.addIceCandidate(m.cand).catch(()=>{})}
+  else if(m.t==="kBmCancel")bmEnd(tr,"Cancelled by "+(tr.name||"the other person")+".")}
+/* ---- sending ---- */
+function bmStart(to,files){const p=parts.get(to);if(!p)return toast("That person isn't in the meeting any more.");
+  const bid=uid(10),list=[...files].map(f=>({name:String(f.name).slice(0,180),size:f.size,type:String(f.type||"").slice(0,100)}));
+  const tr={bid,dir:"out",peer:to,name:clean(p.name),files:[...files],list,total:list.reduce((n,f)=>n+f.size,0),sent:0,t0:0};
+  BM.out.set(bid,tr);bmCard(tr);bmSet(tr,"Waiting for "+tr.name+" to accept…");
+  bmSend(to,{t:"kBmOffer",bid,files:list,total:tr.total});
+  tr.timer=setTimeout(()=>{if(!tr.pc&&!tr.done)bmEnd(tr,tr.name+" didn't answer.")},120000)}
+function bmPc(tr){const pc=new RTCPeerConnection({iceServers:BEAM_ICE});tr.pc=pc;
+  pc.onicecandidate=e=>{if(e.candidate)bmSend(tr.peer,{t:"kBmSig",bid:tr.bid,cand:e.candidate.toJSON()})};
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed"&&!tr.done)bmEnd(tr,"Couldn't connect the two devices directly. Some networks block this; try both on the same Wi-Fi, or send smaller files with 📎.")};
+  tr.cto=setTimeout(()=>{if(!tr.open&&!tr.done)bmEnd(tr,"Couldn't connect the two devices directly. Some networks block this; try both on the same Wi-Fi, or send smaller files with 📎.")},25000);
+  return pc}
+async function bmConnect(tr){clearTimeout(tr.timer);const pc=bmPc(tr);
+  const ch=pc.createDataChannel("beam",{ordered:true});ch.binaryType="arraybuffer";ch.bufferedAmountLowThreshold=BEAM_LOW;tr.ch=ch;
+  ch.onopen=()=>{tr.open=true;clearTimeout(tr.cto);bmPump(tr)};
+  ch.onmessage=e=>{if(typeof e.data==="string"){try{const j=JSON.parse(e.data);if(j.got)bmDone(tr)}catch(x){}}};
+  ch.onclose=()=>{if(!tr.done&&tr.open)bmEnd(tr,"The connection closed before the files finished.")};
+  bmSet(tr,"Connecting directly to "+tr.name+"…");
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);bmSend(tr.peer,{t:"kBmSig",bid:tr.bid,sdp:{type:offer.type,sdp:offer.sdp}})}
+async function bmPump(tr){const ch=tr.ch;tr.t0=performance.now();
+  const wait=()=>new Promise(r=>{if(ch.bufferedAmount<BEAM_HIGH)return r();const f=()=>{ch.removeEventListener("bufferedamountlow",f);r()};ch.addEventListener("bufferedamountlow",f)});
+  try{for(let i=0;i<tr.files.length;i++){const f=tr.files[i];
+      ch.send(JSON.stringify({f:i,name:tr.list[i].name,size:f.size,type:tr.list[i].type}));
+      for(let off=0;off<f.size;off+=BEAM_CHUNK){if(tr.done)return;await wait();
+        const buf=await f.slice(off,off+BEAM_CHUNK).arrayBuffer();ch.send(buf);tr.sent+=buf.byteLength;bmProg(tr)}
+      ch.send(JSON.stringify({end:i}))}
+    ch.send(JSON.stringify({fin:true}));bmSet(tr,"Finishing…")}
+  catch(e){if(!tr.done)bmEnd(tr,"Sending stopped: "+(e.message||"connection lost"))}}
+function bmDone(tr){if(tr.done)return;tr.done=true;tr.sent=tr.total;bmProg(tr,true);
+  bmSet(tr,"✓ Delivered to "+tr.name+" · "+bmSize(tr.total)+" in "+bmTime((performance.now()-tr.t0)/1000));bmClose(tr)}
+function bmClose(tr){clearTimeout(tr.timer);clearTimeout(tr.cto);setTimeout(()=>{try{tr.ch&&tr.ch.close()}catch(e){}try{tr.pc&&tr.pc.close()}catch(e){}},1500);
+  const c=tr.card&&tr.card.querySelector("[data-bmx]");if(c)c.remove()}
+function bmEnd(tr,why){if(tr.done)return;tr.done=true;bmSet(tr,why,true);bmClose(tr);try{if(tr.writer)tr.writer.abort()}catch(e){}
+  try{if(tr.native)window.WecamAndroid.beamAbort(tr.bid)}catch(e){}}
+function bmCancel(tr){if(tr.done)return;bmSend(tr.peer,{t:"kBmCancel",bid:tr.bid});bmEnd(tr,"Cancelled.")}
+const bmTime=s=>s<60?Math.max(1,Math.round(s))+" s":Math.floor(s/60)+" min "+Math.round(s%60)+" s";
+
+/* ================= Beam ⚡ (part 2): receiving, chat cards and the Beam button ================= */
+function bmIncoming(m,from){const p=parts.get(from);if(!p||BM.inc.has(m.bid))return;
+  const list=m.files.map(f=>({name:String(f.name||"file").slice(0,180),size:Math.max(0,+f.size||0),type:String(f.type||"").slice(0,100)}));
+  const tr={bid:String(m.bid).slice(0,20),dir:"in",peer:from,name:clean(p.name),list,total:list.reduce((n,f)=>n+f.size,0),got:0};
+  BM.inc.set(tr.bid,tr);bmCard(tr);bmSet(tr,tr.name+" wants to beam you "+(list.length===1?"a file":list.length+" files")+" ("+bmSize(tr.total)+").");
+  if($("#chat").hidden){unread++;$("#chatN").textContent=unread;$("#chatN").hidden=false}
+  toast("⚡ "+tr.name+" wants to beam you "+(list.length===1?list[0].name:list.length+" files")+". Open Chat to accept.");
+  try{window.WecamAndroid&&window.WecamAndroid.notice&&window.WecamAndroid.notice("⚡ "+tr.name+" wants to beam you a file","Open wecamIvan to accept "+(list.length===1?list[0].name:list.length+" files")+".")}catch(e){}
+  tr.timer=setTimeout(()=>{if(!tr.accepted&&!tr.done)bmEnd(tr,"Not accepted in time.")},120000)}
+async function bmAccept(tr){if(tr.accepted||tr.done)return;tr.accepted=true;clearTimeout(tr.timer);
+  const A=window.WecamAndroid;
+  tr.save=A&&A.beamBegin?"android":(window.showSaveFilePicker&&tr.list.length===1&&tr.total>50*1048576)?"picker":"memory";
+  if(tr.save==="picker"){try{const h=await window.showSaveFilePicker({suggestedName:tr.list[0].name});tr.writer=await h.createWritable()}
+    catch(e){if(e&&e.name==="AbortError"){tr.accepted=false;return}tr.save="memory"}}
+  if(tr.save==="memory"&&tr.total>1.5*1073741824)toast("That's a very big file for this device. If it fails, accept it on a computer in Chrome or Edge, or in the Android app.");
+  bmBtns(tr,'<button type="button" class="btn small" data-bmx>Cancel</button>');
+  bmSet(tr,"Connecting directly to "+tr.name+"…");bmSend(tr.peer,{t:"kBmAns",bid:tr.bid,ok:true})}
+function bmDecline(tr){if(tr.done)return;bmSend(tr.peer,{t:"kBmAns",bid:tr.bid,ok:false});bmEnd(tr,"You declined.")}
+async function bmAnswer(tr,sdp){if(!tr.accepted||tr.done||tr.pc)return;const pc=bmPc(tr);
+  pc.ondatachannel=e=>{const ch=e.channel;ch.binaryType="arraybuffer";tr.ch=ch;
+    ch.onopen=()=>{tr.open=true;clearTimeout(tr.cto);tr.t0=performance.now();bmSet(tr,"Receiving from "+tr.name+"…")};
+    ch.onmessage=ev=>{tr.q=(tr.q||Promise.resolve()).then(()=>bmHandle(tr,ev.data)).catch(x=>bmEnd(tr,"Saving failed: "+(x&&x.message||"unknown problem")))};
+    ch.onclose=()=>{if(!tr.done&&tr.open)bmEnd(tr,"The connection closed before the files finished.")}};
+  await pc.setRemoteDescription(sdp);const a=await pc.createAnswer();await pc.setLocalDescription(a);
+  bmSend(tr.peer,{t:"kBmSig",bid:tr.bid,sdp:{type:a.type,sdp:a.sdp}})}
+async function bmHandle(tr,data){if(tr.done)return;
+  if(typeof data==="string"){const j=JSON.parse(data);
+    if(j.f!==undefined){tr.cur={i:+j.f,id:tr.bid+"_"+(+j.f),name:String(j.name||"file").slice(0,180),size:+j.size||0,type:String(j.type||"").slice(0,100),parts:[]};
+      if(tr.save==="android"){tr.native=true;if(!window.WecamAndroid.beamBegin(tr.cur.id,tr.cur.name,tr.cur.type))throw new Error("couldn't save to Downloads")}}
+    else if(j.end!==undefined)await bmFileDone(tr);
+    else if(j.fin){try{tr.ch.send(JSON.stringify({got:true}))}catch(e){}tr.done=true;tr.got=tr.total;bmProg(tr,true);
+      bmSet(tr,"✓ Received from "+tr.name+" · "+bmSize(tr.total)+" in "+bmTime((performance.now()-tr.t0)/1000));bmClose(tr)}
+    return}
+  const u=new Uint8Array(data),c=tr.cur;if(!c)return;tr.got+=u.length;
+  if(tr.save==="picker"&&tr.writer)await tr.writer.write(u);
+  else if(tr.save==="android"){if(!window.WecamAndroid.beamWrite(c.id,agB64(u)))throw new Error("couldn't save to Downloads")}
+  else c.parts.push(u);
+  bmProg(tr)}
+async function bmFileDone(tr){const c=tr.cur;if(!c)return;tr.cur=null;
+  if(tr.save==="picker"&&tr.writer){await tr.writer.close();tr.writer=null;bmLink(tr,"📥 "+c.name+" saved where you chose")}
+  else if(tr.save==="android"){const where=window.WecamAndroid.beamFinish(c.id);bmLink(tr,"📥 "+c.name+" saved to "+(where||"Downloads"))}
+  else{const url=URL.createObjectURL(new Blob(c.parts,{type:c.type||"application/octet-stream"}));c.parts=[];bmLink(tr,"📥 Save "+c.name+" ("+bmSize(c.size)+")",url,c.name)}}
+/* ---- the card in the chat ---- */
+function bmCard(tr){const out=tr.dir==="out";
+  const d=out?addChat(ME.name,"",true,true,tr.name,uid(8),TAB,true):addChat(tr.name,"",true,false,null,uid(8),tr.peer,true);if(!d)return;
+  const box=d.textEl;box.textContent="";const el=document.createElement("div");el.className="beam4";
+  el.innerHTML=`<div class="bmHead"><b>⚡ Beam</b><small>direct · encrypted · no minutes</small></div><div class="bmFiles"></div><div class="bmBar"><i></i></div><div class="bmTxt"></div><div class="bmBtns"></div><div class="bmLinks"></div>`;
+  el.querySelector(".bmFiles").textContent=tr.list.map(f=>f.name+" ("+bmSize(f.size)+")").join(", ");
+  box.appendChild(el);tr.card=el;
+  bmBtns(tr,out?'<button type="button" class="btn small" data-bmx>Cancel</button>':'<button type="button" class="btn small primary" data-bma>Accept</button><button type="button" class="btn small" data-bmd>Decline</button>');
+  el.addEventListener("click",e=>{if(e.target.closest("[data-bma]"))bmAccept(tr);else if(e.target.closest("[data-bmd]"))bmDecline(tr);else if(e.target.closest("[data-bmx]"))bmCancel(tr)})}
+function bmBtns(tr,html){const b=tr.card&&tr.card.querySelector(".bmBtns");if(b)b.innerHTML=html}
+function bmSet(tr,txt,bad){const t=tr.card&&tr.card.querySelector(".bmTxt");if(!t)return;t.textContent=txt;t.classList.toggle("bad",!!bad);
+  if(tr.done){const b=tr.card.querySelector(".bmBtns");if(b)b.innerHTML=""}}
+function bmProg(tr,force){const now=performance.now();if(!force&&now-(tr.lastP||0)<200)return;tr.lastP=now;if(!tr.card)return;
+  const n=tr.dir==="out"?tr.sent:tr.got,pct=tr.total?Math.min(100,n/tr.total*100):100;tr.card.querySelector(".bmBar i").style.width=pct.toFixed(1)+"%";
+  if(tr.done)return;const secs=Math.max(.001,(now-tr.t0)/1000),rate=n/secs,left=rate>0?(tr.total-n)/rate:0;
+  bmSet(tr,bmSize(n)+" of "+bmSize(tr.total)+" · "+bmSize(rate)+"/s"+(left>1?" · about "+bmTime(left)+" left":""))}
+function bmLink(tr,label,url,name){const box=tr.card&&tr.card.querySelector(".bmLinks");if(!box)return;const a=document.createElement(url?"a":"div");a.textContent=label;
+  if(url){a.href=url;a.download=name||"file";a.className="btn small primary"}box.appendChild(a)}
+/* ---- the Beam button and picker ---- */
+function beamOpen(){if(!inMeet)return;if(!bmOk())return toast("The owner has turned off file sharing.");
+  const ppl=[...parts.values()].filter(p=>!p.me&&!p.companion&&!p.demo);if(!ppl.length)return toast("Nobody else is here yet.");
+  const body=modal10("mBeam4");
+  body.innerHTML=`<h2>⚡ Beam</h2><p class="note">Send files of any size straight to someone's device. Encrypted, never stored, and it doesn't use any meeting minutes. Invented by Immanuel Massiah.</p>
+    <label>Send to<select id="bmTo">${ppl.map(p=>`<option value="${esc(p.key)}">${esc(clean(p.name))}</option>`).join("")}${ppl.length>1?'<option value="*">Everyone here (each gets their own copy)</option>':""}</select></label>
+    <label class="btn" style="cursor:pointer;display:inline-block">📁 Choose files<input type="file" id="bmFiles" multiple hidden></label><p class="note" id="bmPicked">No files chosen.</p>
+    <div class="row"><button type="button" class="btn primary" id="bmGo" disabled>⚡ Beam it</button><button type="button" class="btn" id="bmX">Close</button></div>`;
+  let files=[];
+  $("#bmFiles").onchange=e=>{files=[...e.target.files].slice(0,20);$("#bmPicked").textContent=files.length?files.map(f=>f.name+" ("+bmSize(f.size)+")").join(", "):"No files chosen.";$("#bmGo").disabled=!files.length};
+  $("#bmX").onclick=()=>{$("#mBeam4").hidden=true};
+  $("#bmGo").onclick=()=>{const to=$("#bmTo").value,targets=to==="*"?ppl.slice(0,8).map(p=>p.key):[to];
+    targets.forEach(k=>bmStart(k,files));$("#mBeam4").hidden=true;
+    if($("#chat").hidden)try{$("#bChat").click()}catch(e){}}}
+(function(){const tools=$(".chatTools");if(tools&&!$("#beamBtn")){const b=document.createElement("button");b.type="button";b.className="btn small";b.id="beamBtn";b.textContent="⚡ Beam";b.title="Send big files straight to someone's device";b.onclick=beamOpen;tools.insertBefore(b,tools.children[1]||null)}})();
+const _leaveBm=leave;leave=function(){try{for(const tr of [...BM.out.values(),...BM.inc.values()])if(!tr.done)bmEnd(tr,"You left the meeting.");BM.out.clear();BM.inc.clear()}catch(e){}return _leaveBm.apply(this,arguments)};
+
+/* ================= Tabs: a clean bottom bar for phones and computers ================= */
+/* The bar keeps only: your mic & camera (one button), four tabs, Settings and Leave.
+   Each tab opens a small scrollable row of its tools just above the bar. */
+const TABS4=[
+  {id:"av",ico:"🎛",label:"Audio & Video",items:["bFlip","bTorch","bAudio","bFx"]},
+  {id:"talk",ico:"💬",label:"Talk",items:["bChat","bPeople","bReact","bCC"]},
+  {id:"share",ico:"🖥",label:"Share",items:["bShare","bBoard","bRec"]},
+  {id:"more",ico:"✨",label:"More",items:["bKit","bView","bFull"]}];
+const TB4={open:"",sig:""};
+function barModeT(){let v="";try{v=localStorage.getItem(barKey())||""}catch(e){}if(!v)return "tabs";if(!barIsPhone()&&(v==="minimal"||v==="dock"))return "classic";return v}
+const _applyBarT=applyBar;
+applyBar=function(){const bar=ensureBarBits();if(!bar)return;const meet=$("#meet"),mode=barModeT();
+  let tray=$("#tabTray");
+  if(mode!=="tabs"){if(meet.dataset.tabs){delete meet.dataset.tabs;const leave=$("#bLeave");if(tray)[...tray.querySelectorAll(".tb")].forEach(b=>bar.insertBefore(b,leave));$$(".tab4").forEach(t=>t.remove());if(tray)tray.hidden=true;BAR.sig=""}
+    if(barIsPhone())return _applyBarT.apply(this,arguments);meet.dataset.bar="classic";return}
+  meet.dataset.bar="tabs";meet.dataset.tabs="1";
+  if(!tray){tray=document.createElement("div");tray.id="tabTray";tray.hidden=true;meet.appendChild(tray);
+    tray.addEventListener("click",e=>{if(e.target.closest(".tb")&&!e.target.closest("#bFlip,#bTorch,#bReact"))setTimeout(()=>tabOpen4(""),80)})}
+  const bt=$("#barTray");if(bt){[...bt.children].forEach(b=>bar.insertBefore(b,$("#bLeave")));bt.hidden=true}
+  /* tab buttons, built once */
+  if(!$(".tab4")){const anchor=$("#bSet")||$("#bLeave");
+    TABS4.forEach(t=>{const b=document.createElement("button");b.type="button";b.className="tab4";b.dataset.tab=t.id;b.innerHTML=`<i>${t.ico}</i><span>${t.label}</span>`;
+      b.onclick=e=>{e.stopPropagation();tabOpen4(TB4.open===t.id?"":t.id)};bar.insertBefore(b,anchor)})}
+  /* everything else lives in the tabs; anything new goes in More */
+  const keep=new Set(["bMedia","bSet","bLeave","selfTile"]),known=new Set(TABS4.flatMap(t=>t.items));
+  for(const el of [...bar.querySelectorAll(":scope > .tb"),...tray.querySelectorAll(".tb")]){
+    if(keep.has(el.id))continue;if(el.id==="bMic"||el.id==="bCam"||el.id==="bMore"){el.classList.add("hid4");tray.appendChild(el);continue}
+    const g=TABS4.find(t=>t.items.includes(el.id))||TABS4[3];if(!known.has(el.id)&&!g.items.includes(el.id))g.items.push(el.id);el.dataset.g=g.id;if(el.parentElement!==tray)tray.appendChild(el)}
+  /* order: mic & camera first, tabs, then Settings and Leave */
+  const media=$("#bMedia");if(media)bar.insertBefore(media,bar.firstChild);const st=$("#bSet");if(st)bar.insertBefore(st,$("#bLeave"));
+  tabTrayUI4()};
+function tabOpen4(id){TB4.open=id;tabTrayUI4()}
+function tabTrayUI4(){const tray=$("#tabTray");if(!tray)return;const id=TB4.open;
+  tray.hidden=!id||!inMeet;$$(".tab4").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  if(!id)return;const t=TABS4.find(x=>x.id===id);
+  [...tray.querySelectorAll(".tb")].forEach(b=>{b.style.display=(b.dataset.g===id&&!b.classList.contains("hid4")&&!b.hidden)?"":"none"});
+  const order=t.items;[...tray.querySelectorAll(".tb")].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)).forEach(b=>tray.appendChild(b));
+  tray.dataset.label=t.label}
+document.addEventListener("click",e=>{if(TB4.open&&!e.target.closest("#tabTray,.tab4,.modal,.drawer,#shareSheet,.sheet8"))tabOpen4("")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&TB4.open)tabOpen4("")});
+/* little dots on tabs when something inside needs you (e.g. new chat messages) */
+setInterval(()=>{const n=$("#chatN"),t=$('.tab4[data-tab="talk"]');if(t)t.classList.toggle("dot",!!(n&&!n.hidden))},1000);
+/* picker: Tabs is the new default, on phones and computers */
+const _barPickerHTMLT=barPickerHTML;
+barPickerHTML=function(){const cur=barModeT(),o=(k,t,d)=>`<label class="barOpt${cur===k?" on":""}"><input type="radio" name="barMode8" value="${k}"${cur===k?" checked":""}><b>${t}</b><small>${d}</small></label>`;
+  return `<div class="barPick"><b>Bottom bar</b><div class="barOpts">${o("tabs","Tabs","Clean: mic & camera, 4 tabs, Leave")}${o("classic","Classic","Every button in one row")}${barIsPhone()?o("minimal","Minimal","Mic & video, More, Leave")+o("dock","Floating dock","Tucks away while you watch"):""}</div></div>`};
+const _setBarModeT=setBarMode;setBarMode=function(m){const r=_setBarModeT.apply(this,arguments);if(m==="tabs")toast("Tabs controls");return r};
+/* show the picker on computers too */
+const _renderAboutT=renderAbout;renderAbout=function(){const r=_renderAboutT.apply(this,arguments);try{const st=$("#settings");if(st&&!barIsPhone()&&!st.querySelector(".barPickWrap")){const p=document.createElement("div");p.className="barPickWrap";(st.querySelector(".dbody")||st).prepend(p);p.innerHTML=barPickerHTML();wireBarPicker(p)}}catch(e){}return r};
+addEventListener("resize",()=>{if(inMeet){BAR.sig="";applyBar()}});
+
+/* ================= Kit → 🧩 Work: Standup, Decisions & actions, Shelf, Ranked vote, Catch me up ================= */
+const WK={stand:null,dec:[],shelf:[],vote:null,myRank:null,votes:{}};
+KIT_TABS.splice(Math.max(0,KIT_TABS.findIndex(t=>t[0]==="me")),0,["work","🧩 Work"]);
+XT.work=[["files","📥 Meeting files"],["stand","🧍 Standup"],["dec","📌 Decisions & actions"],["shelf","🗂 Shelf"],["vote","🗳 Ranked vote"],["catch","⏪ Catch me up"]];
+XK.tool.work="";
+KIT_DRAW.work=()=>{const t=XK.tool.work;if(!t)return `<div class="flTools">${XT.work.map(([k,l])=>`<button type="button" data-xt="${k}">${l}</button>`).join("")}</div>`;return `<button type="button" class="linkish" data-xt="">‹ Back</button>`+((XD[t]||(()=>""))())};
+KIT_WIRE.work=b=>{b.onclick=e=>{const x=e.target.closest("[data-xt]");if(x){XK.tool.work=x.dataset.xt;renderKit();return}(XC[XK.tool.work]||(()=>{}))(e,b)};(XW[XK.tool.work]||(()=>{}))(b)};
+const wRedraw=()=>{if(!$("#kit").hidden&&kitTab==="work")renderKit()};
+const _kitMsgW=kitMsg;kitMsg=function(m){if(m&&/^kW/.test(m.t)){try{wMsg(m)}catch(e){console.error("work",e)}return}return _kitMsgW.apply(this,arguments)};
+function wMsg(m){const host=isHostKey(m.from);
+  if(m.t==="kWStand"&&host){WK.stand=m.s||null;standBar();wRedraw()}
+  else if(m.t==="kWStandNote"&&WK.stand){const s=WK.stand.notes=WK.stand.notes||{};s[m.from]=String(m.text||"").slice(0,600);wRedraw()}
+  else if(m.t==="kWDec"){WK.dec=Array.isArray(m.list)?m.list.slice(0,200):WK.dec;wRedraw()}
+  else if(m.t==="kWShelf"){WK.shelf=Array.isArray(m.list)?m.list.slice(0,100):WK.shelf;wRedraw()}
+  else if(m.t==="kWVote"&&host){WK.vote=m.v||null;WK.myRank=null;WK.votes={};wRedraw();if(WK.vote&&!WK.vote.done)flBanner("Ranked vote: "+WK.vote.q+" (Kit → Work)","🗳")}
+  else if(m.t==="kWRank"&&WK.vote&&WK.vote.by===TAB&&!WK.vote.done&&Array.isArray(m.r)){WK.votes[m.from]=m.r.map(Number).slice(0,10);wRedraw()}}
+const _flCatchUpW=flCatchUp;flCatchUp=function(to){_flCatchUpW.apply(this,arguments);if(!hostLike())return;
+  if(WK.stand)send({t:"kWStand",s:WK.stand,to});if(WK.dec.length)send({t:"kWDec",list:WK.dec,to});if(WK.shelf.length)send({t:"kWShelf",list:WK.shelf,to});if(WK.vote)send({t:"kWVote",v:WK.vote,to})};
+const pN=k=>k===TAB?"You":pName(k);
+/* --- Standup: everyone takes a turn with a timer; notes go in the meeting files --- */
+XD.stand=()=>{const S=WK.stand,H=hostLike();
+  if(!S)return `<h3>🧍 Standup</h3><p class="kHint">Everyone gets a turn with a timer, in a fair random order. While it's your turn, jot what you did, what's next and anything blocking you. It all goes in Meeting files.</p>${H?'<label>Minutes each<input type="number" id="stMin" min="1" max="10" value="2"></label><button type="button" class="btn small primary" id="stGo">Start standup</button>':'<p class="kEmpty">The host starts the standup.</p>'}`;
+  const cur=S.order[S.i],mine=(S.notes||{})[TAB]||"";
+  return `<h3>🧍 Standup</h3><div class="kList">${S.order.map((k,i)=>`<div class="kQ${i<S.i?" ans":""}${i===S.i?" cur4":""}"><b>${i+1}.</b><span style="flex:1">${esc(pN(k))}</span>${(S.notes||{})[k]?"📝":""}</div>`).join("")}</div>
+    <label>My update<textarea id="stNote" rows="3" maxlength="600" placeholder="Did · Next · Blocked by">${esc(mine)}</textarea></label><button type="button" class="btn small" id="stSave">Save my update</button>
+    ${H||cur===TAB?`<div class="row"><button type="button" class="btn small primary" id="stNext">${S.i>=S.order.length-1?"Finish":"Next person ▶"}</button>${H?'<button type="button" class="btn small" id="stEnd">End</button>':""}</div>`:""}`};
+XW.stand=()=>{const g=$("#stGo");if(g)g.onclick=()=>{const order=[...parts.values()].filter(p=>!p.companion&&!p.demo).map(p=>p.key);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+    WK.stand={order,i:0,min:Math.max(1,+$("#stMin").value||2),at:Date.now(),notes:{}};send({t:"kWStand",s:WK.stand});standBar();renderKit()};
+  const sv=$("#stSave");if(sv)sv.onclick=()=>{const t=$("#stNote").value.trim();(WK.stand.notes=WK.stand.notes||{})[TAB]=t;send({t:"kWStandNote",text:t});toast("Update saved")};
+  const nx=$("#stNext");if(nx)nx.onclick=()=>{const S=WK.stand;if(S.i>=S.order.length-1){S.done=true;S.i=S.order.length;flBanner("Standup done. Updates are in Meeting files.","🧍")}else{S.i++;S.at=Date.now()}send({t:"kWStand",s:S});standBar();renderKit()};
+  const en=$("#stEnd");if(en)en.onclick=()=>{WK.stand.done=true;WK.stand.i=WK.stand.order.length;send({t:"kWStand",s:WK.stand});standBar();renderKit()}};
+function standBar(){let b=$("#stand4");const S=WK.stand;if(!S||S.done||!inMeet){if(b)b.hidden=true;return}if(!b){b=document.createElement("div");b.id="stand4";document.body.appendChild(b)}b.hidden=false;
+  const left=S.min*60000-(Date.now()-S.at),cur=S.order[S.i];b.className=left<0?"over":"";
+  b.innerHTML=`🧍 ${esc(cur===TAB?"Your turn":pName(cur)+"'s turn")} · ${left<0?"+":""}${Math.floor(Math.abs(left)/60000)}:${String(Math.floor(Math.abs(left)%60000/1000)).padStart(2,"0")}${S.order[S.i+1]?` <small>Next: ${esc(pN(S.order[S.i+1]))}</small>`:""}`;
+  if(cur===TAB&&!S._told){S._told=S.i;flBeep(880,.15)}}
+setInterval(()=>{if(WK.stand&&!WK.stand.done)standBar()},1000);
+/* --- Decisions & actions: what was decided, and who does what by when --- */
+XD.dec=()=>`<h3>📌 Decisions &amp; actions</h3><p class="kHint">Write down what the group decides and who's doing what. Everyone sees the same list, and it's in Meeting files.</p>
+  <div class="kRow"><select id="dcK"><option value="d">📌 Decision</option><option value="a">✅ Action</option><option value="q">❔ Open question</option></select></div>
+  <input type="text" id="dcT" maxlength="200" placeholder="e.g. We launch on March 3">
+  <div class="kRow"><select id="dcW"><option value="">Who (for actions)</option>${[...parts.values()].filter(p=>!p.companion&&!p.demo).map(p=>`<option value="${esc(p.key)}">${esc(p.me?"Me":clean(p.name))}</option>`).join("")}</select><input type="text" id="dcD" maxlength="30" placeholder="By when" style="max-width:110px"></div>
+  <button type="button" class="btn small primary" id="dcAdd">Add</button>
+  <div class="kList">${WK.dec.map((d,i)=>`<div class="kQ${d.done?" ans":""}"><span>${d.k==="d"?"📌":d.k==="a"?"✅":"❔"}</span><div class="kQt"><span>${esc(d.text)}</span><small>${d.who?esc(pN(d.who)):""}${d.due?" · by "+esc(d.due):""}${d.by?" · added by "+esc(d.by):""}</small></div>${d.k==="a"?`<button type="button" class="kUp${d.done?" on":""}" data-dd="${i}">${d.done?"✓":"○"}</button>`:""}<button type="button" class="linkish" data-dx="${i}">×</button></div>`).join("")||'<p class="kEmpty">Nothing yet.</p>'}</div>`;
+XW.dec=()=>{$("#dcAdd").onclick=()=>{const t=$("#dcT").value.trim();if(!t)return;WK.dec.push({k:$("#dcK").value,text:clean(t),who:$("#dcW").value,due:clean($("#dcD").value.trim()),by:ME.name,at:Date.now()});send({t:"kWDec",list:WK.dec});renderKit()}};
+XC.dec=e=>{const d=e.target.closest("[data-dd]"),x=e.target.closest("[data-dx]");if(d){const it=WK.dec[+d.dataset.dd];it.done=!it.done}else if(x)WK.dec.splice(+x.dataset.dx,1);else return;send({t:"kWDec",list:WK.dec});renderKit()};
+/* --- Shelf: pin links, codes, addresses and snippets everyone can copy --- */
+XD.shelf=()=>`<h3>🗂 Shelf</h3><p class="kHint">Pin anything people need during the meeting: links, codes, addresses, a phone number. One tap copies it. Unlike chat, it doesn't scroll away.</p>
+  <input type="text" id="shL" maxlength="60" placeholder="Label, e.g. Wi-Fi password"><textarea id="shV" rows="2" maxlength="1000" placeholder="What to pin"></textarea><button type="button" class="btn small primary" id="shAdd">Pin it</button>
+  <div class="kList">${WK.shelf.map((s,i)=>`<div class="kQ shelf4"><div class="kQt"><b>${esc(s.label||"Pinned")}</b><span>${/^https:\/\//.test(s.value)?`<a href="${esc(s.value)}" target="_blank" rel="noopener">${esc(s.value)}</a>`:esc(s.value)}</span><small>${esc(s.by||"")}</small></div><button type="button" class="btn small" data-sc="${i}">Copy</button><button type="button" class="linkish" data-sx="${i}">×</button></div>`).join("")||'<p class="kEmpty">Nothing pinned yet.</p>'}</div>`;
+XW.shelf=()=>{$("#shAdd").onclick=()=>{const v=$("#shV").value.trim();if(!v)return;WK.shelf.unshift({label:clean($("#shL").value.trim()),value:clean(v),by:ME.name});send({t:"kWShelf",list:WK.shelf});renderKit()}};
+XC.shelf=e=>{const c=e.target.closest("[data-sc]"),x=e.target.closest("[data-sx]");if(c){const v=WK.shelf[+c.dataset.sc].value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast("Copied")).catch(()=>toast("Couldn't copy on this device"));return}
+  if(x){WK.shelf.splice(+x.dataset.sx,1);send({t:"kWShelf",list:WK.shelf});renderKit()}};
+
+/* ================= Work (part 2): Ranked vote, Catch me up, Meeting files ================= */
+/* --- Ranked vote: rank the choices; the winner is found fairly by instant runoff --- */
+XD.vote=()=>{const V=WK.vote,H=hostLike();
+  if(!V||(V.done&&H&&XK.newVote))return H?`<h3>🗳 Ranked vote</h3><p class="kHint">Everyone puts the choices in order. If no choice has more than half the first picks, the last one drops out and those votes move to people's next pick, until there's a winner. Fairer than a simple poll.</p><input type="text" id="rvQ" maxlength="140" placeholder="Question, e.g. Which date works best?"><textarea id="rvO" rows="4" placeholder="One choice per line (2 to 8)"></textarea><button type="button" class="btn small primary" id="rvGo">Start the vote</button>`:'<h3>🗳 Ranked vote</h3><p class="kEmpty">The host starts ranked votes.</p>';
+  if(V.done)return `<h3>🗳 ${esc(V.q)}</h3><p>🏆 <b>${esc(V.o[V.win]||"No votes")}</b></p><ol class="kHint">${(V.rounds||[]).map((r,i)=>`<li>Round ${i+1}: ${V.o.map((o,j)=>esc(o)+" "+(r[j]||0)).join(" · ")}</li>`).join("")}</ol><p class="kHint">${V.n||0} people voted.</p>${H?'<button type="button" class="btn small" id="rvNew">New vote</button>':""}`;
+  if(V.by===TAB)return `<h3>🗳 ${esc(V.q)}</h3><p class="kHint">${Object.keys(WK.votes).length} people have voted.</p>${rvRanker(V)}<div class="row"><button type="button" class="btn small primary" id="rvEnd">Close and count</button></div>`;
+  return `<h3>🗳 ${esc(V.q)}</h3><p class="kHint">Put the choices in order, best first, then tap Send.</p>${rvRanker(V)}`};
+function rvRanker(V){const r=WK.myRank||V.o.map((_,i)=>i);WK.myRank=r;
+  return `<div class="kList">${r.map((oi,pos)=>`<div class="kQ"><b>${pos+1}.</b><span style="flex:1">${esc(V.o[oi])}</span><button type="button" class="kUp" data-ru="${pos}">▲</button><button type="button" class="kUp" data-rd="${pos}">▼</button></div>`).join("")}</div><button type="button" class="btn small" id="rvSend">${WK.sent===V.id?"✓ Sent (send again to change)":"Send my ranking"}</button>`}
+XW.vote=()=>{const g=$("#rvGo");if(g)g.onclick=()=>{const o=$("#rvO").value.split("\n").map(x=>clean(x.trim())).filter(Boolean).slice(0,8),q=clean($("#rvQ").value.trim());if(!q||o.length<2)return toast("Write the question and at least two choices.");
+    XK.newVote=false;WK.vote={id:uid(6),q,o,by:TAB,done:false};WK.votes={};WK.myRank=null;send({t:"kWVote",v:WK.vote});renderKit()};
+  const s=$("#rvSend");if(s)s.onclick=()=>{const V=WK.vote;if(V.by===TAB)WK.votes[TAB]=WK.myRank.slice();else send({t:"kWRank",r:WK.myRank,to:V.by});WK.sent=V.id;toast("Ranking sent");renderKit()};
+  const e=$("#rvEnd");if(e)e.onclick=()=>{const V=WK.vote;Object.assign(V,irv(V.o.length,Object.values(WK.votes)));V.done=true;V.n=Object.keys(WK.votes).length;send({t:"kWVote",v:V});renderKit()};
+  const n=$("#rvNew");if(n)n.onclick=()=>{XK.newVote=true;renderKit()}};
+XC.vote=e=>{const u=e.target.closest("[data-ru]"),d=e.target.closest("[data-rd]");if(!u&&!d)return;const r=WK.myRank,i=+(u?u.dataset.ru:d.dataset.rd),j=u?i-1:i+1;if(j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];renderKit()};
+function irv(n,ballots){const out=new Set(),rounds=[];if(!ballots.length)return {win:-1,rounds};
+  for(let k=0;k<n;k++){const c=new Array(n).fill(0);for(const b of ballots){const top=b.find(x=>!out.has(x));if(top!==undefined)c[top]++}rounds.push(c.slice());
+    const live=[...Array(n).keys()].filter(i=>!out.has(i)),tot=live.reduce((s,i)=>s+c[i],0),best=live.reduce((a,i)=>c[i]>c[a]?i:a,live[0]);
+    if(c[best]*2>tot||live.length<=1)return {win:best,rounds};const worst=live.reduce((a,i)=>c[i]<c[a]?i:a,live[0]);out.add(worst)}
+  return {win:-1,rounds}}
+/* --- Catch me up: what happened in the last 10 minutes, any time --- */
+XD.catch=()=>{const since=Date.now()-10*60000,ch=(WR.chat||[]).filter(c=>(c.at||0)>=since).slice(-8),mo=(K.moments||[]).filter(m=>(m.at||0)>=since),ag=(K.agenda.items||[]),cur=ag.find(i=>i.id===K.agenda.cur)||ag.find(i=>!i.done),dec=WK.dec.filter(d=>(d.at||0)>=since),tr=(WR.lines||[]).slice(-6);
+  const sec=(t,a)=>a.length?`<b>${t}</b><ul class="kHint">${a.map(x=>`<li>${esc(String(x))}</li>`).join("")}</ul>`:"";
+  return `<h3>⏪ Catch me up</h3><p class="kHint">The last 10 minutes, just for you.</p>${cur?`<p><b>Talking about now:</b> ${esc(cur.text)}</p>`:""}${sec("Decided or assigned",dec.map(d=>(d.k==="a"?"✅ ":"📌 ")+d.text))}${sec("Moments",mo.map(m=>m.text))}${sec("What was said",tr.map(l=>typeof l==="string"?l:(l.n||"")+": "+(l.t||l.text||"")))}${sec("Chat",ch.map(c=>c.n+": "+c.t))}${!cur&&!dec.length&&!mo.length&&!ch.length&&!tr.length?'<p class="kEmpty">Nothing new in the last 10 minutes.</p>':""}`};
+/* --- Meeting files: everything written in the meeting, to download or share with everyone --- */
+function mfDocs(){const L=[],title=(D.meetings[mid]||{}).title||"Meeting",add=(id,name,fn)=>{let t="";try{t=fn()||""}catch(e){}if(t.trim())L.push({id,name,text:t})};
+  add("notes","Shared notes (Scratchpad)",()=>K.notes&&K.notes.text);
+  add("agenda","Agenda",()=>(K.agenda.items||[]).map(i=>(i.done?"[done] ":"[ ] ")+i.text).join("\n"));
+  add("dec","Decisions & actions",()=>WK.dec.map(d=>(d.k==="d"?"DECISION: ":d.k==="a"?(d.done?"[done] ACTION: ":"ACTION: "):"OPEN QUESTION: ")+d.text+(d.who?" ("+pN(d.who)+")":"")+(d.due?" by "+d.due:"")).join("\n"));
+  add("prom","Promise list",()=>XK.prom.map(p=>(p.done?"[done] ":"[ ] ")+pN(p.who)+": "+p.text+(p.due?" (by "+p.due+")":"")).join("\n"));
+  add("stand","Standup updates",()=>WK.stand&&WK.stand.notes?Object.entries(WK.stand.notes).map(([k,v])=>pN(k)+":\n"+v).join("\n\n"):"");
+  add("qs","Questions (Ask Wall)",()=>[...(K.qs&&K.qs.values?K.qs.values():[])].map(q=>"- "+(q.text||q.t||"")+(q.answered?" (answered)":"")).join("\n"));
+  add("moments","Moments",()=>(K.moments||[]).map(m=>"- "+m.text+(m.name?" ("+m.name+")":"")).join("\n"));
+  add("shelf","Shelf",()=>WK.shelf.map(s=>(s.label?s.label+": ":"")+s.value).join("\n"));
+  add("vote","Ranked vote",()=>WK.vote&&WK.vote.done?WK.vote.q+"\nWinner: "+(WK.vote.o[WK.vote.win]||"none")+"\nChoices: "+WK.vote.o.join(", "):"");
+  add("script","Script (Table Read)",()=>FL.tr&&FL.tr.text);
+  add("rundown","Show rundown",()=>XK.rundown?XK.rundown.items.map((x,i)=>(i+1)+". "+x.t+" ("+x.m+" min)").join("\n"):"");
+  add("prayer","Prayer wall",()=>XK.prayers.map(p=>(p.k==="joy"?"Good news: ":"Prayer: ")+p.text+(p.anon?"":" ("+p.name+")")).join("\n"));
+  add("chat","Chat",()=>(WR.chat||[]).map(c=>c.n+": "+c.t).join("\n"));
+  add("transcript","Transcript",()=>(WR.lines||[]).map(l=>typeof l==="string"?l:(l.n||"")+": "+(l.t||l.text||"")).join("\n"));
+  add("wrap","Full Wrap-Up",()=>wrapText(wrapBuild()));
+  return {L,title}}
+const mfFile=(title,name)=>(title+" - "+name).replace(/[^\w .()-]+/g," ").replace(/\s+/g," ").trim().slice(0,90)+".txt";
+function mfDownload(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function mfShare(name,text){if(!room||!room.localParticipant.sendFile)return toast("Sharing needs the meeting to be connected.");if(!D.rules.files&&!isOwner())return toast("The owner has turned off file sharing.");
+  const f=new File([text],name,{type:"text/plain"});
+  try{await room.localParticipant.sendFile(f,{topic:"wecam-file",attributes:{priv:"0"}});const rd=new FileReader();rd.onload=()=>addFileMsg(ME.name,{name,size:f.size,data:rd.result},false,true,null,uid(8),TAB);rd.readAsDataURL(f);toast("Shared with everyone in the chat")}
+  catch(e){toast("Couldn't share it.")}}
+XD.files=()=>{const {L,title}=mfDocs();return `<h3>📥 Meeting files</h3><p class="kHint">Everything written in this meeting. Download any of it, or share it with everyone (it arrives in the chat).</p>
+  ${L.length?`<div class="kList">${L.map(d=>`<div class="kQ"><span style="flex:1"><b>${esc(d.name)}</b><small class="note"> ${d.text.split("\n").length} lines</small></span><button type="button" class="btn small" data-mfd="${d.id}">⬇ Download</button><button type="button" class="btn small" data-mfs="${d.id}">↗ Share</button></div>`).join("")}</div>
+  <div class="row"><button type="button" class="btn small primary" id="mfAll">⬇ Download everything</button><button type="button" class="btn small" id="mfAllS">↗ Share everything</button></div>`:'<p class="kEmpty">Nothing has been written yet. Notes, agenda, decisions, promises, questions and chat will show up here.</p>'}
+  <p class="kHint">Your own Cue Cards and private notes stay on your device.</p>`};
+XC.files=e=>{const d=e.target.closest("[data-mfd]"),s=e.target.closest("[data-mfs]");if(!d&&!s)return;const {L,title}=mfDocs(),doc=L.find(x=>x.id===(d||s).dataset[d?"mfd":"mfs"]);if(!doc)return;
+  const name=mfFile(title,doc.name),text=title+"\n"+doc.name+"\n"+new Date().toLocaleString()+"\n\n"+doc.text+"\n";d?mfDownload(name,text):mfShare(name,text)};
+XW.files=()=>{const all=()=>{const {L,title}=mfDocs();return {name:mfFile(title,"everything"),text:title+"\n"+new Date().toLocaleString()+"\n\n"+L.map(d=>"==== "+d.name+" ====\n"+d.text).join("\n\n")+"\n"}};
+  const a=$("#mfAll");if(a)a.onclick=()=>{const x=all();mfDownload(x.name,x.text)};const s=$("#mfAllS");if(s)s.onclick=()=>{const x=all();mfShare(x.name,x.text)}};
+/* quick way in: a Files button in the chat tools */
+(function(){const tools=$(".chatTools");if(tools&&!$("#mfBtn")){const b=document.createElement("button");b.type="button";b.className="btn small";b.id="mfBtn";b.textContent="📥 Meeting files";b.onclick=()=>{if($("#kit").hidden)toggleKit(true);kitTab="work";XK.tool.work="files";renderKit()};tools.appendChild(b)}})();
+const _leaveW=leave;leave=function(){try{WK.stand=null;standBar();WK.dec=[];WK.shelf=[];WK.vote=null;WK.votes={}}catch(e){}return _leaveW.apply(this,arguments)};
+/* decisions and standup updates also go into the Wrap-Up */
+const _wrapBuildW=wrapBuild;wrapBuild=function(){const d=_wrapBuildW.apply(this,arguments);try{d.decisions=WK.dec.map(x=>(x.k==="d"?"Decision: ":x.k==="a"?"Action: ":"Open question: ")+x.text+(x.who?" ("+pN(x.who)+")":"")+(x.due?" by "+x.due:""))}catch(e){}return d};
+const _wrapTextW=wrapText;wrapText=function(d){let t=_wrapTextW.apply(this,arguments);if(d&&d.decisions&&d.decisions.length){const i=t.indexOf("\n\n");t=t.slice(0,i+2)+"== Decisions & actions ==\n"+d.decisions.map(x=>"- "+x).join("\n")+"\n\n"+t.slice(i+2)}return t};
+
+/* ================= Soundboard 🔊: 30 sounds made by code (free to use, no files, no licences) ================= */
+/* Pressing a sound sends a tiny message; every device makes the sound itself, so it uses no data and no minutes. */
+const SBD={ac:null,last:{},off:false};
+function sbAC(){if(!SBD.ac)SBD.ac=new (window.AudioContext||window.webkitAudioContext)();if(SBD.ac.state==="suspended")SBD.ac.resume().catch(()=>{});return SBD.ac}
+function sbVol(){try{const v=localStorage.getItem("wecam.sbvol");return v===null?.7:+v}catch(e){return .7}}
+function sbMuted(){try{return localStorage.getItem("wecam.sbmute")==="1"}catch(e){return false}}
+/* little building blocks */
+function sbOut(ac,t0,gain){const g=ac.createGain();g.gain.value=gain*sbVol();g.connect(ac.destination);return g}
+function sbTone(ac,dst,t,f,d,type,vol,f2,att){const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.3,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dst);o.start(t);o.stop(t+d+.05);return o}
+let SB_NOISE=null;function sbNoiseBuf(ac){if(SB_NOISE&&SB_NOISE.sampleRate===ac.sampleRate)return SB_NOISE;const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SB_NOISE=b;return b}
+function sbNoise(ac,dst,t,d,vol,ftype,f,f2,q){const s=ac.createBufferSource();s.buffer=sbNoiseBuf(ac);const fl=ac.createBiquadFilter();fl.type=ftype||"bandpass";fl.frequency.setValueAtTime(f||1000,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=q||1;
+  const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.3,t+.005);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(dst);s.start(t,Math.random());s.stop(t+d+.05)}
+const N=(n)=>440*Math.pow(2,(n-69)/12);   /* note number → pitch */
+const SB_SOUNDS={
+  airhorn:["📯","Air horn",(a,o,t)=>{[0,.32,.64].forEach((s,i)=>{[233,349,466].forEach(f=>sbTone(a,o,t+s,f,i===2?.7:.26,"sawtooth",.12,f*.98,.02))})}],
+  applause:["👏","Applause",(a,o,t)=>{for(let i=0;i<60;i++)sbNoise(a,o,t+Math.random()*2.2,.05+Math.random()*.05,.25*Math.random()+.05,"bandpass",1500+Math.random()*2500,0,1.2)}],
+  cheer:["🙌","Cheer",(a,o,t)=>{sbNoise(a,o,t,2.2,.18,"bandpass",900,1400,.7);for(let i=0;i<8;i++)sbTone(a,o,t+i*.22,300+Math.random()*200,.4,"sawtooth",.03,500+Math.random()*300,.1)}],
+  laugh:["😂","Laugh",(a,o,t)=>{for(let i=0;i<7;i++){const f=260-i*12;sbTone(a,o,t+i*.17,f,.13,"sawtooth",.1,f*.85,.01);sbNoise(a,o,t+i*.17,.1,.08,"bandpass",1200,0,2)}}],
+  rimshot:["🥁","Ba-dum-tss",(a,o,t)=>{sbTone(a,o,t,180,.18,"sine",.5,90);sbTone(a,o,t+.18,140,.2,"sine",.5,70);sbNoise(a,o,t+.42,.6,.3,"highpass",7000)}],
+  drumroll:["🪘","Drum roll",(a,o,t)=>{for(let i=0;i<40;i++)sbNoise(a,o,t+i*.045,.06,.15+i/200,"bandpass",250,0,1.5);sbNoise(a,o,t+1.85,1.2,.35,"highpass",5000);sbTone(a,o,t+1.85,110,.5,"sine",.5,55)}],
+  tada:["🎉","Ta-da",(a,o,t)=>{[[67,0],[72,.13]].forEach(([n,s])=>[0,4,7].forEach(x=>sbTone(a,o,t+s,N(n+x),s?1.1:.12,"triangle",.12)))}],
+  fanfare:["🏆","Victory",(a,o,t)=>{[60,64,67,72,67,72].forEach((n,i)=>sbTone(a,o,t+i*.14,N(n),i===5?.9:.16,"square",.08))}],
+  sadtrombone:["🎺","Sad trombone",(a,o,t)=>{[[58,.0],[57,.45],[56,.9]].forEach(([n,s])=>sbTone(a,o,t+s,N(n),.45,"sawtooth",.13,N(n)*.99,.03));const v=sbTone(a,o,t+1.35,N(55),1.2,"sawtooth",.13,N(54),.03);const l=a.createOscillator(),lg=a.createGain();l.frequency.value=6;lg.gain.value=6;l.connect(lg);lg.connect(v.frequency);l.start(t+1.35);l.stop(t+2.6)}],
+  wrong:["❌","Wrong",(a,o,t)=>{sbTone(a,o,t,150,.7,"square",.15,140);sbTone(a,o,t,155,.7,"sawtooth",.08,145)}],
+  correct:["✅","Correct",(a,o,t)=>{sbTone(a,o,t,N(76),.15,"sine",.25);sbTone(a,o,t+.14,N(84),.5,"sine",.25)}],
+  ding:["🔔","Ding",(a,o,t)=>{sbTone(a,o,t,N(88),1.4,"sine",.3);sbTone(a,o,t,N(88)*2.76,.6,"sine",.06)}],
+  gong:["🪇","Gong",(a,o,t)=>{[65,92,131,178,233].forEach((f,i)=>sbTone(a,o,t,f,3.5-i*.4,"sine",.18-i*.025,f*.99,.02))}],
+  crickets:["🦗","Crickets",(a,o,t)=>{for(let r=0;r<4;r++)for(let i=0;i<4;i++)sbTone(a,o,t+r*.55+i*.05,4400,.035,"sine",.08)}],
+  whoosh:["💨","Whoosh",(a,o,t)=>{sbNoise(a,o,t,.6,.35,"bandpass",300,4000,2)}],
+  boing:["🪀","Boing",(a,o,t)=>{const v=sbTone(a,o,t,140,.6,"sine",.4,500,.01);const l=a.createOscillator(),lg=a.createGain();l.frequency.value=14;lg.gain.value=40;l.connect(lg);lg.connect(v.frequency);l.start(t);l.stop(t+.65)}],
+  pop:["🫧","Pop",(a,o,t)=>{sbTone(a,o,t,900,.08,"sine",.4,200)}],
+  scratch:["💿","Record scratch",(a,o,t)=>{sbNoise(a,o,t,.18,.4,"bandpass",2500,600,3);sbNoise(a,o,t+.2,.25,.35,"bandpass",500,3000,3)}],
+  cash:["💰","Cha-ching",(a,o,t)=>{sbNoise(a,o,t,.12,.3,"highpass",3000);[N(84),N(91)].forEach((f,i)=>sbTone(a,o,t+.1+i*.08,f,.9,"sine",.2))}],
+  heartbeat:["💓","Heartbeat",(a,o,t)=>{for(let i=0;i<3;i++){sbTone(a,o,t+i*.8,60,.15,"sine",.6,40);sbTone(a,o,t+i*.8+.22,55,.15,"sine",.45,38)}}],
+  suspense:["😱","Suspense",(a,o,t)=>{[N(41),N(42)].forEach(f=>sbTone(a,o,t,f,1.6,"sawtooth",.1,f,.3));sbTone(a,o,t+1.2,N(77),.8,"square",.08,N(76))}],
+  siren:["🚨","Siren",(a,o,t)=>{for(let i=0;i<3;i++){sbTone(a,o,t+i*.6,600,.3,"square",.08,1100);sbTone(a,o,t+i*.6+.3,1100,.3,"square",.08,600)}}],
+  tick:["⏱","Tick-tock",(a,o,t)=>{for(let i=0;i<6;i++)sbTone(a,o,t+i*.5,i%2?1500:1900,.04,"square",.12)}],
+  countdown:["3️⃣","3-2-1-Go",(a,o,t)=>{[0,1,2].forEach(i=>sbTone(a,o,t+i,880,.18,"sine",.3));sbTone(a,o,t+3,1760,.6,"sine",.35)}],
+  magic:["✨","Magic",(a,o,t)=>{[84,88,91,96,100,103].forEach((n,i)=>sbTone(a,o,t+i*.06,N(n),.6,"sine",.1))}],
+  levelup:["🆙","Level up",(a,o,t)=>{[60,64,67,72,76,79,84].forEach((n,i)=>sbTone(a,o,t+i*.07,N(n),.12,"square",.08))}],
+  gameover:["👾","Game over",(a,o,t)=>{[67,63,60,55,52,48].forEach((n,i)=>sbTone(a,o,t+i*.18,N(n),.2,"square",.09))}],
+  wow:["😮","Wow",(a,o,t)=>{sbTone(a,o,t,220,.9,"sawtooth",.12,440,.2);sbTone(a,o,t,330,.9,"sine",.08,660,.2)}],
+  boo:["👎","Boo",(a,o,t)=>{for(let i=0;i<5;i++)sbTone(a,o,t+Math.random()*.3,110+Math.random()*30,1.4,"sawtooth",.05,100,.3);sbNoise(a,o,t,1.4,.08,"lowpass",600)}],
+  kiss:["😘","Mwah",(a,o,t)=>{sbNoise(a,o,t,.08,.4,"bandpass",2200,0,4);sbTone(a,o,t+.02,700,.1,"sine",.15,1200)}]};
+function sbPlay(id){const s=SB_SOUNDS[id];if(!s||sbMuted()||SBD.off)return;try{const ac=sbAC(),o=sbOut(ac,0,1);s[2](ac,o,ac.currentTime+.03)}catch(e){}}
+/* tiny messages: kY… */
+const _kitMsgY=kitMsg;kitMsg=function(m){if(m&&/^kY/.test(m.t)){try{yMsg(m)}catch(e){console.error("kY",e)}return}return _kitMsgY.apply(this,arguments)};
+const Y={h:{}};function yMsg(m){const f=Y.h[m.t];if(f)f(m)}
+Y.h.kYSb=m=>{if(!SB_SOUNDS[m.s])return;const now=Date.now();if(now-(SBD.last[m.from]||0)<1200)return;SBD.last[m.from]=now;sbPlay(m.s);sbFloat(SB_SOUNDS[m.s][0],pName(m.from))};
+Y.h.kYSbOff=m=>{if(isHostKey(m.from)){SBD.off=!!m.off;toast(SBD.off?"The host turned the soundboard off":"The soundboard is back on");if(XK.tool.party==="sb")renderKit()}};
+function sbFloat(ico,who){const el=document.createElement("div");el.className="sbFloat";el.textContent=ico+" "+who;document.body.appendChild(el);setTimeout(()=>el.remove(),1800)}
+function sbSend(id){if(SBD.off&&!hostLike())return toast("The host turned the soundboard off.");const now=Date.now();if(now-(SBD.last[TAB]||0)<1200)return;SBD.last[TAB]=now;send({t:"kYSb",s:id});sbPlay(id);sbFloat(SB_SOUNDS[id][0],"You")}
+XT.party.push(["sb","🔊 Soundboard"]);
+XD.sb=()=>`<h3>🔊 Soundboard</h3><p class="kHint">Tap a sound and everyone hears it. All sounds are made by wecamIvan itself: free to use, no downloads, no data, no minutes.</p>
+  ${SBD.off?'<p class="kHint">⏸ The host has turned the soundboard off.</p>':""}
+  <div class="sbGrid">${Object.entries(SB_SOUNDS).map(([k,[i,l]])=>`<button type="button" data-sb="${k}"><i>${i}</i><span>${l}</span></button>`).join("")}</div>
+  <label class="kRow">🔈<input type="range" id="sbVol" min="0" max="1" step="0.05" value="${sbVol()}" style="flex:1">🔊</label>
+  <label class="kChk"><input type="checkbox" id="sbMute"${sbMuted()?" checked":""}> Mute the soundboard just for me</label>
+  ${hostLike()?`<label class="kChk"><input type="checkbox" id="sbOff"${SBD.off?" checked":""}> Turn the soundboard off for everyone</label>`:""}`;
+XW.sb=()=>{const v=$("#sbVol");if(v)v.oninput=e=>{try{localStorage.setItem("wecam.sbvol",e.target.value)}catch(x){}};
+  const m=$("#sbMute");if(m)m.onchange=e=>{try{localStorage.setItem("wecam.sbmute",e.target.checked?"1":"0")}catch(x){}};
+  const o=$("#sbOff");if(o)o.onchange=e=>{SBD.off=e.target.checked;send({t:"kYSbOff",off:SBD.off});toast(SBD.off?"Soundboard off for everyone":"Soundboard on")}};
+XC.sb=e=>{const b=e.target.closest("[data-sb]");if(b)sbSend(b.dataset.sb)};
+const _flCatchUpY=flCatchUp;flCatchUp=function(to){_flCatchUpY.apply(this,arguments);if(hostLike()&&SBD.off)send({t:"kYSbOff",off:true,to})};
+
+/* ================= Bubbles 🫧, Consensus 🌡, Parking lot 🅿️, Stage notes 📍, Look sync 🎨 ================= */
+/* --- Bubbles: everyone is a circle on a map. The closer people are, the louder they sound, like a real room. --- */
+const BB={on:false,pos:{},priv:{},mega:"",t:0};
+XT.party.push(["bub","🫧 Bubbles"]);
+Y.h.kYBub=m=>{if(!isHostKey(m.from))return;BB.on=!!m.on;BB.mega=m.mega||"";if(m.pos)Object.assign(BB.pos,m.pos);if(m.priv)Object.assign(BB.priv,m.priv);bubDraw();if(XK.tool.party==="bub")renderKit()};
+Y.h.kYPos=m=>{BB.pos[m.from]={x:+m.x||.5,y:+m.y||.5};BB.priv[m.from]=!!m.priv;if(BB.on)bubDraw()};
+Y.h.kYKnock=m=>{if(BB.on)flBanner(pName(m.from)+" is knocking on your bubble 🫧","🚪")};
+function bubDist(a,b){const A=BB.pos[a],B=BB.pos[b];if(!A||!B)return 1;return Math.hypot((A.x-B.x)*1.6,A.y-B.y)}
+function bubGroup(k){return Object.keys(BB.pos).filter(o=>o!==k&&bubDist(k,o)<.16)}
+function bubGain(k){if(BB.mega&&k===BB.mega)return 1;const d=bubDist(TAB,k),near=d<.16;
+  if(!near&&(BB.priv[k]&&bubGroup(k).length||BB.priv[TAB]))return 0;     /* a private bubble keeps sound in */
+  if(d<=.08)return 1;if(d>=.75)return .06;const t=(d-.08)/.67;return Math.max(.06,1-t*t*.94)}
+function bubAudio(){if(!BB.on){$$("#lkAudio audio").forEach(a=>{if(a._bub){a.volume=1;a._bub=0}});return}
+  $$("#lkAudio audio").forEach(a=>{const k=a.dataset.id;if(!k)return;a._bub=1;try{a.volume=bubGain(k)}catch(e){}})}
+setInterval(()=>{if(BB.on||$$("#lkAudio audio").some(a=>a._bub))bubAudio()},300);
+function bubMine(){if(!BB.pos[TAB]){BB.pos[TAB]={x:.15+Math.random()*.7,y:.2+Math.random()*.6};bubSendPos()}}
+function bubSendPos(){const p=BB.pos[TAB];send({t:"kYPos",x:+p.x.toFixed(3),y:+p.y.toFixed(3),priv:!!BB.priv[TAB]})}
+function bubDraw(){let o=$("#bub4");if(!BB.on||!inMeet){if(o)o.hidden=true;bubAudio();return}
+  if(!o){o=document.createElement("div");o.id="bub4";$("#meet").appendChild(o);
+    o.addEventListener("pointerdown",e=>{const me=e.target.closest(".bubMe");if(!me)return;e.preventDefault();const r=o.getBoundingClientRect();
+      const mv=ev=>{BB.pos[TAB]={x:Math.max(.04,Math.min(.96,(ev.clientX-r.left)/r.width)),y:Math.max(.06,Math.min(.94,(ev.clientY-r.top)/r.height))};bubPlace();const n=Date.now();if(n-BB.t>120){BB.t=n;bubSendPos()}};
+      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);bubSendPos();bubDraw()};addEventListener("pointermove",mv);addEventListener("pointerup",up)});
+    o.addEventListener("click",e=>{const k=e.target.closest("[data-knock]");if(k){send({t:"kYKnock",to:k.dataset.knock});toast("Knocked")}
+      if(e.target.closest("#bubPriv")){BB.priv[TAB]=!BB.priv[TAB];bubSendPos();bubDraw();toast(BB.priv[TAB]?"🔒 Your bubble is private: only people inside can hear you":"Your bubble is open")}
+      if(e.target.closest("#bubX")&&hostLike()){BB.on=false;send({t:"kYBub",on:false});bubDraw()}})}
+  o.hidden=false;bubMine();const ppl=[...parts.values()].filter(p=>!p.companion&&!p.demo);
+  o.innerHTML=`<div class="bubTop"><b>🫧 Bubbles</b><span>Drag your circle. Get close to talk; far away, people fade.${BB.mega?" 📢 "+esc(pN(BB.mega))+" is speaking to everyone.":""}</span><button type="button" id="bubPriv" class="btn small">${BB.priv[TAB]?"🔓 Open my bubble":"🔒 Make my bubble private"}</button>${hostLike()?'<button type="button" id="bubX" class="btn small">End</button>':""}</div>`+
+    ppl.map(p=>{const k=p.key,me=k===TAB,pos=BB.pos[k]||{x:.5,y:.5},grp=bubGroup(k).length>0,pv=BB.priv[k]&&grp;
+      return `<div class="bubP${me?" bubMe":""}${pv?" priv":""}${BB.mega===k?" mega":""}" data-k="${esc(k)}" style="left:${pos.x*100}%;top:${pos.y*100}%"><video autoplay playsinline muted></video><b>${esc(me?"You":clean(p.name).split(" ")[0])}</b>${!me&&pv&&bubDist(TAB,k)>=.16?`<button type="button" class="btn small" data-knock="${esc(k)}">Knock</button>`:""}${!me?`<small>${Math.round(bubGain(k)*100)}%</small>`:""}</div>`}).join("");
+  o.querySelectorAll(".bubP").forEach(d=>{const k=d.dataset.k,v=d.querySelector("video"),src=k===TAB?viewStream:(tileVideo(k)||{}).srcObject;if(src){v.srcObject=src;v.play().catch(()=>{})}});bubAudio()}
+function bubPlace(){const me=$("#bub4 .bubMe"),p=BB.pos[TAB];if(me&&p){me.style.left=p.x*100+"%";me.style.top=p.y*100+"%"}bubAudio()}
+setInterval(()=>{if(BB.on&&$("#bub4")&&!$("#bub4").hidden&&!document.querySelector("#bub4 .bubMe:active"))$$("#bub4 .bubP small").forEach(s=>{const k=s.parentElement.dataset.k;s.textContent=Math.round(bubGain(k)*100)+"%"})},800);
+XD.bub=()=>hostLike()?`<h3>🫧 Bubbles</h3><p class="kHint">Turn the meeting into a room where distance matters. People drag their circle near others to chat in small groups, and voices fade with distance. A bubble can be made private, and others can knock.</p><div class="row"><button type="button" class="btn small primary" id="bbGo">${BB.on?"End Bubbles":"Start Bubbles"}</button>${BB.on?`<button type="button" class="btn small" id="bbMega">${BB.mega===TAB?"📢 Stop speaking to everyone":"📢 Speak to everyone"}</button>`:""}</div>`:`<h3>🫧 Bubbles</h3><p class="kEmpty">${BB.on?"Bubbles is on. Drag your circle to move.":"The host can start Bubbles."}</p>`;
+XW.bub=()=>{const g=$("#bbGo");if(g)g.onclick=()=>{BB.on=!BB.on;if(!BB.on)BB.mega="";send({t:"kYBub",on:BB.on,mega:BB.mega,pos:BB.pos,priv:BB.priv});bubDraw();renderKit()};
+  const m=$("#bbMega");if(m)m.onclick=()=>{BB.mega=BB.mega===TAB?"":TAB;send({t:"kYBub",on:true,mega:BB.mega});bubDraw();renderKit()}};
+/* --- Consensus: everyone sets a slider from "against" to "all in"; the room shows where the group stands --- */
+const CS={on:false,q:"",v:{}};
+XT.work.push(["cons","🌡 Consensus"]);
+Y.h.kYCons=m=>{if(!isHostKey(m.from))return;CS.on=!!m.on;CS.q=m.q||"";if(!CS.on)CS.v={};consTint();wRedraw();if(CS.on)flBanner("Where do you stand? "+CS.q+" (Kit → Work)","🌡")};
+Y.h.kYConsV=m=>{CS.v[m.from]=Math.max(0,Math.min(100,+m.v||0));consTint();wRedraw()};
+function consAvg(){const a=Object.values(CS.v);return a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null}
+function consTint(){const m=$("#meet");if(!m)return;const a=consAvg();m.style.boxShadow=CS.on&&a!==null?`inset 0 0 0 4px ${a<40?"rgba(248,113,113,.7)":a>60?"rgba(94,234,212,.7)":"rgba(251,191,36,.6)"}`:""}
+XD.cons=()=>{const H=hostLike(),a=consAvg(),n=Object.keys(CS.v).length;
+  if(!CS.on)return `<h3>🌡 Consensus</h3><p class="kHint">See in seconds whether the group agrees, without a vote. Everyone slides from Against to All in; the room's edge turns red, amber or green.</p>${H?'<input type="text" id="csQ" maxlength="140" placeholder="e.g. Ship the new design this week?"><button type="button" class="btn small primary" id="csGo">Ask the room</button>':'<p class="kEmpty">The host starts this.</p>'}`;
+  const buckets=[0,0,0,0,0];Object.values(CS.v).forEach(v=>buckets[Math.min(4,Math.floor(v/20))]++);
+  return `<h3>🌡 ${esc(CS.q||"Where do you stand?")}</h3><label class="kRow">👎<input type="range" id="csV" min="0" max="100" value="${CS.v[TAB]??50}" style="flex:1">🙌</label>
+    <div class="consBar"><i style="left:${a??50}%"></i></div><p class="kHint">${n?`Group: <b>${a}%</b> · ${n} answered`:"No answers yet"}</p>
+    <div class="consDist">${buckets.map((c,i)=>`<span title="${["Against","Unsure","Neutral","Leaning yes","All in"][i]}" style="height:${n?c/n*100:0}%"></span>`).join("")}</div><p class="kHint">Against · Unsure · Neutral · Leaning yes · All in</p>
+    ${H?'<button type="button" class="btn small" id="csEnd">End</button>':""}`};
+XW.cons=()=>{const g=$("#csGo");if(g)g.onclick=()=>{CS.on=true;CS.q=clean($("#csQ").value.trim());CS.v={};send({t:"kYCons",on:true,q:CS.q});consTint();renderKit()};
+  const v=$("#csV");if(v)v.onchange=e=>{CS.v[TAB]=+e.target.value;send({t:"kYConsV",v:+e.target.value});consTint();renderKit()};
+  const e=$("#csEnd");if(e)e.onclick=()=>{CS.on=false;send({t:"kYCons",on:false});consTint();renderKit()}};
+/* --- Parking lot: good ideas that are off-topic, saved for later (with an owner) --- */
+WK.park=[];XT.work.push(["park","🅿️ Parking lot"]);
+Y.h.kYPark=m=>{WK.park=Array.isArray(m.list)?m.list.slice(0,100):WK.park;wRedraw()};
+XD.park=()=>`<h3>🅿️ Parking lot</h3><p class="kHint">Off-topic but worth keeping? Park it here so the meeting stays on track. Give it an owner to follow up. It's saved in Meeting files.</p>
+  <input type="text" id="pkT" maxlength="200" placeholder="e.g. Look into a new logo"><select id="pkW"><option value="">Who follows up (optional)</option>${[...parts.values()].filter(p=>!p.companion&&!p.demo).map(p=>`<option value="${esc(p.key)}">${esc(p.me?"Me":clean(p.name))}</option>`).join("")}</select><button type="button" class="btn small primary" id="pkAdd">Park it</button>
+  <div class="kList">${WK.park.map((x,i)=>`<div class="kQ${x.done?" ans":""}"><button type="button" class="kUp${x.done?" on":""}" data-pd2="${i}">${x.done?"✓":"○"}</button><div class="kQt"><span>${esc(x.text)}</span><small>${x.who?esc(pN(x.who)):""}${x.by?" · parked by "+esc(x.by):""}</small></div><button type="button" class="linkish" data-px2="${i}">×</button></div>`).join("")||'<p class="kEmpty">Nothing parked.</p>'}</div>`;
+XW.park=()=>{$("#pkAdd").onclick=()=>{const t=$("#pkT").value.trim();if(!t)return;WK.park.push({text:clean(t),who:$("#pkW").value,by:ME.name});send({t:"kYPark",list:WK.park});renderKit()}};
+XC.park=e=>{const d=e.target.closest("[data-pd2]"),x=e.target.closest("[data-px2]");if(d){const it=WK.park[+d.dataset.pd2];it.done=!it.done}else if(x)WK.park.splice(+x.dataset.px2,1);else return;send({t:"kYPark",list:WK.park});renderKit()};
+/* --- Stage notes: draggable labels on the meeting screen for everyone (shot names, cues, reminders) --- */
+const SN={list:[]};XT.work.push(["notes2","📍 Stage notes"]);
+Y.h.kYNotes=m=>{SN.list=Array.isArray(m.list)?m.list.slice(0,20):SN.list;snDraw();wRedraw()};
+XD.notes2=()=>`<h3>📍 Stage notes</h3><p class="kHint">Put a label on everyone's screen (like "Crane shot B" or "Break at 3:15"). Anyone can drag it.</p><input type="text" id="snT" maxlength="60" placeholder="Label"><button type="button" class="btn small primary" id="snAdd">Put on screen</button>${SN.list.length?'<button type="button" class="btn small" id="snClr">Clear all</button>':""}`;
+XW.notes2=()=>{$("#snAdd").onclick=()=>{const t=clean($("#snT").value.trim());if(!t)return;SN.list.push({id:uid(5),t,x:.1+Math.random()*.5,y:.15+Math.random()*.4});send({t:"kYNotes",list:SN.list});snDraw();renderKit()};
+  const c=$("#snClr");if(c)c.onclick=()=>{SN.list=[];send({t:"kYNotes",list:[]});snDraw();renderKit()}};
+function snDraw(){let o=$("#sn4");if(!inMeet||!SN.list.length){if(o)o.innerHTML="";return}if(!o){o=document.createElement("div");o.id="sn4";$("#meet").appendChild(o)}
+  o.innerHTML=SN.list.map(n=>`<div class="sn4" data-n="${n.id}" style="left:${n.x*100}%;top:${n.y*100}%">📍 ${esc(n.t)}<button type="button" data-snx="${n.id}">×</button></div>`).join("");
+  o.querySelectorAll(".sn4").forEach(el=>{el.onpointerdown=e=>{if(e.target.closest("[data-snx]"))return;const r=o.getBoundingClientRect(),n=SN.list.find(x=>x.id===el.dataset.n);
+    const mv=ev=>{n.x=Math.max(0,Math.min(.9,(ev.clientX-r.left)/r.width));n.y=Math.max(0,Math.min(.92,(ev.clientY-r.top)/r.height));el.style.left=n.x*100+"%";el.style.top=n.y*100+"%"};
+    const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);send({t:"kYNotes",list:SN.list})};addEventListener("pointermove",mv);addEventListener("pointerup",up)}});
+  o.querySelectorAll("[data-snx]").forEach(b=>b.onclick=()=>{SN.list=SN.list.filter(x=>x.id!==b.dataset.snx);send({t:"kYNotes",list:SN.list});snDraw()})}
+/* --- Look sync: the host picks a colour look and everyone's video gets it (great for film crews) --- */
+const LOOKS4={none:["Natural",""],golden:["Golden hour","sepia(.28) contrast(1.08) saturate(1.15)"],noir:["Noir","grayscale(.95) contrast(1.25)"],neon:["Neon night","hue-rotate(18deg) saturate(1.35)"],cool:["Cool blue","saturate(.9) hue-rotate(-12deg) brightness(1.03)"],warm:["Warm film","sepia(.15) saturate(1.2) contrast(1.05)"]};
+let LOOK4="none";XT.work.push(["look","🎨 Look sync"]);
+Y.h.kYLook=m=>{if(!isHostKey(m.from)||!LOOKS4[m.l])return;LOOK4=m.l;lookApply();wRedraw()};
+function lookApply(){document.documentElement.style.setProperty("--look4",LOOKS4[LOOK4][1]||"none");document.body.classList.toggle("look4",LOOK4!=="none")}
+XD.look=()=>`<h3>🎨 Look sync</h3><p class="kHint">${hostLike()?"Give everyone's video the same colour look, like a film grade. Everyone sees it.":"The host can give everyone's video a colour look."}</p><div class="flTools">${Object.entries(LOOKS4).map(([k,[n]])=>`<button type="button" data-lk="${k}" class="${LOOK4===k?"sel":""}"${hostLike()?"":" disabled"}>${n}</button>`).join("")}</div>`;
+XC.look=e=>{const b=e.target.closest("[data-lk]");if(!b||!hostLike())return;LOOK4=b.dataset.lk;send({t:"kYLook",l:LOOK4});lookApply();renderKit()};
+/* late joiners and leaving */
+const _flCatchUpZ=flCatchUp;flCatchUp=function(to){_flCatchUpZ.apply(this,arguments);if(!hostLike())return;
+  if(BB.on)send({t:"kYBub",on:true,mega:BB.mega,pos:BB.pos,priv:BB.priv,to});if(CS.on)send({t:"kYCons",on:true,q:CS.q,to});if(WK.park.length)send({t:"kYPark",list:WK.park,to});if(SN.list.length)send({t:"kYNotes",list:SN.list,to});if(LOOK4!=="none")send({t:"kYLook",l:LOOK4,to})};
+const _leaveZ=leave;leave=function(){try{BB.on=false;BB.pos={};BB.priv={};BB.mega="";bubDraw();CS.on=false;CS.v={};consTint();WK.park=[];SN.list=[];snDraw();LOOK4="none";lookApply()}catch(e){}return _leaveZ.apply(this,arguments)};
+/* parking lot and consensus go into Meeting files */
+const _mfDocsZ=mfDocs;mfDocs=function(){const r=_mfDocsZ.apply(this,arguments);try{
+  if(WK.park.length)r.L.splice(Math.max(0,r.L.length-3),0,{id:"park",name:"Parking lot",text:WK.park.map(x=>(x.done?"[done] ":"[ ] ")+x.text+(x.who?" ("+pN(x.who)+")":"")).join("\n")});
+  if(Object.keys(CS.v).length)r.L.splice(Math.max(0,r.L.length-3),0,{id:"cons",name:"Consensus",text:(CS.q||"Consensus")+"\nGroup: "+consAvg()+"% · "+Object.keys(CS.v).length+" answered"})}catch(e){}return r};
 
 /* ================= START ================= */
 (async()=>{
