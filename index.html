@@ -1641,6 +1641,9 @@ html.ix-press .btn:active,html.ix-press .tb:active{transform:scale(.9) translate
 #watchBox:not(.wFull) .wFrame{aspect-ratio:16/9;flex:0 1 auto}
 @media(max-width:600px){#wpBack,#wpFwd{min-width:34px;padding:0 6px}#watchBox:not(.wFull){left:8px;right:8px;width:auto}}
 #watchBox.wFull .wHead{padding-left:58px}
+#wpErr{flex:none;padding:9px 12px;background:#3a1418;color:#fff;font-size:13px;line-height:1.35;max-height:42%;overflow:auto}
+#wpErr p{margin:0 0 7px}#wpErr small{display:block;margin-top:6px;opacity:.8;font-size:12px}
+#wpErr .row{display:flex;gap:8px;flex-wrap:wrap}#wpErr .btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -10325,7 +10328,7 @@ function wpSend(patch) {
   send({ t: "kWatch", vid: W.vid, playing: !!W.playing, pos: +W.pos || 0, full: !!W.full, ctl: W.ctl || "all" });
 }
 function wpStart(id, full, ctl) {
-  WP.err = ""; WP.need = ""; WP.small = false;
+  WP.err = ""; WP.need = ""; WP.small = false; WP.triedAlt = false; WP.alt = false; WP.failed = {};
   K.watch = { vid: id, playing: true, pos: 0, at: kNow(), by: TAB, full: !!full, ctl: ctl === "host" ? "host" : "all" };
   wpSend(); watchOpen();
 }
@@ -10352,6 +10355,7 @@ KIT_WIRE.watch = () => {
 watchMsg = function (m, host) {
   if (m.stop) { if (K.watch && (host || K.watch.by === m.from || K.watch.ctl !== "host")) { watchClose(); toast("Watch Party stopped"); renderKit(); } return; }
   const id = ytId(m.vid); if (!id) return; const W0 = K.watch, fresh = !W0 || W0.vid !== id;
+  if (m.fail) { if (W0 && !fresh && (W0.by === TAB || hostLike())) { WP.failed = WP.failed || {}; const key = id + m.from; if (!WP.failed[key]) { WP.failed[key] = 1; toast("🎬 YouTube won't play the video on " + kName(m.from) + "'s device. It may be asking them to sign in (often a VPN)."); } } return; }
   if (m.hb) {                                                               // the leader's regular "this is where we are" note
     if (!W0 || fresh || m.from !== wpLeader()) return;
     W0.playing = !!m.playing; W0.pos = +m.pos || 0; W0.at = kNow(); if (typeof m.full === "boolean") W0.full = m.full; if (m.ctl) W0.ctl = m.ctl === "host" ? "host" : "all";
@@ -10359,7 +10363,7 @@ watchMsg = function (m, host) {
   }
   if (W0 && !fresh && W0.ctl === "host" && !host && m.from !== W0.by) return;   // only hosts may steer this one
   K.watch = { vid: id, playing: !!m.playing, pos: +m.pos || 0, at: kNow(), by: fresh ? m.from : W0.by, full: typeof m.full === "boolean" ? m.full : !!(W0 && W0.full), ctl: m.ctl === "host" ? "host" : m.ctl === "all" ? "all" : (W0 && W0.ctl) || "all" };
-  if (fresh) { WP.err = ""; WP.need = ""; WP.small = false; watchOpen(); toast("🎬 " + kName(m.from) + " started a Watch Party"); } else watchApply();
+  if (fresh) { WP.err = ""; WP.need = ""; WP.small = false; WP.triedAlt = false; WP.alt = false; watchOpen(); toast("🎬 " + kName(m.from) + " started a Watch Party"); } else watchApply();
   wpLayout(); renderKit();
 };
 watchOpen = function () {
@@ -10367,7 +10371,7 @@ watchOpen = function () {
   if (!box) {
     box = document.createElement("div"); box.id = "watchBox";
     box.innerHTML = `<div class="wHead"><b>🎬 Watch Party</b><span class="note" id="wpNote"></span><button type="button" id="wpFullB" title="Fill the screen for everyone" aria-label="Fill the screen for everyone">⛶</button><button type="button" id="wMin" title="Hide for me" aria-label="Hide for me">–</button></div>
-      <div class="wFrame"><div id="ytHere"></div><div id="wpShield" hidden></div><div id="wpOver" hidden></div></div>
+      <div class="wFrame"><div id="ytHere"></div><div id="wpShield" hidden></div><div id="wpOver" hidden></div></div><div id="wpErr" hidden></div>
       <div id="wpBar"><button type="button" id="wpPlay" aria-label="Play or pause">▶</button><button type="button" id="wpBack" aria-label="Back 10 seconds">−10</button><button type="button" id="wpFwd" aria-label="Forward 10 seconds">+10</button>
         <input type="range" id="wpSeek" min="0" max="1000" value="0" aria-label="Skip to"><span id="wpTime">0:00</span><button type="button" id="wpMute" aria-label="Sound on or off for me">🔊</button></div>`;
     $("#meet").appendChild(box);
@@ -10380,10 +10384,11 @@ watchOpen = function () {
     const sk = $("#wpSeek"); sk.oninput = () => { WP.seeking = true; const d = WP.dur || 0; if (d) $("#wpTime").textContent = wpFmt(sk.value / 1000 * d) + " / " + wpFmt(d); };
     sk.onchange = () => { WP.seeking = false; const d = WP.dur || 0; if (!K.watch || !d) return; if (!need()) return wpTick(); wpSend({ pos: sk.value / 1000 * d }); watchApply(); };
     $("#wpMute").onclick = () => { try { if (!ytP) return; if (ytP.isMuted && ytP.isMuted()) { ytP.unMute(); ytP.setVolume(100); WP.muted = false; WP.autoMuted = false; if (WP.need === "sound") { WP.need = ""; wpOverlay(); } } else { ytP.mute(); WP.muted = true; } } catch (e) {} wpTick(); };
+    $("#wpErr").onclick = e => { const b = e.target.closest("[data-wp='retry']"); if (!b) return; WP.err = ""; WP.triedAlt = false; WP.alt = false; wpDestroy(); watchOpen(); };
     $("#wpOver").onclick = e => { const b = e.target.closest("[data-wp]"); if (!b) return; const k = b.dataset.wp;
       try { if (k === "sound") { WP.quiet = Date.now() + 4000; ytP.unMute(); ytP.setVolume(100); WP.muted = false; WP.autoMuted = false; WP.need = ""; setTimeout(() => { if (K.watch && K.watch.playing && WP.state !== 1 && WP.state !== 3) { try { ytP.playVideo(); } catch (x) {} setTimeout(() => { if (K.watch && K.watch.playing && WP.state !== 1 && WP.state !== 3) { WP.need = "tap"; wpOverlay(); } }, 1200); } }, 700); }
         if (k === "play") { WP.quiet = Date.now() + 2500; WP.need = ""; ytP.unMute && ytP.unMute(); ytP.playVideo(); WP.applyAt = Date.now(); setTimeout(() => { if (K.watch && K.watch.playing && WP.state !== 1 && WP.state !== 3) { WP.need = "tap"; wpOverlay(); } }, 1500); }
-        if (k === "retry") { WP.err = ""; wpDestroy(); watchOpen(); return; } } catch (x) {}
+        if (k === "retry") { WP.err = ""; WP.triedAlt = false; WP.alt = false; wpDestroy(); watchOpen(); return; } } catch (x) {}
       wpOverlay(); };
   }
   box.hidden = false; const W = K.watch; if (!W) return; wpLayout(); wpOverlay();
@@ -10393,11 +10398,16 @@ watchOpen = function () {
     const host = document.createElement("div"); const old = $("#ytHere"); if (!old) return; old.replaceWith(host); host.id = "ytHere";
     const pv = { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(wpWant()) }; try { if (/^https?:/.test(location.protocol)) pv.origin = location.origin; } catch (e) {}
     WP.state = -1; WP.started = false; WP.dur = 0;
-    ytP = new YT.Player(host, { videoId: W.vid, playerVars: pv, events: {
+    const opt = { videoId: W.vid, playerVars: pv }; if (WP.alt) opt.host = "https://www.youtube-nocookie.com";
+    ytP = new YT.Player(host, Object.assign(opt, { events: {
       onReady: () => { WP.applyAt = Date.now(); watchApply(); wpCheckSoon(); },
-      onError: e => { const c = e && e.data; WP.err = c === 101 || c === 150 ? "The owner of this video doesn't allow it to play outside YouTube. Paste a different video." : c === 100 ? "This video was removed or is private." : c === 2 ? "That link isn't a video YouTube can play." : c === 153 ? "YouTube refused to play here. Try again, or try a different video." : "YouTube couldn't play this video here (error " + c + ").";
-        wpOverlay(); if (K.watch && K.watch.by === TAB) toast("🎬 " + WP.err); },
-      onStateChange: e => wpState(e.data) } });
+      onError: e => { const c = e && e.data, refused = c === 101 || c === 150 || c === 153;
+        if (refused && !WP.triedAlt) { WP.triedAlt = true; WP.alt = !WP.alt; wpDestroy(); return watchOpen(); }      // one more go through YouTube's other player address
+        WP.errCode = c;
+        WP.err = refused ? "YouTube won't play this video on this device. Either YouTube is asking this device to sign in (its message is in the video box; this is common when a VPN is on), or the video's owner has blocked it from playing outside YouTube." : c === 100 ? "This video was removed or is private." : c === 2 ? "That link isn't a video YouTube can play." : "YouTube couldn't play this video here (error " + c + ").";
+        wpOverlay();
+        try { if (K.watch) { if (K.watch.by === TAB) toast("🎬 YouTube won't play this video on your device"); else send({ t: "kWatch", fail: c || 1, vid: K.watch.vid }); } } catch (x) {} },
+      onStateChange: e => wpState(e.data) } }));
   }).catch(() => { WP.err = "YouTube didn't load on this device. Check the internet connection, or a network filter may be blocking YouTube."; wpOverlay(); });
 };
 function wpState(st) {
@@ -10438,12 +10448,15 @@ function wpCheckSoon() {
 }
 function wpOverlay() {
   const o = $("#wpOver"), sh = $("#wpShield"); if (!o) return; let h = "", solid = false;
-  if (WP.err) { h = `<div class="wpMsg"><b>Can't play this video</b><p>${esc(WP.err)}</p><button type="button" class="btn small" data-wp="retry">Try again</button></div>`; solid = true; }
+  const eb = $("#wpErr"), W0 = K.watch;
+  if (eb) { eb.hidden = !WP.err; if (WP.err) { const t = Math.floor(wpWant());
+    eb.innerHTML = `<p><b>Not playing here.</b> ${esc(WP.err)}</p><div class="row"><button type="button" class="btn small" data-wp="retry">Try again</button>${W0 ? `<a class="btn small" href="https://www.youtube.com/watch?v=${esc(W0.vid)}${t > 5 ? "&t=" + t + "s" : ""}" target="_blank" rel="noopener">Open it in YouTube</a>` : ""}</div><small>If a VPN is on, turn it off and press Try again. Opening it in YouTube lets you watch, but not in step with the others.</small>`; } }
+  if (WP.err) { h = ""; }
   else if (WP.need === "play") h = `<button type="button" class="wpBig" data-wp="play">▶ Tap to join the video</button>`;
   else if (WP.need === "sound") h = `<button type="button" class="wpPill" data-wp="sound">🔊 Tap for sound</button>`;
   else if (WP.need === "tap") h = `<div class="wpPill wpHint">Tap the video itself once to start it</div>`;
   o.innerHTML = h; o.hidden = !h; o.classList.toggle("solid", solid); o.classList.toggle("corner", WP.need === "sound" || WP.need === "tap");
-  if (sh) sh.hidden = wpCan() || !WP.started || WP.need === "tap" || WP.need === "play";   // people who can't steer can't press YouTube's own buttons
+  if (sh) sh.hidden = !!WP.err || wpCan() || !WP.started || WP.need === "tap" || WP.need === "play";   // people who can't steer can't press YouTube's own buttons
 }
 function wpTick() {
   const W = K.watch, box = $("#watchBox"); if (!W || !box) return;
